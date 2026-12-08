@@ -1258,6 +1258,7 @@ async function main() {
       level: SkillLevel.BEGINNER,
       isVerified: false,
       verifiedScore: null,
+      portfolioNote: "Figma Auto Layout, Design Systems",
     },
     {
       userId: demoStudent.id,
@@ -1266,6 +1267,7 @@ async function main() {
       level: SkillLevel.BEGINNER,
       isVerified: false,
       verifiedScore: null,
+      portfolioNote: "Technical English, English Presentations",
     },
     // Nattapong
     {
@@ -1285,6 +1287,15 @@ async function main() {
       isVerified: true,
       verifiedScore: 88,
       portfolioNote: "Schema normalization and Prisma query optimization.",
+    },
+    {
+      userId: "user-nattapong",
+      skillSlug: "git-collaboration",
+      direction: SkillDirection.TEACH,
+      level: SkillLevel.ADVANCED,
+      isVerified: false,
+      verifiedScore: null,
+      portfolioNote: "GitHub branching, Pull Request reviews, and resolving merge conflicts.",
     },
     {
       userId: "user-nattapong",
@@ -1510,6 +1521,26 @@ async function main() {
     },
   });
 
+  const completedSession2 = await prisma.matchSession.upsert({
+    where: { id: "session-seed-completed-2" },
+    update: {},
+    create: {
+      id: "session-seed-completed-2",
+      requesterId: "user-waranya",
+      mentorId: "user-pimchanok",
+      skillTagId: uxuiTagId,
+      mode: SessionMode.ONSITE,
+      scheduledStart: new Date("2026-12-01T13:00:00Z"),
+      durationMin: 60,
+      locationOrLink: "RMUTP Science & Technology Building ชั้น 2 Co-Learning",
+      topicNote: "Figma Auto Layout components, design systems, and usability review.",
+      learningAgreementAccepted: true,
+      status: SessionStatus.COMPLETED,
+      requesterCheckedIn: true,
+      mentorCheckedIn: true,
+    },
+  });
+
   const acceptedSession = await prisma.matchSession.upsert({
     where: { id: "session-seed-accepted-2" },
     update: {},
@@ -1573,7 +1604,7 @@ async function main() {
     },
   });
 
-  // Review for completed session
+  // Reviews for completed sessions
   await prisma.review.upsert({
     where: {
       sessionId_reviewerId: {
@@ -1590,6 +1621,25 @@ async function main() {
       rating: 5,
       punctualityRating: 5,
       comment: "พี่พิมพ์ชนกอธิบายหลัก Contrast และ Auto Layout เข้าใจง่ายมาก ตรงเวลาและช่วยไกด์แนวคิดได้ดีครับ",
+    },
+  });
+
+  await prisma.review.upsert({
+    where: {
+      sessionId_reviewerId: {
+        sessionId: completedSession2.id,
+        reviewerId: "user-waranya",
+      },
+    },
+    update: {},
+    create: {
+      id: "review-seed-2",
+      sessionId: completedSession2.id,
+      reviewerId: "user-waranya",
+      targetUserId: "user-pimchanok",
+      rating: 5,
+      punctualityRating: 5,
+      comment: "พี่พิมพ์ชนกช่วยแนะนำ Figma Auto Layout และ Design Systems เข้าใจง่ายและตรงเวลามากค่ะ",
     },
   });
 

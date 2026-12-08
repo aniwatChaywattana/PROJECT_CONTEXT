@@ -148,6 +148,8 @@ interface UserProfileDto {
   punctualityScore: number;
   reviewCount: number;
   isFlagged?: boolean;
+  completedSessionsBySkill?: Record<string, number>;
+  openReportsCount?: number;
   role: "STUDENT" | "ADMIN";
   userSkills: UserSkillDto[];
   quizAttempts: QuizAttemptDto[];
@@ -196,7 +198,7 @@ export default function ProfilePage() {
   const [demandThreshold, setDemandThreshold] = useState<number>(
     SKILL_REQUEST_ADMIN_THRESHOLD
   );
-  const [requestPanelOpen, setRequestPanelOpen] = useState(false);
+  const [requestPanelOpen, setRequestPanelOpen] = useState(true);
   const [reqDisplayName, setReqDisplayName] = useState("");
   const [reqNameTh, setReqNameTh] = useState("");
   const [reqCategoryId, setReqCategoryId] = useState("");
@@ -252,7 +254,15 @@ export default function ProfilePage() {
   const refreshSkillRequests = useCallback(async () => {
     try {
       const res = await fetch("/api/skills/requests", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setRequestError(
+          errData.error ?? "ไม่สามารถโหลดรายการคำขอเพิ่มทักษะได้"
+        );
+        return;
+      }
       const data = (await res.json()) as {
         requests?: SkillRequestDto[];
         demandThreshold?: number;
@@ -261,14 +271,16 @@ export default function ProfilePage() {
       if (typeof data.demandThreshold === "number") {
         setDemandThreshold(data.demandThreshold);
       }
+      setRequestError(null);
     } catch {
-      // Non-blocking
+      setRequestError("เกิดข้อผิดพลาดในการโหลดรายการคำขอเพิ่มทักษะ");
     }
   }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setRequestError(null);
     try {
       const [meRes, skillsRes, requestsRes] = await Promise.all([
         fetch("/api/auth/me", { cache: "no-store" }),
@@ -276,22 +288,50 @@ export default function ProfilePage() {
         fetch("/api/skills/requests", { cache: "no-store" }),
       ]);
 
-      const meData = (await meRes.json()) as { user: UserProfileDto | null };
-      const skillsData = (await skillsRes.json()) as {
-        categories: SkillCategoryDto[];
-        demandThreshold?: number;
-      };
+      const loadErrors: string[] = [];
+      let loadedUser: UserProfileDto | null = null;
 
-      const loadedCategories = skillsData.categories ?? [];
-      setCategories(loadedCategories);
-      if (loadedCategories.length > 0) {
-        setReqCategoryId((prev) => prev || loadedCategories[0].id);
-      }
-      if (typeof skillsData.demandThreshold === "number") {
-        setDemandThreshold(skillsData.demandThreshold);
+      if (!meRes.ok) {
+        const errData = (await meRes.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        loadErrors.push(errData.error ?? "ไม่สามารถโหลดข้อมูลโปรไฟล์ได้");
+      } else {
+        const meData = (await meRes.json()) as {
+          user: UserProfileDto | null;
+        };
+        loadedUser = meData.user ?? null;
       }
 
-      if (requestsRes.ok) {
+      if (!skillsRes.ok) {
+        const errData = (await skillsRes.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        loadErrors.push(errData.error ?? "ไม่สามารถโหลดรายการทักษะได้");
+      } else {
+        const skillsData = (await skillsRes.json()) as {
+          categories?: SkillCategoryDto[];
+          demandThreshold?: number;
+        };
+        const loadedCategories = skillsData.categories ?? [];
+        setCategories(loadedCategories);
+        if (loadedCategories.length > 0) {
+          setReqCategoryId((prev) => prev || loadedCategories[0].id);
+        }
+        if (typeof skillsData.demandThreshold === "number") {
+          setDemandThreshold(skillsData.demandThreshold);
+        }
+      }
+
+      if (!requestsRes.ok) {
+        const errData = (await requestsRes.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        const reqMsg =
+          errData.error ?? "ไม่สามารถโหลดรายการคำขอเพิ่มทักษะได้";
+        loadErrors.push(reqMsg);
+        setRequestError(reqMsg);
+      } else {
         const requestsData = (await requestsRes.json()) as {
           requests?: SkillRequestDto[];
           demandThreshold?: number;
@@ -302,11 +342,15 @@ export default function ProfilePage() {
         }
       }
 
-      if (meData.user) {
-        setUser(meData.user);
-        hydrateFormFromUser(meData.user);
+      if (loadedUser) {
+        setUser(loadedUser);
+        hydrateFormFromUser(loadedUser);
       } else {
         setUser(null);
+      }
+
+      if (loadErrors.length > 0) {
+        setError(loadErrors.join(" • "));
       }
     } catch {
       setError("ไม่สามารถโหลดข้อมูลโปรไฟล์ได้ กรุณาลองใหม่อีกครั้ง");
@@ -748,6 +792,15 @@ export default function ProfilePage() {
   if (!user) {
     return (
       <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
+        {error && (
+          <div
+            role="alert"
+            className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <span>{error}</span>
+          </div>
+        )}
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <UserIcon className="mx-auto h-10 w-10 text-blue-900" />
           <h1 className="mt-3 text-xl font-bold text-slate-900">
@@ -1314,16 +1367,19 @@ export default function ProfilePage() {
                           item.title.trim().length > 0 &&
                           item.url.trim().length > 0
                       );
+                    const completedSkillSessions =
+                      user.completedSessionsBySkill?.[skill.id] ?? 0;
+                    const openReportsCount = user.openReportsCount ?? 0;
                     const trust = selected
                       ? evaluateSkillTrustTier({
                           isVerified: Boolean(selected.isVerified),
                           hasPortfolio:
                             selected.portfolioNote.trim().length > 0 ||
                             hasGlobalPortfolio,
-                          completedSkillSessions: 0,
+                          completedSkillSessions,
                           avgRating: user.avgRating,
                           punctualityScore: user.punctualityScore,
-                          openReportsCount: 0,
+                          openReportsCount,
                           isFlagged: Boolean(user.isFlagged),
                         })
                       : null;
@@ -1366,7 +1422,16 @@ export default function ProfilePage() {
 
                           {isChecked && trust && (
                             <div className="flex flex-col items-end gap-1">
-                              {trust.tier === "QUIZ_VERIFIED" ? (
+                              {trust.tier === "PEER_PROVEN" ? (
+                                <span
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900"
+                                  title={trust.labelTh}
+                                >
+                                  <ShieldCheck className="h-3 w-3 text-emerald-700" />
+                                  Peer-Proven Mentor ({completedSkillSessions}{" "}
+                                  sessions)
+                                </span>
+                              ) : trust.tier === "QUIZ_VERIFIED" ? (
                                 <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
                                   <CheckCircle2 className="h-3 w-3 text-emerald-600" />
                                   Quiz-Verified{" "}
@@ -1386,7 +1451,9 @@ export default function ProfilePage() {
                                 </span>
                               )}
 
-                              {trust.tier !== "QUIZ_VERIFIED" &&
+                              {!selected?.isVerified &&
+                                trust.tier !== "PEER_PROVEN" &&
+                                trust.tier !== "QUIZ_VERIFIED" &&
                                 skill.quizQuestionCount > 0 && (
                                   <Link
                                     href={`/quiz/${skill.slug}`}
@@ -1643,7 +1710,8 @@ export default function ProfilePage() {
             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
             <div>
               <div className="text-sm font-bold text-slate-900">
-                ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะใหม่
+                เสนอ/โหวตเพิ่มทักษะใหม่ (Demand-Triggered &ge;{" "}
+                {demandThreshold} โหวต)
               </div>
               <p className="mt-0.5 text-xs text-slate-600">
                 เสนอทักษะใหม่หรือโหวตคำขอที่มีอยู่ — เมื่อครบ{" "}

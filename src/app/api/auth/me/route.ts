@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { PreferredMode, SkillDirection, SkillLevel } from "@prisma/client";
+import {
+  PreferredMode,
+  ReportStatus,
+  SessionStatus,
+  SkillDirection,
+  SkillLevel,
+} from "@prisma/client";
 import { getCurrentUser, sanitizeUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AVAILABILITY_SLOTS, SESSION_DURATION_OPTIONS } from "@/lib/skills";
@@ -47,50 +53,75 @@ const VALID_LEVELS = new Set<SkillLevel>([
 ]);
 
 async function loadUserProfilePayload(userId: string) {
-  const fullUser = await prisma.user.findUnique({
-    where: { id: userId },
-    include: {
-      userSkills: {
-        include: {
-          skillTag: {
-            include: {
-              category: true,
+  const [fullUser, completedSessionGroups, openReportsCount] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        userSkills: {
+          include: {
+            skillTag: {
+              include: {
+                category: true,
+              },
             },
           },
+          orderBy: [{ direction: "asc" }, { createdAt: "asc" }],
         },
-        orderBy: [{ direction: "asc" }, { createdAt: "asc" }],
-      },
-      quizAttempts: {
-        include: {
-          skillTag: true,
+        quizAttempts: {
+          include: {
+            skillTag: true,
+          },
+          orderBy: { submittedAt: "desc" },
+          take: 10,
         },
-        orderBy: { submittedAt: "desc" },
-        take: 10,
       },
-    },
-  });
+    }),
+    prisma.matchSession.groupBy({
+      by: ["skillTagId"],
+      where: {
+        mentorId: userId,
+        status: SessionStatus.COMPLETED,
+      },
+      _count: { _all: true },
+    }),
+    prisma.report.count({
+      where: {
+        targetUserId: userId,
+        status: ReportStatus.OPEN,
+      },
+    }),
+  ]);
 
   if (!fullUser || fullUser.isSuspended) {
     return null;
   }
 
+  const completedSessionsBySkill: Record<string, number> = {};
+  for (const row of completedSessionGroups) {
+    completedSessionsBySkill[row.skillTagId] = row._count._all;
+  }
+
+  const quizAttempts = fullUser.quizAttempts.map((attempt) => ({
+    id: attempt.id,
+    skillTagId: attempt.skillTagId,
+    skillTag: {
+      id: attempt.skillTag.id,
+      slug: attempt.skillTag.slug,
+      name: attempt.skillTag.name,
+      nameTh: attempt.skillTag.nameTh,
+    },
+    scorePercent: attempt.scorePercent,
+    passed: attempt.passed,
+    durationSec: attempt.durationSec,
+    submittedAt: attempt.submittedAt,
+  }));
+
   return {
     ...sanitizeUser(fullUser),
     userSkills: fullUser.userSkills,
-    quizAttempts: fullUser.quizAttempts.map((attempt) => ({
-      id: attempt.id,
-      skillTagId: attempt.skillTagId,
-      skillTag: {
-        id: attempt.skillTag.id,
-        slug: attempt.skillTag.slug,
-        name: attempt.skillTag.name,
-        nameTh: attempt.skillTag.nameTh,
-      },
-      scorePercent: attempt.scorePercent,
-      passed: attempt.passed,
-      durationSec: attempt.durationSec,
-      submittedAt: attempt.submittedAt,
-    })),
+    quizAttempts,
+    completedSessionsBySkill,
+    openReportsCount,
   };
 }
 
@@ -98,11 +129,17 @@ export async function GET() {
   try {
     const currentUser = await getCurrentUser();
     if (!currentUser) {
-      return NextResponse.json({ user: null }, { status: 200 });
+      return NextResponse.json(
+        { user: null, recentQuizAttempts: [] },
+        { status: 200 }
+      );
     }
 
     const user = await loadUserProfilePayload(currentUser.id);
-    return NextResponse.json({ user }, { status: 200 });
+    return NextResponse.json(
+      { user, recentQuizAttempts: user?.quizAttempts ?? [] },
+      { status: 200 }
+    );
   } catch (error) {
     console.error("GET /api/auth/me error:", error);
     return NextResponse.json(

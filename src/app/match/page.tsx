@@ -39,6 +39,7 @@ import {
 } from "@/lib/skills";
 import {
   detectsHomeworkForHireText,
+  evaluateSkillTrustTier,
   type SkillTrustTierEvaluation,
 } from "@/lib/rules";
 
@@ -228,6 +229,7 @@ function MatchDirectoryContent() {
   // Dynamic skills & demand-triggered skill request modal state
   const [skillCategories, setSkillCategories] = useState<DynamicCategoryOption[]>([]);
   const [skillsLoading, setSkillsLoading] = useState<boolean>(true);
+  const [skillsError, setSkillsError] = useState<string | null>(null);
   const [skillRequestModalOpen, setSkillRequestModalOpen] = useState<boolean>(false);
   const [skillRequests, setSkillRequests] = useState<SkillRequestItem[]>([]);
   const [demandThreshold, setDemandThreshold] = useState<number>(
@@ -265,9 +267,21 @@ function MatchDirectoryContent() {
     let active = true;
     async function loadSkills() {
       setSkillsLoading(true);
+      setSkillsError(null);
       try {
         const res = await fetch("/api/skills", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) {
+          const errPayload = (await res.json().catch(() => ({}))) as {
+            error?: string;
+          };
+          if (active) {
+            setSkillsError(
+              errPayload.error ||
+                "ไม่สามารถโหลดรายการทักษะได้ กรุณาลองใหม่อีกครั้ง"
+            );
+          }
+          return;
+        }
         const payload = (await res.json()) as {
           categories?: DynamicCategoryOption[];
           skillRequests?: SkillRequestItem[];
@@ -286,7 +300,9 @@ function MatchDirectoryContent() {
           setDemandThreshold(payload.demandThreshold);
         }
       } catch {
-        // Keep empty fallback
+        if (active) {
+          setSkillsError("เกิดข้อผิดพลาดในการโหลดรายการทักษะ");
+        }
       } finally {
         if (active) setSkillsLoading(false);
       }
@@ -301,7 +317,17 @@ function MatchDirectoryContent() {
     setRequestsLoading(true);
     try {
       const res = await fetch("/api/skills/requests", { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const errPayload = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        setReqFeedback({
+          type: "error",
+          message:
+            errPayload.error || "ไม่สามารถโหลดรายการคำขอเพิ่มทักษะได้",
+        });
+        return;
+      }
       const payload = (await res.json()) as {
         skillRequests?: SkillRequestItem[];
         requests?: SkillRequestItem[];
@@ -312,7 +338,10 @@ function MatchDirectoryContent() {
         setDemandThreshold(payload.demandThreshold);
       }
     } catch {
-      // Ignore if endpoint is unavailable
+      setReqFeedback({
+        type: "error",
+        message: "เกิดข้อผิดพลาดในการโหลดรายการคำขอเพิ่มทักษะ",
+      });
     } finally {
       setRequestsLoading(false);
     }
@@ -491,6 +520,11 @@ function MatchDirectoryContent() {
     if (!slotsInitialized) return;
     void fetchMatches();
   }, [slotsInitialized, fetchMatches]);
+
+  const pendingSkillRequests = useMemo(
+    () => skillRequests.filter((r) => r.status === "PENDING"),
+    [skillRequests]
+  );
 
   const weekdayEveningSlots = useMemo(
     () => AVAILABILITY_SLOTS.filter((s) => s.dayGroup === "WEEKDAY_EVENING"),
@@ -691,12 +725,37 @@ function MatchDirectoryContent() {
             <Filter className="h-4 w-4 text-blue-900" />
             ตัวกรองการจับคู่ (Matching Criteria)
           </div>
-          <div className="text-xs text-slate-500">
-            {data
-              ? `พบติวเตอร์ที่ตรงเงื่อนไข ${data.totalCandidates} คน`
-              : "กำลังค้นหา..."}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="text-xs text-slate-500">
+              {data
+                ? `พบติวเตอร์ที่ตรงเงื่อนไข ${data.totalCandidates} คน`
+                : "กำลังค้นหา..."}
+            </div>
+            <button
+              type="button"
+              onClick={openSkillRequestModal}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-900 shadow-xs transition hover:border-amber-400 hover:bg-amber-100"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+              <span>ไม่พบทักษะที่อยากเรียน? เสนอ/โหวตทักษะใหม่</span>
+              {pendingSkillRequests.length > 0 && (
+                <span className="rounded-full bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                  {pendingSkillRequests.length}
+                </span>
+              )}
+            </button>
           </div>
         </div>
+
+        {skillsError && (
+          <div
+            role="alert"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+            <span>{skillsError}</span>
+          </div>
+        )}
 
         <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {/* Skill Selector */}
@@ -1213,21 +1272,62 @@ function MatchDirectoryContent() {
                           <span className="text-[11px] text-slate-500">
                             All TEACH skills:
                           </span>
-                          {mentor.teachSkills.map((ts) => (
-                            <span
-                              key={ts.id}
-                              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
-                                ts.isVerified
-                                  ? "bg-teal-50 text-teal-900"
-                                  : "bg-slate-100 text-slate-700"
-                              }`}
-                            >
-                              {ts.isVerified && (
-                                <CheckCircle2 className="h-3 w-3 text-teal-700" />
-                              )}
-                              {ts.skillTag.name}
-                            </span>
-                          ))}
+                          {mentor.teachSkills.map((ts) => {
+                            const isPrimary =
+                              ts.skillTagId === userSkill.skillTagId;
+                            const hasMentorPortfolio =
+                              Boolean(
+                                ts.portfolioNote &&
+                                  ts.portfolioNote.trim().length > 0
+                              ) ||
+                              Boolean(
+                                mentor.portfolioUrl &&
+                                  mentor.portfolioUrl.trim().length > 0
+                              ) ||
+                              mentor.portfolioItems.length > 0;
+                            const skillTrust = isPrimary
+                              ? mentor.trustTier
+                              : evaluateSkillTrustTier({
+                                  isVerified: ts.isVerified,
+                                  hasPortfolio: hasMentorPortfolio,
+                                  completedSkillSessions: 0,
+                                  avgRating: mentor.avgRating,
+                                  punctualityScore: mentor.punctualityScore,
+                                  openReportsCount: 0,
+                                  isFlagged: mentor.isFlagged,
+                                });
+                            const shortTierLabel =
+                              skillTrust.tier === "PEER_PROVEN"
+                                ? "Peer-Proven"
+                                : skillTrust.tier === "QUIZ_VERIFIED"
+                                  ? "Quiz-Verified"
+                                  : skillTrust.label === "Portfolio-Declared"
+                                    ? "Portfolio"
+                                    : "Self-Declared";
+
+                            return (
+                              <span
+                                key={ts.id}
+                                className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${getTrustTierStyle(
+                                  skillTrust
+                                )}`}
+                                title={skillTrust.labelTh}
+                              >
+                                {skillTrust.tier === "PEER_PROVEN" ? (
+                                  <ShieldCheck className="h-3 w-3" />
+                                ) : skillTrust.tier === "QUIZ_VERIFIED" ? (
+                                  <Award className="h-3 w-3" />
+                                ) : skillTrust.label ===
+                                  "Portfolio-Declared" ? (
+                                  <FolderGit2 className="h-3 w-3" />
+                                ) : null}
+                                <span>{ts.skillTag.name}</span>
+                                <span className="opacity-75">
+                                  • {shortTierLabel}
+                                </span>
+                              </span>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -1457,7 +1557,7 @@ function MatchDirectoryContent() {
             <div className="mt-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold text-slate-800">
-                  คำขอทักษะที่กำลังเปิดโหวต ({skillRequests.length})
+                  คำขอทักษะที่กำลังเปิดโหวต ({pendingSkillRequests.length})
                 </h3>
                 <Link
                   href="/profile"
@@ -1468,15 +1568,13 @@ function MatchDirectoryContent() {
               </div>
               {requestsLoading ? (
                 <div className="mt-2 h-20 animate-pulse rounded-xl bg-slate-100" />
-              ) : skillRequests.length === 0 ? (
+              ) : pendingSkillRequests.length === 0 ? (
                 <p className="mt-2 rounded-xl border border-dashed border-slate-200 p-3 text-center text-xs text-slate-500">
                   ยังไม่มีคำขอที่รออนุมัติในขณะนี้
                 </p>
               ) : (
                 <div className="mt-2 max-h-48 space-y-2 overflow-y-auto pr-1">
-                  {skillRequests
-                    .filter((r) => r.status === "PENDING")
-                    .map((req) => (
+                  {pendingSkillRequests.map((req) => (
                       <div
                         key={req.id}
                         className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5"

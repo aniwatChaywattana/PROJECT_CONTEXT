@@ -3,20 +3,28 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   Award,
   BookOpen,
   CheckCircle2,
   Clock,
   Filter,
+  FolderGit2,
   HelpCircle,
   Lock,
   Play,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Users,
   XCircle,
 } from "lucide-react";
+import {
+  QUIZ_COOLDOWN_HOURS,
+  QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW,
+  type QuizCooldownEvaluation,
+} from "@/lib/rules";
 import { BRAND_NAME } from "@/lib/skills";
 
 interface QuizSkillItem {
@@ -35,6 +43,9 @@ interface QuizSkillItem {
   };
   questionCount: number;
   verifiedMentorCount: number;
+  canMatchWithoutQuiz: boolean;
+  matchingNote: string | null;
+  cooldown: QuizCooldownEvaluation | null;
   userVerification: {
     userSkillId: string;
     level: string;
@@ -62,6 +73,7 @@ interface QuizAttemptItem {
   };
   scorePercent: number;
   passed: boolean;
+  status?: string;
   durationSec: number;
   startedAt: string;
   submittedAt: string;
@@ -71,6 +83,7 @@ interface QuizHubResponse {
   authenticated: boolean;
   timeLimitSec: number;
   passThreshold: number;
+  peerExchangeNote: string;
   skillTags: QuizSkillItem[];
   recentAttempts: QuizAttemptItem[];
 }
@@ -79,6 +92,16 @@ function formatDuration(seconds: number): string {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins}m ${String(secs).padStart(2, "0")}s`;
+}
+
+function formatNextRetryAt(nextRetryAt: string | null): string | null {
+  if (!nextRetryAt) return null;
+  const parsed = new Date(nextRetryAt);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleString("th-TH", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
 }
 
 export default function QuizHubPage() {
@@ -190,6 +213,59 @@ export default function QuizHubPage() {
           </div>
         </div>
 
+        {/* 3-Tier Trust & Anti-Farming Banner */}
+        <div className="mt-5 grid gap-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-slate-700 lg:grid-cols-12">
+          <div className="space-y-1.5 lg:col-span-7">
+            <div className="flex items-center gap-1.5 font-bold text-indigo-950">
+              <ShieldAlert className="h-4 w-4 text-indigo-700" />
+              <span>
+                นโยบาย 3-Tier Trust &amp; Anti-Farming Rules (ป้องกันการปั่นคะแนน)
+              </span>
+            </div>
+            <ul className="space-y-1 text-[11px] leading-relaxed text-slate-700">
+              <li>
+                • <strong>Server-Locked Timer:</strong> จับเวลา{" "}
+                {data ? Math.round(data.timeLimitSec / 60) : 7} นาทีบน Server
+                ไม่สามารถรีเฟรชเพื่อเริ่มนับเวลาใหม่ได้
+              </li>
+              <li>
+                • <strong>Cooldown {QUIZ_COOLDOWN_HOURS} ชม.:</strong>{" "}
+                หากสอบไม่ผ่านครบ {QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งภายใน{" "}
+                {QUIZ_COOLDOWN_HOURS} ชม. ระบบจะล็อกการสอบซ้ำชั่วคราว
+              </li>
+              <li>
+                • <strong>ซ่อนเฉลยเมื่อไม่ผ่าน:</strong>{" "}
+                แสดงคำอธิบายและเฉลยเฉพาะเมื่อสอบผ่านเกณฑ์ (&ge;{" "}
+                {data?.passThreshold ?? 70}%) เพื่อป้องกันการจำเฉลย
+              </li>
+            </ul>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-lg border border-indigo-200/80 bg-white/90 p-3 lg:col-span-5">
+            <div>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-900">
+                <FolderGit2 className="h-3.5 w-3.5" />
+                <span>Tier 1 Portfolio &amp; Peer Tag Matching</span>
+              </div>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
+                {data?.peerExchangeNote ??
+                  "ทักษะเสริม (Peer Tag) ที่ยังไม่มีข้อสอบสามารถเลือกสอน/เรียนและจับคู่ผ่าน Tier 1 Portfolio & Peer Reviews ได้ทันทีโดยไม่ต้องรอคลังข้อสอบ"}
+              </p>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                Tier 3: Peer-Proven Mentor
+              </span>
+              <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-teal-800">
+                Tier 2: Quiz-Verified
+              </span>
+              <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-blue-800">
+                Tier 1: Portfolio-Declared
+              </span>
+            </div>
+          </div>
+        </div>
+
         {/* Auth Notice if logged out */}
         {data && !data.authenticated && (
           <div className="mt-5 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
@@ -292,6 +368,10 @@ export default function QuizHubPage() {
             const isVerified = skill.userVerification?.isVerified ?? false;
             const verifiedScore = skill.userVerification?.verifiedScore;
             const hasQuestions = skill.questionCount > 0;
+            const isOnCooldown = Boolean(skill.cooldown && !skill.cooldown.allowed);
+            const nextRetryFormatted = formatNextRetryAt(
+              skill.cooldown?.nextRetryAt ?? null
+            );
 
             return (
               <article
@@ -299,15 +379,32 @@ export default function QuizHubPage() {
                 className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700">
-                      {skill.category.name}
-                    </span>
-                    {data.authenticated ? (
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700">
+                        {skill.category.name}
+                      </span>
+                      <span
+                        className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+                          skill.isCore
+                            ? "border-blue-200 bg-blue-50 text-blue-800"
+                            : "border-indigo-200 bg-indigo-50 text-indigo-800"
+                        }`}
+                      >
+                        {skill.isCore ? "Core Tag" : "Peer Tag"}
+                      </span>
+                    </div>
+
+                    {isOnCooldown ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
+                        <Lock className="h-3.5 w-3.5" />
+                        Cooldown {QUIZ_COOLDOWN_HOURS}h
+                      </span>
+                    ) : data.authenticated ? (
                       isVerified ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Verified {verifiedScore !== null ? `(${verifiedScore}%)` : ""}
+                          Quiz-Verified {verifiedScore !== null ? `(${verifiedScore}%)` : ""}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
@@ -333,6 +430,13 @@ export default function QuizHubPage() {
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
                     {skill.description}
                   </p>
+
+                  {!isVerified && skill.matchingNote && (
+                    <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 text-[11px] leading-relaxed text-indigo-950">
+                      <span className="font-semibold">Peer Exchange: </span>
+                      {skill.matchingNote}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-5 border-t border-slate-100 pt-4">
@@ -362,8 +466,45 @@ export default function QuizHubPage() {
                     </div>
                   )}
 
+                  {isOnCooldown && (
+                    <div className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-2 text-[11px] text-rose-800">
+                      <div className="flex items-center gap-1.5 font-semibold">
+                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          ติด Cooldown 24 ชม. (ไม่ผ่าน {skill.cooldown?.failedCountInWindow}/
+                          {QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้ง)
+                        </span>
+                      </div>
+                      {nextRetryFormatted && (
+                        <p className="mt-0.5 text-[11px] text-rose-700">
+                          ทำแบบทดสอบได้อีกครั้ง: {nextRetryFormatted}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {!isOnCooldown &&
+                    skill.cooldown &&
+                    skill.cooldown.failedCountInWindow > 0 &&
+                    hasQuestions && (
+                      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800">
+                        ไม่ผ่านแล้ว {skill.cooldown.failedCountInWindow}/
+                        {QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งใน 24 ชม.
+                        (หากไม่ผ่านอีกจะติด Cooldown {QUIZ_COOLDOWN_HOURS} ชม.)
+                      </div>
+                    )}
+
                   <div className="mt-3 flex items-center gap-2">
-                    {hasQuestions ? (
+                    {isOnCooldown ? (
+                      <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                        <Lock className="h-3.5 w-3.5" />
+                        <span>
+                          {nextRetryFormatted
+                            ? `Cooldown ถึง ${nextRetryFormatted}`
+                            : "ติด Cooldown 24 ชม."}
+                        </span>
+                      </span>
+                    ) : hasQuestions ? (
                       <Link
                         href={`/quiz/${skill.slug}`}
                         className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
@@ -375,7 +516,15 @@ export default function QuizHubPage() {
                         <Play className="h-3.5 w-3.5" />
                         {isVerified
                           ? "ทำแบบทดสอบอีกครั้ง (อัปคะแนน)"
-                          : "เริ่มทำแบบทดสอบ (7 นาที)"}
+                          : `เริ่มทำแบบทดสอบ (${Math.round(data.timeLimitSec / 60)} นาที)`}
+                      </Link>
+                    ) : skill.canMatchWithoutQuiz ? (
+                      <Link
+                        href={`/match?skill=${skill.slug}`}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100"
+                      >
+                        <FolderGit2 className="h-3.5 w-3.5" />
+                        <span>จับคู่ด้วย Portfolio ได้เลย</span>
                       </Link>
                     ) : (
                       <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-medium text-slate-400">
@@ -403,7 +552,7 @@ export default function QuizHubPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
               <BookOpen className="h-4 w-4 text-blue-900" />
-              เกณฑ์การให้คะแนนและอนุมัติอัตโนมัติ (Deterministic Rules)
+              เกณฑ์การให้คะแนนและ Anti-Farming Rules
             </div>
             <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-slate-600">
               <li className="flex items-start gap-2">
@@ -435,8 +584,19 @@ export default function QuizHubPage() {
                   <code className="rounded bg-slate-100 px-1 py-0.5 text-[11px]">
                     TEACH
                   </code>{" "}
-                  สกิลของคุณเป็น <strong>Verified</strong>{" "}
+                  สกิลของคุณเป็น <strong>Quiz-Verified</strong>{" "}
                   และได้รับโบนัสคะแนนจับคู่สูงสุด +20 คะแนนทันที
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="mt-0.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-700" />
+                <span>
+                  <strong>Anti-Farming &amp; Tier 1 Fallback:</strong>{" "}
+                  ล็อกเวลา {Math.round(data.timeLimitSec / 60)} นาทีบน Server,
+                  ซ่อนเฉลยเมื่อไม่ผ่าน, จำกัดไม่ผ่าน{" "}
+                  {QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้ง/{QUIZ_COOLDOWN_HOURS}{" "}
+                  ชม. ส่วน Peer Tag ที่ไม่มีข้อสอบสามารถจับคู่ผ่าน{" "}
+                  <strong>Portfolio-Declared</strong> ได้ทันที
                 </span>
               </li>
             </ul>
