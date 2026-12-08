@@ -1,15 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { QuestionType, SkillDirection, SkillLevel } from "@prisma/client";
+import {
+  QuestionType,
+  QuizAttemptStatus,
+  SkillDirection,
+  SkillLevel,
+} from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
+  QUIZ_COOLDOWN_HOURS,
   QUIZ_PASS_THRESHOLD,
+  QUIZ_TIME_LIMIT_SEC,
+  evaluateQuizCooldown,
   gradeQuizSubmission,
   type QuizSubmittedAnswer,
 } from "@/lib/rules";
 
-const QUIZ_TIME_LIMIT_SEC = 420; // 7 minutes (5-10 min survey preference)
 const MAX_QUESTIONS_PER_ATTEMPT = 5;
+const SUBMIT_GRACE_MS = 15_000;
 
 function shuffleArray<T>(items: T[]): T[] {
   const copy = [...items];
@@ -25,6 +33,18 @@ function shuffleArray<T>(items: T[]): T[] {
 function safeParseOptions(raw: string): unknown {
   try {
     return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+function safeParseQuestionIds(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => String(item).trim())
+      .filter((item) => item.length > 0);
   } catch {
     return [];
   }
@@ -74,6 +94,27 @@ function selectBalancedQuestions<
   return shuffleArray(picked);
 }
 
+async function getSkillCooldown(userId: string, skillTagId: string, now: Date) {
+  const windowStart = new Date(
+    now.getTime() - QUIZ_COOLDOWN_HOURS * 60 * 60 * 1000
+  );
+  const recentAttempts = await prisma.quizAttempt.findMany({
+    where: {
+      userId,
+      skillTagId,
+      status: { not: QuizAttemptStatus.IN_PROGRESS },
+      submittedAt: { gte: windowStart },
+    },
+    select: {
+      passed: true,
+      submittedAt: true,
+      status: true,
+    },
+  });
+
+  return evaluateQuizCooldown(recentAttempts, now);
+}
+
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ slug: string }> }
@@ -105,12 +146,113 @@ export async function GET(
 
     if (skillTag.quizQuestions.length === 0) {
       return NextResponse.json(
-        { error: "No quiz questions are available for this skill yet." },
+        {
+          error: skillTag.isCore
+            ? "No quiz questions are available for this skill yet."
+            : "ทักษะเสริมนี้ยังไม่มีคลังข้อสอบ แต่สามารถจับคู่ได้ทันทีผ่าน Tier 1 Portfolio & Peer Reviews บนหน้า /match",
+        },
         { status: 404 }
       );
     }
 
-    const selectedQuestions = selectBalancedQuestions(skillTag.quizQuestions);
+    const now = new Date();
+
+    // Expire any timed-out IN_PROGRESS attempts so abandoned quizzes cannot bypass cooldown
+    const inProgressAttempts = await prisma.quizAttempt.findMany({
+      where: {
+        userId: user.id,
+        skillTagId: skillTag.id,
+        status: QuizAttemptStatus.IN_PROGRESS,
+      },
+      orderBy: { startedAt: "desc" },
+    });
+
+    let reusableAttempt: (typeof inProgressAttempts)[number] | null = null;
+    for (const attempt of inProgressAttempts) {
+      const effectiveExpiresAt =
+        attempt.expiresAt ??
+        new Date(attempt.startedAt.getTime() + QUIZ_TIME_LIMIT_SEC * 1000);
+
+      if (effectiveExpiresAt <= now) {
+        await prisma.quizAttempt.update({
+          where: { id: attempt.id },
+          data: {
+            status: QuizAttemptStatus.EXPIRED,
+            passed: false,
+            submittedAt: effectiveExpiresAt,
+            durationSec: QUIZ_TIME_LIMIT_SEC,
+          },
+        });
+      } else if (!reusableAttempt) {
+        reusableAttempt = attempt;
+      }
+    }
+
+    const cooldown = await getSkillCooldown(user.id, skillTag.id, now);
+    if (!cooldown.allowed) {
+      return NextResponse.json(
+        {
+          error: "ถึงขีดจำกัดการสอบซ้ำชั่วคราว กรุณารอครบ Cooldown ก่อนลองใหม่",
+          cooldown,
+        },
+        { status: 429 }
+      );
+    }
+
+    const questionById = new Map(skillTag.quizQuestions.map((q) => [q.id, q]));
+    let activeAttempt = reusableAttempt;
+    let selectedQuestions: typeof skillTag.quizQuestions = [];
+
+    if (activeAttempt) {
+      const lockedIds = safeParseQuestionIds(activeAttempt.questionIdsJson);
+      selectedQuestions = lockedIds
+        .map((id) => questionById.get(id))
+        .filter((q): q is NonNullable<typeof q> => Boolean(q));
+
+      if (selectedQuestions.length === 0) {
+        await prisma.quizAttempt.update({
+          where: { id: activeAttempt.id },
+          data: {
+            status: QuizAttemptStatus.EXPIRED,
+            passed: false,
+            submittedAt: now,
+          },
+        });
+        activeAttempt = null;
+      }
+    }
+
+    let timeLeftSec = QUIZ_TIME_LIMIT_SEC;
+    if (activeAttempt) {
+      const expiresAt =
+        activeAttempt.expiresAt ??
+        new Date(activeAttempt.startedAt.getTime() + QUIZ_TIME_LIMIT_SEC * 1000);
+      timeLeftSec = Math.max(
+        1,
+        Math.min(
+          QUIZ_TIME_LIMIT_SEC,
+          Math.floor((expiresAt.getTime() - now.getTime()) / 1000)
+        )
+      );
+    } else {
+      selectedQuestions = selectBalancedQuestions(skillTag.quizQuestions);
+      const expiresAt = new Date(now.getTime() + QUIZ_TIME_LIMIT_SEC * 1000);
+      activeAttempt = await prisma.quizAttempt.create({
+        data: {
+          userId: user.id,
+          skillTagId: skillTag.id,
+          questionIdsJson: JSON.stringify(selectedQuestions.map((q) => q.id)),
+          answersJson: "{}",
+          scorePercent: 0,
+          passed: false,
+          status: QuizAttemptStatus.IN_PROGRESS,
+          startedAt: now,
+          expiresAt,
+          submittedAt: now,
+          durationSec: 0,
+        },
+      });
+    }
 
     const existingUserSkill = await prisma.userSkill.findUnique({
       where: {
@@ -140,6 +282,7 @@ export async function GET(
     }));
 
     return NextResponse.json({
+      attemptId: activeAttempt.id,
       skillTag: {
         id: skillTag.id,
         slug: skillTag.slug,
@@ -154,9 +297,11 @@ export async function GET(
         },
       },
       timeLimitSec: QUIZ_TIME_LIMIT_SEC,
+      timeLeftSec,
       passThreshold: QUIZ_PASS_THRESHOLD,
       totalPoolCount: skillTag.quizQuestions.length,
       existingVerification: existingUserSkill,
+      cooldown,
       questions: safeQuestions,
     });
   } catch (error) {
@@ -195,15 +340,13 @@ export async function POST(
     }
 
     let body: {
-      questionIds?: unknown;
+      attemptId?: unknown;
       answers?: unknown;
-      durationSec?: unknown;
     };
     try {
       body = (await request.json()) as {
-        questionIds?: unknown;
+        attemptId?: unknown;
         answers?: unknown;
-        durationSec?: unknown;
       };
     } catch {
       return NextResponse.json(
@@ -212,20 +355,74 @@ export async function POST(
       );
     }
 
-    if (
-      !Array.isArray(body.questionIds) ||
-      body.questionIds.length === 0 ||
-      body.questionIds.some((id) => typeof id !== "string" || id.trim() === "")
-    ) {
+    const attemptId =
+      typeof body.attemptId === "string" ? body.attemptId.trim() : "";
+
+    const attempt = attemptId
+      ? await prisma.quizAttempt.findFirst({
+          where: {
+            id: attemptId,
+            userId: user.id,
+            skillTagId: skillTag.id,
+          },
+        })
+      : await prisma.quizAttempt.findFirst({
+          where: {
+            userId: user.id,
+            skillTagId: skillTag.id,
+            status: QuizAttemptStatus.IN_PROGRESS,
+          },
+          orderBy: { startedAt: "desc" },
+        });
+
+    if (!attempt) {
       return NextResponse.json(
-        { error: "questionIds must be a non-empty array of question IDs." },
+        { error: "ไม่พบประวัติการทำแบบทดสอบที่กำลังดำเนินการอยู่" },
+        { status: 404 }
+      );
+    }
+
+    if (attempt.status !== QuizAttemptStatus.IN_PROGRESS) {
+      return NextResponse.json(
+        { error: "แบบทดสอบนี้ถูกส่งคำตอบหรือหมดเวลาไปแล้ว" },
         { status: 400 }
       );
     }
 
-    const orderedQuestionIds = Array.from(
-      new Set(body.questionIds.map((id) => String(id).trim()))
+    const now = new Date();
+    const durationSec = Math.max(
+      1,
+      Math.round((now.getTime() - attempt.startedAt.getTime()) / 1000)
     );
+
+    if (
+      attempt.expiresAt &&
+      now.getTime() > attempt.expiresAt.getTime() + SUBMIT_GRACE_MS
+    ) {
+      await prisma.quizAttempt.update({
+        where: { id: attempt.id },
+        data: {
+          status: QuizAttemptStatus.EXPIRED,
+          passed: false,
+          submittedAt: now,
+          durationSec,
+        },
+      });
+      const cooldown = await getSkillCooldown(user.id, skillTag.id, now);
+      return NextResponse.json(
+        { error: "หมดเวลาทำแบบทดสอบแล้ว", expired: true, cooldown },
+        { status: 400 }
+      );
+    }
+
+    // Load ONLY server-locked questionIds from the QuizAttempt record
+    const orderedQuestionIds = safeParseQuestionIds(attempt.questionIdsJson);
+    if (orderedQuestionIds.length === 0) {
+      return NextResponse.json(
+        { error: "Invalid question set locked on quiz attempt." },
+        { status: 400 }
+      );
+    }
 
     const dbQuestions = await prisma.quizQuestion.findMany({
       where: {
@@ -234,17 +431,17 @@ export async function POST(
       },
     });
 
-    if (dbQuestions.length !== orderedQuestionIds.length) {
-      return NextResponse.json(
-        { error: "One or more submitted questionIds are invalid for this skill." },
-        { status: 400 }
-      );
-    }
-
     const questionById = new Map(dbQuestions.map((q) => [q.id, q]));
     const orderedQuestions = orderedQuestionIds
       .map((id) => questionById.get(id))
       .filter((q): q is NonNullable<typeof q> => Boolean(q));
+
+    if (orderedQuestions.length === 0) {
+      return NextResponse.json(
+        { error: "Questions for this attempt are no longer available." },
+        { status: 404 }
+      );
+    }
 
     const rawAnswers =
       body.answers &&
@@ -271,11 +468,6 @@ export async function POST(
       }
     }
 
-    const rawDuration = Number(body.durationSec);
-    const durationSec = Number.isFinite(rawDuration)
-      ? Math.max(0, Math.min(QUIZ_TIME_LIMIT_SEC, Math.round(rawDuration)))
-      : 0;
-
     const gradingResult = gradeQuizSubmission(
       orderedQuestions.map((q) => ({
         id: q.id,
@@ -286,19 +478,14 @@ export async function POST(
       normalizedAnswers
     );
 
-    const submittedAt = new Date();
-    const startedAt = new Date(submittedAt.getTime() - durationSec * 1000);
-
-    const attempt = await prisma.quizAttempt.create({
+    const updatedAttempt = await prisma.quizAttempt.update({
+      where: { id: attempt.id },
       data: {
-        userId: user.id,
-        skillTagId: skillTag.id,
-        questionIdsJson: JSON.stringify(orderedQuestionIds),
+        status: QuizAttemptStatus.SUBMITTED,
         answersJson: JSON.stringify(normalizedAnswers),
         scorePercent: gradingResult.scorePercent,
         passed: gradingResult.passed,
-        startedAt,
-        submittedAt,
+        submittedAt: now,
         durationSec,
       },
     });
@@ -316,7 +503,7 @@ export async function POST(
         update: {
           isVerified: true,
           verifiedScore: gradingResult.scorePercent,
-          verifiedAt: submittedAt,
+          verifiedAt: now,
         },
         create: {
           userId: user.id,
@@ -325,24 +512,39 @@ export async function POST(
           level: SkillLevel.INTERMEDIATE,
           isVerified: true,
           verifiedScore: gradingResult.scorePercent,
-          verifiedAt: submittedAt,
+          verifiedAt: now,
         },
       });
     }
 
+    const cooldown = await getSkillCooldown(user.id, skillTag.id, now);
+
+    // Anti-farming: strip correctAnswer when failed so users cannot memorize answer keys
+    const sanitizedGradingResult = gradingResult.passed
+      ? gradingResult
+      : {
+          ...gradingResult,
+          results: gradingResult.results.map((item) => ({
+            ...item,
+            correctAnswer: null,
+          })),
+        };
+
     return NextResponse.json({
       attempt: {
-        id: attempt.id,
-        skillTagId: attempt.skillTagId,
-        scorePercent: attempt.scorePercent,
-        passed: attempt.passed,
-        durationSec: attempt.durationSec,
-        startedAt: attempt.startedAt,
-        submittedAt: attempt.submittedAt,
+        id: updatedAttempt.id,
+        skillTagId: updatedAttempt.skillTagId,
+        scorePercent: updatedAttempt.scorePercent,
+        passed: updatedAttempt.passed,
+        status: updatedAttempt.status,
+        durationSec: updatedAttempt.durationSec,
+        startedAt: updatedAttempt.startedAt,
+        submittedAt: updatedAttempt.submittedAt,
       },
-      gradingResult,
+      gradingResult: sanitizedGradingResult,
       autoApproved: gradingResult.passed,
       userSkill: updatedUserSkill,
+      cooldown,
     });
   } catch (error) {
     console.error("POST /api/quiz/[slug] error:", error);

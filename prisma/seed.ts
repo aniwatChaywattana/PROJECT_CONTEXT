@@ -8,6 +8,7 @@ import {
   SessionStatus,
   SkillDirection,
   SkillLevel,
+  SkillRequestStatus,
   UserRole,
 } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth";
@@ -754,6 +755,110 @@ const QUIZ_QUESTIONS: SeedQuestionSpec[] = [
     correctAnswer: { L1: "R2", L2: "R3", L3: "R1" },
     explanation: "1NF requires atomic values, 2NF removes partial dependencies, and 3NF removes transitive dependencies.",
   },
+
+  // ================= Git & Team Workflow (6) =================
+  {
+    id: "q-git-1",
+    skillSlug: "git-collaboration",
+    questionType: QuestionType.SINGLE_CHOICE,
+    difficulty: DifficultyLevel.MEDIUM,
+    prompt: "You accidentally committed your latest local change directly to 'main' instead of a feature branch, and have NOT pushed yet. Which sequence safely moves that commit to a new branch 'feat/quiz' while keeping 'main' clean?",
+    options: [
+      { id: "a", label: "git branch feat/quiz && git reset --hard HEAD~1 && git switch feat/quiz" },
+      { id: "b", label: "git push --force origin main immediately" },
+      { id: "c", label: "Delete the .git folder and run git init again" },
+      { id: "d", label: "Run git clean -fd to discard all tracked files" },
+    ],
+    correctAnswer: "a",
+    explanation: "Creating the branch first preserves the commit pointer, resetting main moves main back one commit, and switching puts you on feat/quiz.",
+  },
+  {
+    id: "q-git-2",
+    skillSlug: "git-collaboration",
+    questionType: QuestionType.SINGLE_CHOICE,
+    difficulty: DifficultyLevel.MEDIUM,
+    prompt: "A teammate runs 'git status' and sees 'HEAD detached at a3f9c12' after checking out an older commit hash to debug a regression. What happens if they make a new commit without creating a branch first?",
+    options: [
+      { id: "a", label: "Git automatically merges the commit into 'main' on the next pull" },
+      { id: "b", label: "The commit is not attached to any named branch and can be orphaned if they switch away" },
+      { id: "c", label: "Git permanently blocks editing any file in the working tree" },
+      { id: "d", label: "The remote origin branch is automatically deleted" },
+    ],
+    correctAnswer: "b",
+    explanation: "In detached HEAD state, new commits have no branch reference; running 'git switch -c fix/debug' saves them on a named branch.",
+  },
+  {
+    id: "q-git-3",
+    skillSlug: "git-collaboration",
+    questionType: QuestionType.MULTI_CHOICE,
+    difficulty: DifficultyLevel.MEDIUM,
+    prompt: "When resolving a merge conflict on a Pull Request branch, which steps are required for a clean resolution? (Select all that apply)",
+    options: [
+      { id: "a", label: "Inspect both '<<<<<<<' (current) and '>>>>>>>' (incoming) blocks to keep the intended logic" },
+      { id: "b", label: "Remove all conflict markers (<<<<<<<, =======, >>>>>>>) before staging the file" },
+      { id: "c", label: "Run the app or tests after editing, then stage with 'git add' and commit" },
+      { id: "d", label: "Keep '=======' markers in the file so TypeScript compiles both versions" },
+    ],
+    correctAnswer: ["a", "b", "c"],
+    explanation: "Leaving conflict markers breaks syntax and builds; always reconcile logic, remove markers, verify tests, then stage and commit.",
+  },
+  {
+    id: "q-git-4",
+    skillSlug: "git-collaboration",
+    questionType: QuestionType.MULTI_CHOICE,
+    difficulty: DifficultyLevel.HARD,
+    prompt: "Which team Git practices prevent leaked secrets and painful merge conflicts in a student capstone repository? (Select all that apply)",
+    options: [
+      { id: "a", label: "Ignoring .env, local SQLite files, and node_modules/ in .gitignore before committing" },
+      { id: "b", label: "Keeping Pull Requests focused on one feature or bugfix with clear testing notes" },
+      { id: "c", label: "Running 'git push --force' onto shared 'main' whenever a teammate's commit conflicts" },
+      { id: "d", label: "Fetching and syncing with 'main' regularly instead of diverging for weeks" },
+    ],
+    correctAnswer: ["a", "b", "d"],
+    explanation: "Proper .gitignore rules, small scoped PRs, and frequent syncing keep team collaboration safe; force-pushing shared main overwrites teammates' work.",
+  },
+  {
+    id: "q-git-5",
+    skillSlug: "git-collaboration",
+    questionType: QuestionType.MATCHING,
+    difficulty: DifficultyLevel.MEDIUM,
+    prompt: "Match each Git troubleshooting command with the team problem it solves.",
+    options: {
+      left: [
+        { id: "L1", label: "git stash push -m \"wip\"" },
+        { id: "L2", label: "git revert <commit>" },
+        { id: "L3", label: "git diff main...HEAD" },
+      ],
+      right: [
+        { id: "R1", label: "Safely creates a new commit that undoes a buggy commit already pushed to main" },
+        { id: "R2", label: "Temporarily shelves uncommitted edits so you can switch branches cleanly" },
+        { id: "R3", label: "Reviews all changes introduced on your feature branch since branching from main" },
+      ],
+    },
+    correctAnswer: { L1: "R2", L2: "R1", L3: "R3" },
+    explanation: "git stash shelves WIP edits, git revert safely undoes shared history without rewriting it, and triple-dot diff shows branch changes.",
+  },
+  {
+    id: "q-git-6",
+    skillSlug: "git-collaboration",
+    questionType: QuestionType.MATCHING,
+    difficulty: DifficultyLevel.EASY,
+    prompt: "Match each Pull Request review action with when a peer reviewer should choose it.",
+    options: {
+      left: [
+        { id: "L1", label: "Approve" },
+        { id: "L2", label: "Request Changes" },
+        { id: "L3", label: "Comment" },
+      ],
+      right: [
+        { id: "R1", label: "Code has a bug, broken build, or missing edge-case check that blocks merge" },
+        { id: "R2", label: "Ask a clarifying question or leave a minor non-blocking suggestion" },
+        { id: "R3", label: "Logic, tests, and readability look solid and safe to merge" },
+      ],
+    },
+    correctAnswer: { L1: "R3", L2: "R1", L3: "R2" },
+    explanation: "Clear PR review statuses communicate whether feedback is blocking or advisory.",
+  },
 ];
 
 async function main() {
@@ -809,7 +914,7 @@ async function main() {
     tagMap.set(tag.slug, saved.id);
   }
 
-  // 3. Quiz Questions (42 rich questions across 7 key skills)
+  // 3. Quiz Questions (48 rich questions across all 8 skills)
   for (const q of QUIZ_QUESTIONS) {
     const skillTagId = tagMap.get(q.skillSlug);
     if (!skillTagId) {
@@ -1564,6 +1669,73 @@ async function main() {
       details: "ส่งข้อความสอบถามให้ช่วยทำไฟล์ส่งอาจารย์แทนทั้งหมด ซึ่งผิดกฎการเรียนรู้ร่วมกัน",
       status: ReportStatus.RESOLVED,
       adminNote: "Warned user and flagged account under RMUTP academic integrity rules.",
+    },
+  });
+
+  // 10. Skill Requests & Votes (1 >= 3 threshold for /admin triage, 1 < 3 threshold)
+  const softwareDevCatId = categoryMap.get("software-development")!;
+
+  const cyberSkillRequest = await prisma.skillRequest.upsert({
+    where: { normalizedSlug: "cybersecurity-network" },
+    update: {},
+    create: {
+      id: "skill-req-cybersecurity-network",
+      normalizedSlug: "cybersecurity-network",
+      displayName: "Cybersecurity & Network Basics",
+      nameTh: "ความปลอดภัยไซเบอร์และเครือข่ายพื้นฐาน",
+      categoryId: softwareDevCatId,
+      description:
+        "OWASP Top 10 web security, TCP/IP packet analysis, Linux firewall setup, and defensive lab practices.",
+      requestCount: 3,
+      status: SkillRequestStatus.PENDING,
+      createdById: demoStudent.id,
+    },
+  });
+
+  for (const voterId of [demoStudent.id, "user-nattapong", "user-waranya"]) {
+    await prisma.skillRequestVote.upsert({
+      where: {
+        requestId_userId: {
+          requestId: cyberSkillRequest.id,
+          userId: voterId,
+        },
+      },
+      update: {},
+      create: {
+        requestId: cyberSkillRequest.id,
+        userId: voterId,
+      },
+    });
+  }
+
+  const gameDevSkillRequest = await prisma.skillRequest.upsert({
+    where: { normalizedSlug: "game-dev-unity" },
+    update: {},
+    create: {
+      id: "skill-req-game-dev-unity",
+      normalizedSlug: "game-dev-unity",
+      displayName: "Game Development (Unity/C#)",
+      nameTh: "การพัฒนาเกมด้วย Unity และ C#",
+      categoryId: softwareDevCatId,
+      description:
+        "2D/3D game loops, Unity physics, C# scripting patterns, and scene optimization for student prototypes.",
+      requestCount: 1,
+      status: SkillRequestStatus.PENDING,
+      createdById: "user-thanawat",
+    },
+  });
+
+  await prisma.skillRequestVote.upsert({
+    where: {
+      requestId_userId: {
+        requestId: gameDevSkillRequest.id,
+        userId: "user-thanawat",
+      },
+    },
+    update: {},
+    create: {
+      requestId: gameDevSkillRequest.id,
+      userId: "user-thanawat",
     },
   });
 

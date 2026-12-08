@@ -9,22 +9,30 @@ import {
   BookOpen,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   FolderGit2,
   KeyRound,
+  Lightbulb,
   Plus,
   RefreshCw,
   Save,
   ShieldCheck,
+  Sparkles,
   Star,
+  ThumbsUp,
   Trash2,
   User as UserIcon,
 } from "lucide-react";
 import {
   AVAILABILITY_SLOTS,
   SESSION_DURATION_OPTIONS,
+  SKILL_REQUEST_ADMIN_THRESHOLD,
+  SKILL_SUBTOPIC_PRESETS,
   parseJsonArray,
 } from "@/lib/skills";
+import { evaluateSkillTrustTier } from "@/lib/rules";
 
 type SkillLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 type PreferredMode = "ONLINE" | "ONSITE" | "BOTH";
@@ -38,6 +46,8 @@ interface SkillTagDto {
   isCore: boolean;
   verifiedMentorCount: number;
   quizQuestionCount: number;
+  questionCount?: number;
+  subtopicPresets?: string[];
 }
 
 interface SkillCategoryDto {
@@ -46,6 +56,40 @@ interface SkillCategoryDto {
   name: string;
   nameTh: string | null;
   skills: SkillTagDto[];
+}
+
+interface SkillRequestDto {
+  id: string;
+  normalizedSlug: string;
+  displayName: string;
+  nameTh: string | null;
+  categoryId: string;
+  category: {
+    id: string;
+    slug: string;
+    name: string;
+    nameTh: string | null;
+  };
+  description: string;
+  requestCount: number;
+  status: "PENDING" | "APPROVED" | "MERGED" | "REJECTED";
+  mergedSkillTagId: string | null;
+  hasVoted: boolean;
+  thresholdReached: boolean;
+}
+
+interface MatchedExistingTagDto {
+  id: string;
+  slug: string;
+  name: string;
+  nameTh: string | null;
+}
+
+function parseSubtopicList(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 interface UserSkillDto {
@@ -103,6 +147,7 @@ interface UserProfileDto {
   avgRating: number;
   punctualityScore: number;
   reviewCount: number;
+  isFlagged?: boolean;
   role: "STUDENT" | "ADMIN";
   userSkills: UserSkillDto[];
   quizAttempts: QuizAttemptDto[];
@@ -146,6 +191,26 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  // Skill requests panel state
+  const [skillRequests, setSkillRequests] = useState<SkillRequestDto[]>([]);
+  const [demandThreshold, setDemandThreshold] = useState<number>(
+    SKILL_REQUEST_ADMIN_THRESHOLD
+  );
+  const [requestPanelOpen, setRequestPanelOpen] = useState(false);
+  const [reqDisplayName, setReqDisplayName] = useState("");
+  const [reqNameTh, setReqNameTh] = useState("");
+  const [reqCategoryId, setReqCategoryId] = useState("");
+  const [reqDescription, setReqDescription] = useState("");
+  const [submittingRequest, setSubmittingRequest] = useState(false);
+  const [votingRequestId, setVotingRequestId] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
+  const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
+  const [matchedHint, setMatchedHint] = useState<{
+    tag: MatchedExistingTagDto;
+    message: string;
+    proposedText: string;
+  } | null>(null);
+
   const hydrateFormFromUser = useCallback((u: UserProfileDto) => {
     setDisplayName(u.displayName);
     setStudentCode(u.studentCode ?? "");
@@ -184,21 +249,59 @@ export default function ProfilePage() {
     }
   }, []);
 
+  const refreshSkillRequests = useCallback(async () => {
+    try {
+      const res = await fetch("/api/skills/requests", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        requests?: SkillRequestDto[];
+        demandThreshold?: number;
+      };
+      setSkillRequests(data.requests ?? []);
+      if (typeof data.demandThreshold === "number") {
+        setDemandThreshold(data.demandThreshold);
+      }
+    } catch {
+      // Non-blocking
+    }
+  }, []);
+
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const [meRes, skillsRes] = await Promise.all([
+      const [meRes, skillsRes, requestsRes] = await Promise.all([
         fetch("/api/auth/me", { cache: "no-store" }),
         fetch("/api/skills", { cache: "no-store" }),
+        fetch("/api/skills/requests", { cache: "no-store" }),
       ]);
 
       const meData = (await meRes.json()) as { user: UserProfileDto | null };
       const skillsData = (await skillsRes.json()) as {
         categories: SkillCategoryDto[];
+        demandThreshold?: number;
       };
 
-      setCategories(skillsData.categories ?? []);
+      const loadedCategories = skillsData.categories ?? [];
+      setCategories(loadedCategories);
+      if (loadedCategories.length > 0) {
+        setReqCategoryId((prev) => prev || loadedCategories[0].id);
+      }
+      if (typeof skillsData.demandThreshold === "number") {
+        setDemandThreshold(skillsData.demandThreshold);
+      }
+
+      if (requestsRes.ok) {
+        const requestsData = (await requestsRes.json()) as {
+          requests?: SkillRequestDto[];
+          demandThreshold?: number;
+        };
+        setSkillRequests(requestsData.requests ?? []);
+        if (typeof requestsData.demandThreshold === "number") {
+          setDemandThreshold(requestsData.demandThreshold);
+        }
+      }
+
       if (meData.user) {
         setUser(meData.user);
         hydrateFormFromUser(meData.user);
@@ -295,14 +398,220 @@ export default function ProfilePage() {
         delete next[skillTagId];
         return next;
       }
+      const existingFromServer = user?.userSkills.find(
+        (us) => us.skillTagId === skillTagId && us.direction === "LEARN"
+      );
       return {
         ...prev,
         [skillTagId]: {
-          level: "BEGINNER",
-          portfolioNote: "",
+          level: existingFromServer?.level ?? "BEGINNER",
+          portfolioNote: existingFromServer?.portfolioNote ?? "",
         },
       };
     });
+  };
+
+  const toggleLearnSubtopic = (skillTagId: string, preset: string) => {
+    setLearnMap((prev) => {
+      const current = prev[skillTagId];
+      if (!current) return prev;
+      const items = parseSubtopicList(current.portfolioNote);
+      const existingIndex = items.findIndex(
+        (item) => item.toLowerCase() === preset.toLowerCase()
+      );
+      const nextItems =
+        existingIndex >= 0
+          ? items.filter((_, idx) => idx !== existingIndex)
+          : [...items, preset];
+
+      return {
+        ...prev,
+        [skillTagId]: {
+          ...current,
+          portfolioNote: nextItems.join(", "),
+        },
+      };
+    });
+  };
+
+  const handleToggleVoteRequest = async (requestId: string) => {
+    setVotingRequestId(requestId);
+    setRequestError(null);
+    setRequestSuccess(null);
+    try {
+      const res = await fetch("/api/skills/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId, action: "TOGGLE_VOTE" }),
+      });
+      const data = (await res.json()) as {
+        voted?: boolean;
+        requestCount?: number;
+        thresholdReached?: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        setRequestError(data.error ?? "ไม่สามารถโหวตคำขอทักษะได้");
+        return;
+      }
+      await refreshSkillRequests();
+      setRequestSuccess(
+        data.voted
+          ? data.thresholdReached
+            ? `โหวตสำเร็จ (${data.requestCount}/${demandThreshold}) — ถึงเกณฑ์ส่งให้ Admin พิจารณาแล้ว!`
+            : `โหวต +1 สำเร็จ (${data.requestCount}/${demandThreshold})`
+          : "ยกเลิกโหวตเรียบร้อยแล้ว"
+      );
+    } catch {
+      setRequestError("เกิดข้อผิดพลาดในการส่งคะแนนโหวต");
+    } finally {
+      setVotingRequestId(null);
+    }
+  };
+
+  const handleSubmitSkillRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmittingRequest(true);
+    setRequestError(null);
+    setRequestSuccess(null);
+    setMatchedHint(null);
+
+    try {
+      const res = await fetch("/api/skills/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: reqDisplayName.trim(),
+          nameTh: reqNameTh.trim() || undefined,
+          categoryId: reqCategoryId,
+          description: reqDescription.trim() || undefined,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        matchedExistingTag?: MatchedExistingTagDto;
+        message?: string;
+        request?: SkillRequestDto;
+        thresholdReached?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok) {
+        setRequestError(data.error ?? "ไม่สามารถส่งคำขอเพิ่มทักษะได้");
+        return;
+      }
+
+      if (data.matchedExistingTag) {
+        setMatchedHint({
+          tag: data.matchedExistingTag,
+          message:
+            data.message ??
+            "ทักษะนี้มีอยู่ในหมวดมาตรฐานแล้ว สามารถเลือกหมวดนี้และระบุเป็นหัวข้อย่อย (Sub-topic) ในโปรไฟล์ได้ทันทีโดยไม่ต้องรออนุมัติครับ",
+          proposedText: reqDisplayName.trim(),
+        });
+        return;
+      }
+
+      setReqDisplayName("");
+      setReqNameTh("");
+      setReqDescription("");
+      await refreshSkillRequests();
+      setRequestSuccess(
+        data.thresholdReached
+          ? `ส่งคำขอ "${data.request?.displayName ?? ""}" แล้ว — ครบ ${demandThreshold} โหวตเพื่อส่งให้ Admin พิจารณา!`
+          : `ส่งคำขอ "${data.request?.displayName ?? ""}" และโหวต +1 สำเร็จแล้ว`
+      );
+    } catch {
+      setRequestError("เกิดข้อผิดพลาดในการส่งคำขอเพิ่มทักษะ");
+    } finally {
+      setSubmittingRequest(false);
+    }
+  };
+
+  const handleSelectMatchedExistingTag = (
+    direction: "LEARN" | "TEACH"
+  ) => {
+    if (!matchedHint) return;
+    const { tag, proposedText } = matchedHint;
+    const shouldAddSubtopic =
+      proposedText.length > 0 &&
+      proposedText.toLowerCase() !== tag.name.trim().toLowerCase();
+
+    if (direction === "LEARN") {
+      setLearnMap((prev) => {
+        const current = prev[tag.id];
+        const existingNote = current?.portfolioNote?.trim() ?? "";
+        const nextNote = shouldAddSubtopic
+          ? existingNote
+            ? parseSubtopicList(existingNote).some(
+                (item) => item.toLowerCase() === proposedText.toLowerCase()
+              )
+              ? existingNote
+              : `${existingNote}, ${proposedText}`
+            : proposedText
+          : existingNote;
+        return {
+          ...prev,
+          [tag.id]: {
+            level: current?.level ?? "BEGINNER",
+            portfolioNote: nextNote,
+          },
+        };
+      });
+      setMatchedHint(null);
+      setSuccessMessage(
+        `เลือกทักษะ "${tag.name}" ในรายการอยากเรียนแล้ว${
+          shouldAddSubtopic ? ` พร้อมหัวข้อย่อย "${proposedText}"` : ""
+        } — อย่าลืมกด "บันทึกโปรไฟล์"`
+      );
+      document
+        .getElementById("learn-skills-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      setTeachMap((prev) => {
+        const current = prev[tag.id];
+        const existingFromServer = user?.userSkills.find(
+          (us) => us.skillTagId === tag.id && us.direction === "TEACH"
+        );
+        const baseNote =
+          current?.portfolioNote ?? existingFromServer?.portfolioNote ?? "";
+        const nextNote = shouldAddSubtopic
+          ? baseNote.trim()
+            ? baseNote
+            : proposedText
+          : baseNote;
+        return {
+          ...prev,
+          [tag.id]: {
+            level:
+              current?.level ?? existingFromServer?.level ?? "INTERMEDIATE",
+            portfolioNote: nextNote,
+            isVerified:
+              current?.isVerified ?? existingFromServer?.isVerified ?? false,
+            verifiedScore:
+              current?.verifiedScore ??
+              existingFromServer?.verifiedScore ??
+              null,
+          },
+        };
+      });
+      setMatchedHint(null);
+      setSuccessMessage(
+        `เลือกทักษะ "${tag.name}" ในรายการพร้อมสอนแล้ว — อย่าลืมกด "บันทึกโปรไฟล์"`
+      );
+      document
+        .getElementById("teach-skills-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const openSkillRequestPanel = () => {
+    setRequestPanelOpen(true);
+    setTimeout(() => {
+      document
+        .getElementById("skill-requests-panel")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
   };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -949,7 +1258,10 @@ export default function ProfilePage() {
         </section>
 
         {/* Section 4: TEACH Skills */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section
+          id="teach-skills-section"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
@@ -958,7 +1270,7 @@ export default function ProfilePage() {
               </h2>
               <p className="mt-1 text-xs text-slate-600">
                 เลือกทักษะที่คุณถนัด และทำแบบทดสอบ 7 นาที (≥70%) เพื่อรับ{" "}
-                <strong>Verified Skill Badge</strong> อัตโนมัติทันที
+                <strong>Quiz-Verified Badge</strong> อัตโนมัติทันที
               </p>
             </div>
             <Link
@@ -967,6 +1279,22 @@ export default function ProfilePage() {
             >
               ไปที่ศูนย์ทดสอบสกิล →
             </Link>
+          </div>
+
+          {/* 3-Tier Trust Architecture Legend */}
+          <div className="mt-3 grid gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-[11px] text-slate-700 sm:grid-cols-3">
+            <div>
+              <span className="font-bold text-slate-900">Tier 1 • Self / Portfolio-Declared:</span>{" "}
+              ระบุทักษะด้วยตนเองหรือแนบผลงาน/โปรเจกต์
+            </div>
+            <div>
+              <span className="font-bold text-emerald-800">Tier 2 • Quiz-Verified:</span>{" "}
+              สอบผ่านแบบทดสอบทักษะ ≥70% (รับโบนัสคะแนนจับคู่)
+            </div>
+            <div>
+              <span className="font-bold text-blue-900">Tier 3 • Peer-Proven:</span>{" "}
+              ปลดล็อกเมื่อสอนสำเร็จ ≥ 2 เซสชัน &amp; คะแนนเฉลี่ย ≥ 4.0 (ตรงเวลา ≥ 85%)
+            </div>
           </div>
 
           <div className="mt-4 space-y-4">
@@ -979,6 +1307,26 @@ export default function ProfilePage() {
                   {cat.skills.map((skill) => {
                     const selected = teachMap[skill.id];
                     const isChecked = Boolean(selected);
+                    const hasGlobalPortfolio =
+                      portfolioUrl.trim().length > 0 ||
+                      portfolioItems.some(
+                        (item) =>
+                          item.title.trim().length > 0 &&
+                          item.url.trim().length > 0
+                      );
+                    const trust = selected
+                      ? evaluateSkillTrustTier({
+                          isVerified: Boolean(selected.isVerified),
+                          hasPortfolio:
+                            selected.portfolioNote.trim().length > 0 ||
+                            hasGlobalPortfolio,
+                          completedSkillSessions: 0,
+                          avgRating: user.avgRating,
+                          punctualityScore: user.punctualityScore,
+                          openReportsCount: 0,
+                          isFlagged: Boolean(user.isFlagged),
+                        })
+                      : null;
 
                     return (
                       <div
@@ -998,8 +1346,15 @@ export default function ProfilePage() {
                               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700"
                             />
                             <div>
-                              <div className="text-sm font-bold text-slate-900">
-                                {skill.name}
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-sm font-bold text-slate-900">
+                                  {skill.name}
+                                </span>
+                                {!skill.isCore && (
+                                  <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                                    Community
+                                  </span>
+                                )}
                               </div>
                               {skill.nameTh && (
                                 <div className="text-xs text-slate-600">
@@ -1009,24 +1364,40 @@ export default function ProfilePage() {
                             </div>
                           </label>
 
-                          {selected?.isVerified ? (
-                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                              Verified{" "}
-                              {selected.verifiedScore !== null &&
-                              selected.verifiedScore !== undefined
-                                ? `${selected.verifiedScore}%`
-                                : ""}
-                            </span>
-                          ) : isChecked ? (
-                            <Link
-                              href={`/quiz/${skill.slug}`}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
-                            >
-                              <Award className="h-3 w-3" />
-                              ทดสอบเพื่อยืนยัน
-                            </Link>
-                          ) : null}
+                          {isChecked && trust && (
+                            <div className="flex flex-col items-end gap-1">
+                              {trust.tier === "QUIZ_VERIFIED" ? (
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                  <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                                  Quiz-Verified{" "}
+                                  {selected?.verifiedScore !== null &&
+                                  selected?.verifiedScore !== undefined
+                                    ? `${selected.verifiedScore}%`
+                                    : ""}
+                                </span>
+                              ) : trust.label === "Portfolio-Declared" ? (
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800">
+                                  <FolderGit2 className="h-3 w-3 text-blue-600" />
+                                  Portfolio-Declared
+                                </span>
+                              ) : (
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                                  Self-Declared
+                                </span>
+                              )}
+
+                              {trust.tier !== "QUIZ_VERIFIED" &&
+                                skill.quizQuestionCount > 0 && (
+                                  <Link
+                                    href={`/quiz/${skill.slug}`}
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                                  >
+                                    <Award className="h-3 w-3" />
+                                    ทดสอบเพื่อยืนยัน
+                                  </Link>
+                                )}
+                            </div>
+                          )}
                         </div>
 
                         {isChecked && selected && (
@@ -1068,6 +1439,9 @@ export default function ProfilePage() {
                               placeholder="ประสบการณ์ย่อในทักษะนี้ (เช่น โปรเจกต์ที่เคยทำ)..."
                               className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-teal-700"
                             />
+                            <p className="text-[11px] text-slate-500">
+                              ปลดล็อก <strong>Peer-Proven</strong> อัตโนมัติเมื่อสอนสำเร็จ ≥ 2 เซสชันในทักษะนี้ &amp; คะแนนรีวิวเฉลี่ย ≥ 4.0
+                            </p>
                           </div>
                         )}
                       </div>
@@ -1079,27 +1453,49 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Section 5: LEARN Skills */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <BookOpen className="h-4 w-4 text-blue-900" />
-            <span>ทักษะที่ฉันอยากเรียนรู้เพิ่มเติม (Skills I Want to LEARN)</span>
-          </h2>
-          <p className="mt-1 text-xs text-slate-600">
-            เลือกทักษะที่คุณต้องการคำแนะนำจากพี่ติวเตอร์ในคณะ
-          </p>
+        {/* Section 5: LEARN Skills (with Tier 2 Sub-topics & Presets) */}
+        <section
+          id="learn-skills-section"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <BookOpen className="h-4 w-4 text-blue-900" />
+                <span>ทักษะที่ฉันอยากเรียนรู้เพิ่มเติม (Skills I Want to LEARN)</span>
+              </h2>
+              <p className="mt-1 text-xs text-slate-600">
+                เลือกทักษะหลักแล้วระบุหัวข้อย่อย (Sub-topic) หรือคลิกเลือกหัวข้อยอดนิยม เพื่อให้พี่ติวเตอร์เตรียมตัวช่วยได้ตรงจุด
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={openSkillRequestPanel}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            >
+              <Lightbulb className="h-3.5 w-3.5 text-amber-700" />
+              <span>ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะใหม่</span>
+            </button>
+          </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
             {categories
               .flatMap((cat) => cat.skills)
               .map((skill) => {
                 const selected = learnMap[skill.id];
                 const isChecked = Boolean(selected);
+                const presets =
+                  skill.subtopicPresets ?? SKILL_SUBTOPIC_PRESETS[skill.slug] ?? [];
+                const activeSubtopics = selected
+                  ? parseSubtopicList(selected.portfolioNote).map((item) =>
+                      item.toLowerCase()
+                    )
+                  : [];
 
                 return (
                   <div
                     key={skill.id}
-                    className={`rounded-xl border p-3.5 transition-colors ${
+                    className={`rounded-xl border p-4 transition-colors ${
                       isChecked
                         ? "border-blue-300 bg-blue-50/50"
                         : "border-slate-200 bg-white"
@@ -1113,8 +1509,15 @@ export default function ProfilePage() {
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-900"
                       />
                       <div>
-                        <div className="text-xs font-bold text-slate-900">
-                          {skill.name}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-xs font-bold text-slate-900">
+                            {skill.name}
+                          </span>
+                          {!skill.isCore && (
+                            <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                              Community
+                            </span>
+                          )}
                         </div>
                         {skill.nameTh && (
                           <div className="text-[11px] text-slate-500">
@@ -1125,25 +1528,83 @@ export default function ProfilePage() {
                     </label>
 
                     {isChecked && selected && (
-                      <select
-                        value={selected.level}
-                        onChange={(e) =>
-                          setLearnMap((prev) => ({
-                            ...prev,
-                            [skill.id]: {
-                              ...prev[skill.id],
-                              level: e.target.value as SkillLevel,
-                            },
-                          }))
-                        }
-                        className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800"
-                      >
-                        <option value="BEGINNER">ระดับปัจจุบัน: Beginner</option>
-                        <option value="INTERMEDIATE">
-                          ระดับปัจจุบัน: Intermediate
-                        </option>
-                        <option value="ADVANCED">ระดับปัจจุบัน: Advanced</option>
-                      </select>
+                      <div className="mt-3 space-y-2.5 border-t border-blue-200/70 pt-3">
+                        <select
+                          value={selected.level}
+                          onChange={(e) =>
+                            setLearnMap((prev) => ({
+                              ...prev,
+                              [skill.id]: {
+                                ...prev[skill.id],
+                                level: e.target.value as SkillLevel,
+                              },
+                            }))
+                          }
+                          className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                        >
+                          <option value="BEGINNER">ระดับปัจจุบัน: Beginner</option>
+                          <option value="INTERMEDIATE">
+                            ระดับปัจจุบัน: Intermediate
+                          </option>
+                          <option value="ADVANCED">ระดับปัจจุบัน: Advanced</option>
+                        </select>
+
+                        <div>
+                          <label
+                            htmlFor={`learn-subtopic-${skill.id}`}
+                            className="block text-[11px] font-semibold text-slate-700"
+                          >
+                            หัวข้อย่อยที่อยากเรียน (Sub-topic)
+                          </label>
+                          <input
+                            id={`learn-subtopic-${skill.id}`}
+                            type="text"
+                            value={selected.portfolioNote}
+                            onChange={(e) =>
+                              setLearnMap((prev) => ({
+                                ...prev,
+                                [skill.id]: {
+                                  ...prev[skill.id],
+                                  portfolioNote: e.target.value,
+                                },
+                              }))
+                            }
+                            placeholder="เช่น React / Next.js, Tailwind CSS หรือพิมพ์หัวข้อที่อยากถาม..."
+                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-blue-900"
+                          />
+                        </div>
+
+                        {presets.length > 0 && (
+                          <div>
+                            <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                              หัวข้อย่อยแนะนำ (คลิกเพื่อเลือก/เอาออก)
+                            </span>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {presets.map((preset) => {
+                                const isActive = activeSubtopics.includes(
+                                  preset.toLowerCase()
+                                );
+                                return (
+                                  <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() =>
+                                      toggleLearnSubtopic(skill.id, preset)
+                                    }
+                                    className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
+                                      isActive
+                                        ? "border-blue-900 bg-blue-900 font-semibold text-white"
+                                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                                    }`}
+                                  >
+                                    {isActive ? `✓ ${preset}` : `+ ${preset}`}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                 );
@@ -1166,6 +1627,287 @@ export default function ProfilePage() {
           </button>
         </div>
       </form>
+
+      {/* Collapsible Panel: Skill Request & Community Voting */}
+      <section
+        id="skill-requests-panel"
+        className="rounded-2xl border border-amber-200 bg-white shadow-xs"
+      >
+        <button
+          type="button"
+          aria-expanded={requestPanelOpen}
+          onClick={() => setRequestPanelOpen((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-3 rounded-2xl px-6 py-4 text-left transition-colors hover:bg-amber-50/50"
+        >
+          <div className="flex items-start gap-3">
+            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <div>
+              <div className="text-sm font-bold text-slate-900">
+                ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะใหม่
+              </div>
+              <p className="mt-0.5 text-xs text-slate-600">
+                เสนอทักษะใหม่หรือโหวตคำขอที่มีอยู่ — เมื่อครบ{" "}
+                <strong>{demandThreshold} คน</strong> ระบบจะส่งให้ Admin พิจารณาเปิดทักษะ/แบบทดสอบ (
+                {skillRequests.filter((r) => r.status === "PENDING").length} คำขอที่รอโหวต)
+              </p>
+            </div>
+          </div>
+          {requestPanelOpen ? (
+            <ChevronUp className="h-5 w-5 shrink-0 text-slate-500" />
+          ) : (
+            <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" />
+          )}
+        </button>
+
+        {requestPanelOpen && (
+          <div className="space-y-5 border-t border-amber-100 px-6 py-5">
+            {requestError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+              >
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <span>{requestError}</span>
+              </div>
+            )}
+
+            {requestSuccess && (
+              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <span>{requestSuccess}</span>
+              </div>
+            )}
+
+            {matchedHint && (
+              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-950">
+                <div className="font-bold text-blue-900">
+                  พบทักษะมาตรฐานที่ตรงกัน: {matchedHint.tag.name}
+                  {matchedHint.tag.nameTh ? ` (${matchedHint.tag.nameTh})` : ""}
+                </div>
+                <p className="mt-1 text-blue-900">{matchedHint.message}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMatchedExistingTag("LEARN")}
+                    className="rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
+                  >
+                    เลือกเรียน &quot;{matchedHint.tag.name}&quot; ทันที (LEARN)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectMatchedExistingTag("TEACH")}
+                    className="rounded-lg border border-teal-700 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+                  >
+                    เลือกสอน &quot;{matchedHint.tag.name}&quot; (TEACH)
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* Pending & Recently Approved Requests */}
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  รายการทักษะที่มีนักศึกษาเสนอและรอโหวต
+                </h3>
+                {skillRequests.length === 0 ? (
+                  <p className="mt-3 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                    ยังไม่มีคำขอเพิ่มทักษะใหม่ในขณะนี้ — เป็นคนแรกที่เสนอได้ทางด้านขวา
+                  </p>
+                ) : (
+                  <div className="mt-3 space-y-2.5">
+                    {skillRequests.map((req) => {
+                      const progressPercent = Math.min(
+                        100,
+                        Math.round((req.requestCount / demandThreshold) * 100)
+                      );
+                      const isPending = req.status === "PENDING";
+
+                      return (
+                        <div
+                          key={req.id}
+                          className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs font-bold text-slate-900">
+                                  {req.displayName}
+                                </span>
+                                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-slate-700">
+                                  {req.category.nameTh ?? req.category.name}
+                                </span>
+                                {req.status !== "PENDING" && (
+                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                                    {req.status === "APPROVED"
+                                      ? "อนุมัติแล้ว"
+                                      : "รวมเข้าหมวดหลักแล้ว"}
+                                  </span>
+                                )}
+                              </div>
+                              {req.nameTh && (
+                                <div className="text-[11px] text-slate-600">
+                                  {req.nameTh}
+                                </div>
+                              )}
+                              {req.description && (
+                                <p className="mt-1 text-[11px] text-slate-600">
+                                  {req.description}
+                                </p>
+                              )}
+                            </div>
+
+                            {isPending && (
+                              <button
+                                type="button"
+                                disabled={votingRequestId === req.id}
+                                onClick={() => handleToggleVoteRequest(req.id)}
+                                className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                                  req.hasVoted
+                                    ? "border-blue-900 bg-blue-900 text-white hover:bg-blue-800"
+                                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                                }`}
+                              >
+                                <ThumbsUp className="h-3 w-3" />
+                                <span>
+                                  {req.hasVoted ? "โหวตแล้ว" : "+1 Vote"}
+                                </span>
+                              </button>
+                            )}
+                          </div>
+
+                          {isPending && (
+                            <div className="mt-2.5">
+                              <div className="flex items-center justify-between text-[11px] text-slate-600">
+                                <span>
+                                  {req.requestCount} / {demandThreshold}{" "}
+                                  คนเพื่อส่งให้ Admin พิจารณา
+                                </span>
+                                {req.thresholdReached && (
+                                  <span className="font-semibold text-emerald-700">
+                                    ครบเกณฑ์แล้ว
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                                <div
+                                  className={`h-full rounded-full transition-all ${
+                                    req.thresholdReached
+                                      ? "bg-emerald-600"
+                                      : "bg-blue-900"
+                                  }`}
+                                  style={{ width: `${progressPercent}%` }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Propose New Skill Form */}
+              <form
+                onSubmit={handleSubmitSkillRequest}
+                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4"
+              >
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                  เสนอเพิ่มทักษะใหม่ (Propose New Skill)
+                </h3>
+
+                <div>
+                  <label
+                    htmlFor="req-displayName"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    ชื่อทักษะ (ภาษาอังกฤษ) *
+                  </label>
+                  <input
+                    id="req-displayName"
+                    type="text"
+                    required
+                    value={reqDisplayName}
+                    onChange={(e) => setReqDisplayName(e.target.value)}
+                    placeholder="เช่น Docker & Kubernetes, Cybersecurity"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="req-nameTh"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    ชื่อภาษาไทย (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="req-nameTh"
+                    type="text"
+                    value={reqNameTh}
+                    onChange={(e) => setReqNameTh(e.target.value)}
+                    placeholder="เช่น ความปลอดภัยไซเบอร์เบื้องต้น"
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="req-categoryId"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    หมวดหมู่ (Category) *
+                  </label>
+                  <select
+                    id="req-categoryId"
+                    required
+                    value={reqCategoryId}
+                    onChange={(e) => setReqCategoryId(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                  >
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name} {cat.nameTh ? `(${cat.nameTh})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="req-description"
+                    className="block text-xs font-semibold text-slate-700"
+                  >
+                    รายละเอียด / หัวข้อที่อยากแลกเปลี่ยน
+                  </label>
+                  <textarea
+                    id="req-description"
+                    rows={2}
+                    value={reqDescription}
+                    onChange={(e) => setReqDescription(e.target.value)}
+                    placeholder="อธิบายแนวทางการติว/เรียนรู้ (งดรับจ้างทำการบ้านหรือข้อสอบ)..."
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submittingRequest}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-60"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>
+                    {submittingRequest
+                      ? "กำลังส่งคำขอ..."
+                      : "ส่งคำเสนอทักษะใหม่ (+1 Vote)"}
+                  </span>
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+      </section>
 
       {/* Recent Quiz Attempts Summary */}
       {user.quizAttempts.length > 0 && (

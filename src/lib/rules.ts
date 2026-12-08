@@ -1,6 +1,9 @@
 import type { PreferredMode, QuestionType, SessionMode, SkillLevel } from "@prisma/client";
 
 export const QUIZ_PASS_THRESHOLD = 70;
+export const QUIZ_TIME_LIMIT_SEC = 420;
+export const QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW = 2;
+export const QUIZ_COOLDOWN_HOURS = 24;
 
 export interface QuizQuestionInput {
   id: string;
@@ -350,4 +353,109 @@ const HOMEWORK_FOR_HIRE_PATTERNS: RegExp[] = [
  */
 export function detectsHomeworkForHireText(text: string): boolean {
   return HOMEWORK_FOR_HIRE_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+export interface QuizCooldownEvaluation {
+  allowed: boolean;
+  failedCountInWindow: number;
+  nextRetryAt: string | null;
+}
+
+/**
+ * Enforces a rolling 24-hour cooldown after QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW
+ * failed/expired attempts for a skill quiz.
+ */
+export function evaluateQuizCooldown(
+  recentAttempts: Array<{ passed: boolean; submittedAt: Date; status?: string }>,
+  now: Date = new Date()
+): QuizCooldownEvaluation {
+  const windowMs = QUIZ_COOLDOWN_HOURS * 60 * 60 * 1000;
+  const nowMs = now.getTime();
+  const windowStartMs = nowMs - windowMs;
+
+  const failedInWindow = recentAttempts
+    .filter((attempt) => {
+      if (attempt.status === "IN_PROGRESS") return false;
+      if (attempt.passed) return false;
+      return attempt.submittedAt.getTime() >= windowStartMs;
+    })
+    .sort((a, b) => a.submittedAt.getTime() - b.submittedAt.getTime());
+
+  const failedCountInWindow = failedInWindow.length;
+  if (failedCountInWindow < QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW) {
+    return {
+      allowed: true,
+      failedCountInWindow,
+      nextRetryAt: null,
+    };
+  }
+
+  const expiringAttempt =
+    failedInWindow[failedCountInWindow - QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW];
+  const nextRetryAt = new Date(
+    expiringAttempt.submittedAt.getTime() + windowMs
+  ).toISOString();
+
+  return {
+    allowed: false,
+    failedCountInWindow,
+    nextRetryAt,
+  };
+}
+
+export type SkillTrustTier =
+  | "PEER_PROVEN"
+  | "QUIZ_VERIFIED"
+  | "PORTFOLIO_DECLARED";
+
+export interface SkillTrustTierInput {
+  isVerified: boolean;
+  hasPortfolio: boolean;
+  completedSkillSessions: number;
+  avgRating: number;
+  punctualityScore: number;
+  openReportsCount: number;
+  isFlagged: boolean;
+}
+
+export interface SkillTrustTierEvaluation {
+  tier: SkillTrustTier;
+  label: string;
+  labelTh: string;
+}
+
+/**
+ * Computes a mentor's 3-tier trust badge deterministically and revokes/downgrades
+ * higher trust tiers when an account is flagged.
+ */
+export function evaluateSkillTrustTier(
+  input: SkillTrustTierInput
+): SkillTrustTierEvaluation {
+  if (
+    !input.isFlagged &&
+    input.openReportsCount === 0 &&
+    input.completedSkillSessions >= 2 &&
+    input.avgRating >= 4.0 &&
+    input.punctualityScore >= 85
+  ) {
+    return {
+      tier: "PEER_PROVEN",
+      label: "Peer-Proven Mentor",
+      labelTh: "ผู้สอนที่ผ่านการยืนยันจากเพื่อน",
+    };
+  }
+
+  if (!input.isFlagged && input.isVerified) {
+    return {
+      tier: "QUIZ_VERIFIED",
+      label: "Quiz-Verified",
+      labelTh: "ผ่านแบบทดสอบทักษะแล้ว",
+    };
+  }
+
+  return {
+    tier: "PORTFOLIO_DECLARED",
+    label: input.hasPortfolio ? "Portfolio-Declared" : "Self-Declared",
+    labelTh: input.hasPortfolio ? "แนบพอร์ตโฟลิโอแล้ว" : "ระบุทักษะด้วยตนเอง",
+  };
 }

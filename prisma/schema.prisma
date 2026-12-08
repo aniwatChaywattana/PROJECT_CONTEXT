@@ -60,6 +60,19 @@ enum ReportStatus {
   DISMISSED
 }
 
+enum SkillRequestStatus {
+  PENDING
+  APPROVED
+  MERGED
+  REJECTED
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+}
+
 model User {
   id                  String        @id @default(cuid())
   email               String        @unique
@@ -95,18 +108,21 @@ model User {
   reviewsReceived   Review[]       @relation("ReviewsReceived")
   qnaPosts          QnAPost[]
   qnaComments       QnAComment[]
-  reportsFiled      Report[]       @relation("ReportsFiled")
-  reportsTargeted   Report[]       @relation("ReportsTargeted")
+  reportsFiled         Report[]           @relation("ReportsFiled")
+  reportsTargeted      Report[]           @relation("ReportsTargeted")
+  skillRequestsCreated SkillRequest[]     @relation("SkillRequestsCreated")
+  skillRequestVotes    SkillRequestVote[]
 }
 
 model SkillCategory {
-  id          String     @id @default(cuid())
-  slug        String     @unique
-  name        String
-  nameTh      String?
-  description String     @default("")
-  sortOrder   Int        @default(0)
-  skills      SkillTag[]
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  name          String
+  nameTh        String?
+  description   String         @default("")
+  sortOrder     Int            @default(0)
+  skills        SkillTag[]
+  skillRequests SkillRequest[]
 }
 
 model SkillTag {
@@ -158,18 +174,50 @@ model QuizQuestion {
 }
 
 model QuizAttempt {
-  id              String   @id @default(cuid())
+  id              String            @id @default(cuid())
   userId          String
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   skillTagId      String
-  skillTag        SkillTag @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
+  skillTag        SkillTag          @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
   questionIdsJson String
-  answersJson     String
-  scorePercent    Int
-  passed          Boolean
-  startedAt       DateTime @default(now())
-  submittedAt     DateTime @default(now())
-  durationSec     Int      @default(0)
+  answersJson     String            @default("{}")
+  scorePercent    Int               @default(0)
+  passed          Boolean           @default(false)
+  status          QuizAttemptStatus @default(SUBMITTED)
+  startedAt       DateTime          @default(now())
+  expiresAt       DateTime?
+  submittedAt     DateTime          @default(now())
+  durationSec     Int               @default(0)
+}
+
+model SkillRequest {
+  id               String             @id @default(cuid())
+  normalizedSlug   String             @unique
+  displayName      String
+  nameTh           String?
+  categoryId       String
+  category         SkillCategory      @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  description      String             @default("")
+  requestCount     Int                @default(1)
+  status           SkillRequestStatus @default(PENDING)
+  mergedSkillTagId String?
+  createdById      String
+  createdBy        User               @relation("SkillRequestsCreated", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  votes SkillRequestVote[]
+}
+
+model SkillRequestVote {
+  id        String       @id @default(cuid())
+  requestId String
+  request   SkillRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+
+  @@unique([requestId, userId])
 }
 
 model MatchSession {

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   PreferredMode,
+  ReportStatus,
+  SessionStatus,
   SkillDirection,
   SkillLevel,
   type Prisma,
@@ -9,7 +11,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   calculateMentorMatchScore,
+  evaluateSkillTrustTier,
   type MatchScoreBreakdown,
+  type SkillTrustTierEvaluation,
 } from "@/lib/rules";
 import { parseJsonArray } from "@/lib/skills";
 
@@ -160,6 +164,46 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    const candidateIds = candidates.map((c) => c.id);
+
+    const [completedSessionGroups, openReportGroups] = await Promise.all([
+      candidateIds.length > 0
+        ? prisma.matchSession.groupBy({
+            by: ["mentorId", "skillTagId"],
+            where: {
+              mentorId: { in: candidateIds },
+              status: SessionStatus.COMPLETED,
+            },
+            _count: { _all: true },
+          })
+        : Promise.resolve([]),
+      candidateIds.length > 0
+        ? prisma.report.groupBy({
+            by: ["targetUserId"],
+            where: {
+              targetUserId: { in: candidateIds },
+              status: ReportStatus.OPEN,
+            },
+            _count: { _all: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const completedSessionsMap = new Map<string, number>();
+    for (const row of completedSessionGroups) {
+      completedSessionsMap.set(
+        `${row.mentorId}:${row.skillTagId}`,
+        row._count._all
+      );
+    }
+
+    const openReportsMap = new Map<string, number>();
+    for (const row of openReportGroups) {
+      if (row.targetUserId) {
+        openReportsMap.set(row.targetUserId, row._count._all);
+      }
+    }
+
     interface RankedMentor {
       id: string;
       email: string;
@@ -180,6 +224,8 @@ export async function GET(request: NextRequest) {
       isFlagged: boolean;
       flagReason: string | null;
       role: string;
+      completedSkillSessions: number;
+      trustTier: SkillTrustTierEvaluation;
       userSkill: {
         id: string;
         skillTagId: string;
@@ -255,6 +301,27 @@ export async function GET(request: NextRequest) {
       if (!primarySkill) continue;
       if (verifiedOnly && !primarySkill.isVerified) continue;
 
+      const completedSkillSessions =
+        completedSessionsMap.get(`${candidate.id}:${primarySkill.skillTagId}`) ??
+        0;
+      const openReportsCount = openReportsMap.get(candidate.id) ?? 0;
+      const hasPortfolio =
+        Boolean(candidate.portfolioUrl && candidate.portfolioUrl.trim().length > 0) ||
+        portfolioItems.length > 0 ||
+        Boolean(
+          primarySkill.portfolioNote && primarySkill.portfolioNote.trim().length > 0
+        );
+
+      const trustTier = evaluateSkillTrustTier({
+        isVerified: primarySkill.isVerified,
+        hasPortfolio,
+        completedSkillSessions,
+        avgRating: candidate.avgRating,
+        punctualityScore: candidate.punctualityScore,
+        openReportsCount,
+        isFlagged: candidate.isFlagged,
+      });
+
       const matchScore = calculateMentorMatchScore(
         {
           targetSkillMatched: true,
@@ -294,6 +361,8 @@ export async function GET(request: NextRequest) {
         isFlagged: candidate.isFlagged,
         flagReason: candidate.flagReason,
         role: candidate.role,
+        completedSkillSessions,
+        trustTier,
         userSkill: {
           id: primarySkill.id,
           skillTagId: primarySkill.skillTagId,

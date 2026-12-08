@@ -15,10 +15,13 @@ import {
   FolderGit2,
   MapPin,
   Monitor,
+  Plus,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Star,
+  Tag,
+  ThumbsUp,
   UserCheck,
   Users,
   Video,
@@ -30,11 +33,14 @@ import {
   BRAND_NAME,
   ONSITE_CAMPUS_SPOTS,
   SESSION_DURATION_OPTIONS,
-  SKILL_TAGS,
+  SKILL_REQUEST_ADMIN_THRESHOLD,
   getAvailabilityLabel,
   parseJsonArray,
 } from "@/lib/skills";
-import { detectsHomeworkForHireText } from "@/lib/rules";
+import {
+  detectsHomeworkForHireText,
+  type SkillTrustTierEvaluation,
+} from "@/lib/rules";
 
 type PreferredMode = "ONLINE" | "ONSITE" | "BOTH";
 type SkillLevel = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
@@ -62,6 +68,43 @@ interface MentorSkillSummary {
   };
 }
 
+interface DynamicSkillOption {
+  id: string;
+  categoryId: string;
+  slug: string;
+  name: string;
+  nameTh: string | null;
+  description: string;
+  isCore: boolean;
+  verifiedMentorCount: number;
+  quizQuestionCount?: number;
+}
+
+interface DynamicCategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+  nameTh: string | null;
+  skills: DynamicSkillOption[];
+}
+
+interface SkillRequestItem {
+  id: string;
+  normalizedSlug: string;
+  displayName: string;
+  nameTh: string | null;
+  categoryId: string;
+  description: string;
+  requestCount: number;
+  status: "PENDING" | "APPROVED" | "MERGED" | "REJECTED";
+  hasVoted?: boolean;
+  category?: {
+    id: string;
+    name: string;
+    nameTh: string | null;
+  };
+}
+
 interface MentorResult {
   id: string;
   email: string;
@@ -81,6 +124,8 @@ interface MentorResult {
   reviewCount: number;
   isFlagged: boolean;
   flagReason: string | null;
+  completedSkillSessions: number;
+  trustTier: SkillTrustTierEvaluation;
   userSkill: MentorSkillSummary;
   teachSkills: MentorSkillSummary[];
   matchScore: {
@@ -150,6 +195,19 @@ function getScoreBadgeStyle(score: number): string {
   return "border-slate-300 bg-slate-100 text-slate-800";
 }
 
+function getTrustTierStyle(trustTier: SkillTrustTierEvaluation): string {
+  if (trustTier.tier === "PEER_PROVEN") {
+    return "border-emerald-300 bg-emerald-50 text-emerald-900";
+  }
+  if (trustTier.tier === "QUIZ_VERIFIED") {
+    return "border-teal-200 bg-teal-50 text-teal-800";
+  }
+  if (trustTier.label === "Portfolio-Declared") {
+    return "border-blue-200 bg-blue-50 text-blue-800";
+  }
+  return "border-slate-200 bg-slate-50 text-slate-700";
+}
+
 function MatchDirectoryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -167,6 +225,26 @@ function MatchDirectoryContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Dynamic skills & demand-triggered skill request modal state
+  const [skillCategories, setSkillCategories] = useState<DynamicCategoryOption[]>([]);
+  const [skillsLoading, setSkillsLoading] = useState<boolean>(true);
+  const [skillRequestModalOpen, setSkillRequestModalOpen] = useState<boolean>(false);
+  const [skillRequests, setSkillRequests] = useState<SkillRequestItem[]>([]);
+  const [demandThreshold, setDemandThreshold] = useState<number>(
+    SKILL_REQUEST_ADMIN_THRESHOLD
+  );
+  const [requestsLoading, setRequestsLoading] = useState<boolean>(false);
+  const [reqDisplayName, setReqDisplayName] = useState<string>("");
+  const [reqNameTh, setReqNameTh] = useState<string>("");
+  const [reqCategoryId, setReqCategoryId] = useState<string>("");
+  const [reqDescription, setReqDescription] = useState<string>("");
+  const [reqSubmitting, setReqSubmitting] = useState<boolean>(false);
+  const [reqFeedback, setReqFeedback] = useState<{
+    type: "success" | "info" | "error";
+    message: string;
+    matchedTag?: { id: string; slug: string; name: string; nameTh?: string | null };
+  } | null>(null);
+
   // Booking modal state
   const [bookingMentor, setBookingMentor] = useState<MentorResult | null>(null);
   const [bookingSkillTagId, setBookingSkillTagId] = useState<string>("");
@@ -181,6 +259,170 @@ function MatchDirectoryContent() {
     useState<boolean>(false);
   const [bookingSubmitting, setBookingSubmitting] = useState<boolean>(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
+
+  // Load dynamic skills from /api/skills on mount
+  useEffect(() => {
+    let active = true;
+    async function loadSkills() {
+      setSkillsLoading(true);
+      try {
+        const res = await fetch("/api/skills", { cache: "no-store" });
+        if (!res.ok) return;
+        const payload = (await res.json()) as {
+          categories?: DynamicCategoryOption[];
+          skillRequests?: SkillRequestItem[];
+          demandThreshold?: number;
+        };
+        if (!active) return;
+        const cats = payload.categories ?? [];
+        setSkillCategories(cats);
+        if (cats.length > 0) {
+          setReqCategoryId((prev) => prev || cats[0].id);
+        }
+        if (Array.isArray(payload.skillRequests)) {
+          setSkillRequests(payload.skillRequests);
+        }
+        if (typeof payload.demandThreshold === "number") {
+          setDemandThreshold(payload.demandThreshold);
+        }
+      } catch {
+        // Keep empty fallback
+      } finally {
+        if (active) setSkillsLoading(false);
+      }
+    }
+    void loadSkills();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const loadSkillRequests = useCallback(async () => {
+    setRequestsLoading(true);
+    try {
+      const res = await fetch("/api/skills/requests", { cache: "no-store" });
+      if (!res.ok) return;
+      const payload = (await res.json()) as {
+        skillRequests?: SkillRequestItem[];
+        requests?: SkillRequestItem[];
+        demandThreshold?: number;
+      };
+      setSkillRequests(payload.skillRequests ?? payload.requests ?? []);
+      if (typeof payload.demandThreshold === "number") {
+        setDemandThreshold(payload.demandThreshold);
+      }
+    } catch {
+      // Ignore if endpoint is unavailable
+    } finally {
+      setRequestsLoading(false);
+    }
+  }, []);
+
+  const openSkillRequestModal = () => {
+    setSkillRequestModalOpen(true);
+    setReqFeedback(null);
+    void loadSkillRequests();
+  };
+
+  const handleToggleSkillVote = async (requestId: string) => {
+    setReqFeedback(null);
+    try {
+      const res = await fetch("/api/skills/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ requestId, action: "TOGGLE_VOTE" }),
+      });
+      if (res.status === 401) {
+        setReqFeedback({
+          type: "error",
+          message: "กรุณาเข้าสู่ระบบก่อนกดโหวตคำขอเพิ่มทักษะครับ",
+        });
+        return;
+      }
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!res.ok) {
+        throw new Error(payload.error || "ไม่สามารถอัปเดตโหวตได้");
+      }
+      await loadSkillRequests();
+    } catch (err) {
+      setReqFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "Vote failed.",
+      });
+    }
+  };
+
+  const handleSubmitSkillRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reqDisplayName.trim() || !reqCategoryId) return;
+    setReqSubmitting(true);
+    setReqFeedback(null);
+
+    try {
+      const res = await fetch("/api/skills/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          displayName: reqDisplayName.trim(),
+          nameTh: reqNameTh.trim() || undefined,
+          categoryId: reqCategoryId,
+          description: reqDescription.trim() || undefined,
+        }),
+      });
+      if (res.status === 401) {
+        setReqFeedback({
+          type: "error",
+          message: "กรุณาเข้าสู่ระบบก่อนเสนอเพิ่มทักษะใหม่ครับ",
+        });
+        return;
+      }
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        matchedExistingTag?: {
+          id: string;
+          slug: string;
+          name: string;
+          nameTh?: string | null;
+        };
+        message?: string;
+        thresholdReached?: boolean;
+      };
+      if (!res.ok) {
+        throw new Error(payload.error || "ไม่สามารถส่งคำขอเพิ่มทักษะได้");
+      }
+
+      if (payload.matchedExistingTag) {
+        setReqFeedback({
+          type: "info",
+          message:
+            payload.message ||
+            "ทักษะนี้มีอยู่ในหมวดมาตรฐานแล้ว สามารถเลือกกรองได้ทันที",
+          matchedTag: payload.matchedExistingTag,
+        });
+        return;
+      }
+
+      setReqDisplayName("");
+      setReqNameTh("");
+      setReqDescription("");
+      setReqFeedback({
+        type: "success",
+        message: payload.thresholdReached
+          ? "บันทึกคำขอและโหวตแล้ว! ครบเกณฑ์ส่งต่อให้ Admin พิจารณาอนุมัติแล้ว"
+          : "บันทึกคำขอและ +1 โหวตเรียบร้อยแล้ว",
+      });
+      await loadSkillRequests();
+    } catch (err) {
+      setReqFeedback({
+        type: "error",
+        message: err instanceof Error ? err.message : "Submission failed.",
+      });
+    } finally {
+      setReqSubmitting(false);
+    }
+  };
 
   // Load current user once to hydrate profile availability slots
   useEffect(() => {
@@ -471,13 +713,36 @@ function MatchDirectoryContent() {
               onChange={(e) => setSkillFilter(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-800 focus:outline-none sm:text-sm"
             >
-              <option value="">All Standardized Skills (ทุกทักษะ)</option>
-              {SKILL_TAGS.map((tag) => (
-                <option key={tag.slug} value={tag.slug}>
-                  {tag.name} — {tag.nameTh}
-                </option>
+              <option value="">
+                {skillsLoading
+                  ? "กำลังโหลดรายการทักษะ..."
+                  : "All Standardized Skills (ทุกทักษะ)"}
+              </option>
+              {skillCategories.map((cat) => (
+                <optgroup
+                  key={cat.id}
+                  label={`${cat.name}${cat.nameTh ? ` (${cat.nameTh})` : ""}`}
+                >
+                  {cat.skills.map((tag) => (
+                    <option key={tag.slug} value={tag.slug}>
+                      {tag.name}
+                      {tag.nameTh ? ` — ${tag.nameTh}` : ""}
+                      {!tag.isCore ? " [Peer Tag]" : ""}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <button
+                type="button"
+                onClick={openSkillRequestModal}
+                className="inline-flex items-center gap-1 font-semibold text-blue-900 hover:underline"
+              >
+                <Plus className="h-3 w-3" />
+                ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะ
+              </button>
+            </div>
           </div>
 
           {/* Preferred Mode */}
@@ -653,19 +918,35 @@ function MatchDirectoryContent() {
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             ลองปิดตัวกรอง &ldquo;Verified Quiz Only&rdquo; หรือเลือก &ldquo;All
-            Standardized Skills&rdquo; เพื่อดูติวเตอร์ทั้งหมด
+            Standardized Skills&rdquo; เพื่อดูติวเตอร์ทั้งหมด หรือเสนอเพิ่มทักษะใหม่
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSkillFilter("");
-              setVerifiedOnly(false);
-              setModeFilter("BOTH");
-            }}
-            className="mt-4 rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-          >
-            รีเซ็ตตัวกรอง
-          </button>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSkillFilter("");
+                setVerifiedOnly(false);
+                setModeFilter("BOTH");
+              }}
+              className="rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              รีเซ็ตตัวกรอง
+            </button>
+            <button
+              type="button"
+              onClick={openSkillRequestModal}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              เสนอ / โหวตเพิ่มทักษะใหม่
+            </button>
+            <Link
+              href="/profile"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              ตั้งค่าความสนใจในโปรไฟล์
+            </Link>
+          </div>
         </div>
       )}
 
@@ -697,6 +978,21 @@ function MatchDirectoryContent() {
                           RMUTP Verified
                         </span>
                       )}
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getTrustTierStyle(
+                          mentor.trustTier
+                        )}`}
+                        title={mentor.trustTier.labelTh}
+                      >
+                        {mentor.trustTier.tier === "PEER_PROVEN" ? (
+                          <ShieldCheck className="h-3 w-3" />
+                        ) : mentor.trustTier.tier === "QUIZ_VERIFIED" ? (
+                          <Award className="h-3 w-3" />
+                        ) : (
+                          <FolderGit2 className="h-3 w-3" />
+                        )}
+                        {mentor.trustTier.label}
+                      </span>
                       {mentor.isFlagged && (
                         <span
                           className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700"
@@ -852,25 +1148,64 @@ function MatchDirectoryContent() {
                           </div>
                         </div>
 
-                        {userSkill.isVerified ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
-                            <Award className="h-3.5 w-3.5" />
-                            Verified Quiz{" "}
-                            {userSkill.verifiedScore !== null
-                              ? `• ${userSkill.verifiedScore}%`
-                              : ""}
+                        <div className="flex flex-col items-end gap-1">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${getTrustTierStyle(
+                              mentor.trustTier
+                            )}`}
+                            title={mentor.trustTier.labelTh}
+                          >
+                            {mentor.trustTier.tier === "PEER_PROVEN" ? (
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                            ) : mentor.trustTier.tier === "QUIZ_VERIFIED" ? (
+                              <Award className="h-3.5 w-3.5" />
+                            ) : (
+                              <FolderGit2 className="h-3.5 w-3.5" />
+                            )}
+                            <span>{mentor.trustTier.label}</span>
+                            {mentor.trustTier.tier === "PEER_PROVEN" && (
+                              <span className="opacity-80">
+                                • {mentor.completedSkillSessions} sessions
+                              </span>
+                            )}
+                            {mentor.trustTier.tier === "QUIZ_VERIFIED" &&
+                              userSkill.verifiedScore !== null && (
+                                <span className="opacity-80">
+                                  • {userSkill.verifiedScore}%
+                                </span>
+                              )}
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                            Peer Self-Declared (Unverified)
+                          <span className="text-[11px] text-slate-500">
+                            {mentor.trustTier.labelTh}
+                            {mentor.trustTier.tier === "PEER_PROVEN" &&
+                              userSkill.isVerified &&
+                              userSkill.verifiedScore !== null &&
+                              ` • Quiz ${userSkill.verifiedScore}%`}
                           </span>
-                        )}
+                        </div>
                       </div>
 
                       {userSkill.portfolioNote && (
-                        <p className="mt-2 text-xs text-slate-600">
-                          &ldquo;{userSkill.portfolioNote}&rdquo;
-                        </p>
+                        <div className="mt-2.5 border-t border-slate-100 pt-2.5">
+                          <div className="text-[11px] font-semibold text-slate-500">
+                            หัวข้อย่อยที่สอน (Sub-topics):
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {userSkill.portfolioNote
+                              .split(",")
+                              .map((part) => part.trim())
+                              .filter((part) => part.length > 0)
+                              .map((topic, idx) => (
+                                <span
+                                  key={`${topic}-${idx}`}
+                                  className="inline-flex items-center gap-1 rounded-md border border-blue-100 bg-blue-50/70 px-2 py-0.5 text-[11px] font-medium text-blue-900"
+                                >
+                                  <Tag className="h-2.5 w-2.5 text-blue-700" />
+                                  {topic}
+                                </span>
+                              ))}
+                          </div>
+                        </div>
                       )}
 
                       {mentor.teachSkills.length > 1 && (
@@ -1044,6 +1379,247 @@ function MatchDirectoryContent() {
             );
           })}
         </section>
+      )}
+
+      {/* Demand-Triggered Skill Request Modal */}
+      {skillRequestModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="skill-request-modal-title"
+        >
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-blue-900">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Demand-Triggered Skill Expansion
+                </span>
+                <h2
+                  id="skill-request-modal-title"
+                  className="mt-0.5 text-lg font-bold text-slate-900"
+                >
+                  เสนอหรือโหวตเพิ่มทักษะใหม่
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  เมื่อคำขอใดได้รับครบ {demandThreshold} โหวต
+                  ระบบจะส่งต่อให้แอดมินอนุมัติเป็นแท็กแลกเปลี่ยนทันที
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSkillRequestModalOpen(false)}
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close skill request modal"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {reqFeedback && (
+              <div
+                className={`mt-4 rounded-xl border p-3 text-xs ${
+                  reqFeedback.type === "error"
+                    ? "border-rose-200 bg-rose-50 text-rose-800"
+                    : reqFeedback.type === "info"
+                      ? "border-blue-200 bg-blue-50 text-blue-900"
+                      : "border-teal-200 bg-teal-50 text-teal-900"
+                }`}
+              >
+                <p className="font-medium">{reqFeedback.message}</p>
+                {reqFeedback.matchedTag && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSkillFilter(reqFeedback.matchedTag!.slug);
+                      setSkillRequestModalOpen(false);
+                    }}
+                    className="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-blue-800"
+                  >
+                    เลือกกรองทักษะ {reqFeedback.matchedTag.name} ทันที
+                  </button>
+                )}
+                {reqFeedback.type === "error" && !currentUser && (
+                  <div className="mt-2">
+                    <Link
+                      href="/login"
+                      className="inline-flex rounded-lg bg-blue-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-blue-800"
+                    >
+                      เข้าสู่ระบบ
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Existing Pending Requests */}
+            <div className="mt-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-slate-800">
+                  คำขอทักษะที่กำลังเปิดโหวต ({skillRequests.length})
+                </h3>
+                <Link
+                  href="/profile"
+                  className="text-[11px] font-semibold text-blue-900 hover:underline"
+                >
+                  จัดการทักษะในโปรไฟล์ &rarr;
+                </Link>
+              </div>
+              {requestsLoading ? (
+                <div className="mt-2 h-20 animate-pulse rounded-xl bg-slate-100" />
+              ) : skillRequests.length === 0 ? (
+                <p className="mt-2 rounded-xl border border-dashed border-slate-200 p-3 text-center text-xs text-slate-500">
+                  ยังไม่มีคำขอที่รออนุมัติในขณะนี้
+                </p>
+              ) : (
+                <div className="mt-2 max-h-48 space-y-2 overflow-y-auto pr-1">
+                  {skillRequests
+                    .filter((r) => r.status === "PENDING")
+                    .map((req) => (
+                      <div
+                        key={req.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-xs font-bold text-slate-900">
+                              {req.displayName}
+                            </span>
+                            {req.nameTh && (
+                              <span className="text-[11px] text-slate-500">
+                                ({req.nameTh})
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-slate-500">
+                            {req.requestCount} / {demandThreshold} โหวต
+                            {req.requestCount >= demandThreshold
+                              ? " • พร้อมให้ Admin อนุมัติ"
+                              : ""}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleSkillVote(req.id)}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                            req.hasVoted
+                              ? "bg-teal-700 text-white hover:bg-teal-600"
+                              : "border border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-900"
+                          }`}
+                        >
+                          <ThumbsUp className="h-3 w-3" />
+                          {req.hasVoted ? "โหวตแล้ว" : "+1 Vote"}
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            {/* Propose New Skill Form */}
+            <form
+              onSubmit={handleSubmitSkillRequest}
+              className="mt-5 space-y-3 border-t border-slate-100 pt-4"
+            >
+              <h3 className="text-xs font-bold text-slate-800">
+                เสนอทักษะใหม่ (ระบบจะเช็คคำซ้ำกับทักษะมาตรฐานให้อัตโนมัติ)
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="req-skill-name"
+                    className="block text-[11px] font-semibold text-slate-700"
+                  >
+                    ชื่อทักษะ (ภาษาอังกฤษ) *
+                  </label>
+                  <input
+                    id="req-skill-name"
+                    type="text"
+                    required
+                    value={reqDisplayName}
+                    onChange={(e) => setReqDisplayName(e.target.value)}
+                    placeholder="เช่น Cybersecurity, Docker, Unity"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="req-skill-name-th"
+                    className="block text-[11px] font-semibold text-slate-700"
+                  >
+                    ชื่อภาษาไทย (ไม่บังคับ)
+                  </label>
+                  <input
+                    id="req-skill-name-th"
+                    type="text"
+                    value={reqNameTh}
+                    onChange={(e) => setReqNameTh(e.target.value)}
+                    placeholder="เช่น ความปลอดภัยไซเบอร์"
+                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="req-skill-cat"
+                  className="block text-[11px] font-semibold text-slate-700"
+                >
+                  หมวดหมู่ที่เกี่ยวข้อง *
+                </label>
+                <select
+                  id="req-skill-cat"
+                  value={reqCategoryId}
+                  onChange={(e) => setReqCategoryId(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
+                >
+                  {skillCategories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                      {cat.nameTh ? ` (${cat.nameTh})` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="req-skill-desc"
+                  className="block text-[11px] font-semibold text-slate-700"
+                >
+                  คำอธิบายสั้น ๆ (ไม่บังคับ)
+                </label>
+                <input
+                  id="req-skill-desc"
+                  type="text"
+                  value={reqDescription}
+                  onChange={(e) => setReqDescription(e.target.value)}
+                  placeholder="ขอบเขตหัวข้อที่อยากให้มีการแลกเปลี่ยนเรียนรู้"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSkillRequestModalOpen(false)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  ปิด
+                </button>
+                <button
+                  type="submit"
+                  disabled={reqSubmitting}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {reqSubmitting ? "กำลังส่ง..." : "ส่งคำขอเพิ่มทักษะ"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
 
       {/* Request Mentoring Session Modal */}

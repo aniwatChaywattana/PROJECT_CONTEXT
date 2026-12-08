@@ -16,7 +16,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type {
-  QuizGradingResult,
+  QuizCooldownEvaluation,
   QuizSubmittedAnswer,
 } from "@/lib/rules";
 
@@ -41,7 +41,27 @@ interface QuizQuestionClient {
   difficulty: "EASY" | "MEDIUM" | "HARD";
 }
 
+interface ClientGradedQuestionResult {
+  questionId: string;
+  questionType: QuestionType;
+  isCorrect: boolean;
+  earnedPoints: number;
+  correctAnswer: QuizSubmittedAnswer | null;
+  submittedAnswer: QuizSubmittedAnswer | null;
+  explanation: string;
+}
+
+interface ClientQuizGradingResult {
+  totalQuestions: number;
+  earnedPoints: number;
+  scorePercent: number;
+  passed: boolean;
+  passThreshold: number;
+  results: ClientGradedQuestionResult[];
+}
+
 interface QuizLoadPayload {
+  attemptId: string;
   skillTag: {
     id: string;
     slug: string;
@@ -56,6 +76,7 @@ interface QuizLoadPayload {
     };
   };
   timeLimitSec: number;
+  timeLeftSec: number;
   passThreshold: number;
   totalPoolCount: number;
   existingVerification: {
@@ -65,6 +86,7 @@ interface QuizLoadPayload {
     verifiedScore: number | null;
     verifiedAt: string | null;
   } | null;
+  cooldown?: QuizCooldownEvaluation;
   questions: QuizQuestionClient[];
 }
 
@@ -76,8 +98,36 @@ interface QuizSubmitResponse {
     durationSec: number;
     submittedAt: string;
   };
-  gradingResult: QuizGradingResult;
+  gradingResult: ClientQuizGradingResult;
   autoApproved: boolean;
+  cooldown?: QuizCooldownEvaluation;
+}
+
+function formatCooldownRemaining(
+  nextRetryAt: string | null | undefined,
+  nowMs: number
+): {
+  diffSec: number;
+  countdownText: string;
+  retryDateText: string | null;
+} {
+  if (!nextRetryAt) {
+    return { diffSec: 0, countdownText: "", retryDateText: null };
+  }
+  const targetMs = new Date(nextRetryAt).getTime();
+  if (Number.isNaN(targetMs)) {
+    return { diffSec: 0, countdownText: "", retryDateText: null };
+  }
+  const diffSec = Math.max(0, Math.ceil((targetMs - nowMs) / 1000));
+  const hours = Math.floor(diffSec / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+  const countdownText = `${hours} ชม. ${String(mins).padStart(2, "0")} นาที ${String(secs).padStart(2, "0")} วินาที`;
+  const retryDateText = new Date(targetMs).toLocaleString("th-TH", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  return { diffSec, countdownText, retryDateText };
 }
 
 function formatTimer(seconds: number): string {
@@ -164,9 +214,15 @@ export default function TimedQuizRunnerPage({
   const { slug } = use(params);
 
   const [quiz, setQuiz] = useState<QuizLoadPayload | null>(null);
+  const [attemptId, setAttemptId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [unauthenticated, setUnauthenticated] = useState(false);
+  const [cooldownBlocked, setCooldownBlocked] = useState<{
+    message: string;
+    cooldown: QuizCooldownEvaluation;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
   const [answers, setAnswers] = useState<Record<string, QuizSubmittedAnswer>>({});
   const [timeLeftSec, setTimeLeftSec] = useState<number>(420);
@@ -182,17 +238,21 @@ export default function TimedQuizRunnerPage({
   const quizRef = useRef(quiz);
   quizRef.current = quiz;
 
+  const attemptIdRef = useRef(attemptId);
+  attemptIdRef.current = attemptId;
+
   const submittedRef = useRef(false);
-  const startedAtMsRef = useRef<number>(Date.now());
 
   const loadQuiz = useCallback(async () => {
     setLoading(true);
     setError(null);
     setUnauthenticated(false);
+    setCooldownBlocked(null);
     setSubmissionResult(null);
     setSubmitError(null);
     setTimedOutAutoSubmitted(false);
     setAnswers({});
+    setAttemptId(null);
     submittedRef.current = false;
 
     try {
@@ -205,6 +265,25 @@ export default function TimedQuizRunnerPage({
         return;
       }
 
+      if (res.status === 429) {
+        const body = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          cooldown?: QuizCooldownEvaluation;
+        };
+        setNowMs(Date.now());
+        setCooldownBlocked({
+          message:
+            body.error ||
+            "ถึงขีดจำกัดการสอบซ้ำชั่วคราว กรุณารอครบ Cooldown ก่อนลองใหม่",
+          cooldown: body.cooldown ?? {
+            allowed: false,
+            failedCountInWindow: 2,
+            nextRetryAt: null,
+          },
+        });
+        return;
+      }
+
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error || "Unable to load skill quiz.");
@@ -212,8 +291,8 @@ export default function TimedQuizRunnerPage({
 
       const payload = (await res.json()) as QuizLoadPayload;
       setQuiz(payload);
-      setTimeLeftSec(payload.timeLimitSec);
-      startedAtMsRef.current = Date.now();
+      setAttemptId(payload.attemptId);
+      setTimeLeftSec(payload.timeLeftSec ?? payload.timeLimitSec);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load quiz.");
     } finally {
@@ -237,33 +316,41 @@ export default function TimedQuizRunnerPage({
         setTimedOutAutoSubmitted(true);
       }
 
-      const elapsedSec = Math.max(
-        1,
-        Math.min(
-          activeQuiz.timeLimitSec,
-          Math.round((Date.now() - startedAtMsRef.current) / 1000)
-        )
-      );
-
       try {
         const res = await fetch(`/api/quiz/${encodeURIComponent(slug)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            questionIds: activeQuiz.questions.map((q) => q.id),
+            attemptId: attemptIdRef.current ?? activeQuiz.attemptId,
             answers: answersRef.current,
-            durationSec: isAutoTimeout ? activeQuiz.timeLimitSec : elapsedSec,
           }),
         });
 
         if (!res.ok) {
           const body = (await res.json().catch(() => ({}))) as {
             error?: string;
+            expired?: boolean;
+            cooldown?: QuizCooldownEvaluation;
           };
+          if (body.expired && body.cooldown && !body.cooldown.allowed) {
+            setNowMs(Date.now());
+            setCooldownBlocked({
+              message:
+                body.error ||
+                "หมดเวลาทำแบบทดสอบและครบโควตาการสอบในรอบ 24 ชม. แล้ว",
+              cooldown: body.cooldown,
+            });
+            return;
+          }
+          if (body.expired) {
+            setError(body.error || "หมดเวลาทำแบบทดสอบแล้ว กรุณาเริ่มทำแบบทดสอบใหม่");
+            return;
+          }
           throw new Error(body.error || "Failed to grade quiz submission.");
         }
 
         const result = (await res.json()) as QuizSubmitResponse;
+        setNowMs(Date.now());
         setSubmissionResult(result);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } catch (err) {
@@ -277,6 +364,21 @@ export default function TimedQuizRunnerPage({
     },
     [slug]
   );
+
+  // Live countdown timer for cooldown screen / post-submit cooldown
+  const activeCooldownRetryAt =
+    cooldownBlocked?.cooldown.nextRetryAt ??
+    (submissionResult?.cooldown && !submissionResult.cooldown.allowed
+      ? submissionResult.cooldown.nextRetryAt
+      : null);
+
+  useEffect(() => {
+    if (!activeCooldownRetryAt) return;
+    const interval = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [activeCooldownRetryAt]);
 
   // Live countdown timer
   useEffect(() => {
@@ -392,19 +494,117 @@ export default function TimedQuizRunnerPage({
     );
   }
 
+  if (cooldownBlocked) {
+    const remaining = formatCooldownRemaining(
+      cooldownBlocked.cooldown.nextRetryAt,
+      nowMs
+    );
+    const cooldownFinished =
+      Boolean(cooldownBlocked.cooldown.nextRetryAt) && remaining.diffSec === 0;
+
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+        <div className="rounded-2xl border border-amber-200 bg-white p-8 shadow-sm">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-800">
+              <Lock className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                Anti-Farming Quiz Cooldown (24 Hours)
+              </div>
+              <h1 className="mt-1 text-xl font-bold text-slate-900">
+                {cooldownBlocked.message}
+              </h1>
+              <p className="mt-1.5 text-sm text-slate-600">
+                คุณใช้สิทธิ์สอบไม่ผ่านครบ{" "}
+                <strong>
+                  {cooldownBlocked.cooldown.failedCountInWindow} ครั้ง
+                </strong>{" "}
+                ภายในรอบ 24 ชั่วโมงสำหรับทักษะ{" "}
+                <span className="font-semibold text-slate-900">{slug}</span>{" "}
+                ระบบจึงล็อกการสอบซ้ำชั่วคราวเพื่อให้ผู้เรียนได้ทบทวนเนื้อหาจริงก่อนลองใหม่
+              </p>
+            </div>
+          </div>
+
+          {cooldownBlocked.cooldown.nextRetryAt && (
+            <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-semibold">
+                  <Clock className="h-4 w-4 text-amber-700" />
+                  {cooldownFinished
+                    ? "ครบกำหนด Cooldown แล้ว สามารถลองเริ่มแบบทดสอบใหม่ได้"
+                    : `เหลือเวลาอีก ${remaining.countdownText}`}
+                </span>
+                {remaining.retryDateText && (
+                  <span className="text-xs text-amber-800">
+                    สอบใหม่ได้ตั้งแต่: {remaining.retryDateText}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+
+          <p className="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
+            หมายเหตุ: ระหว่างรอ Cooldown คุณยังสามารถเพิ่มพอร์ตโฟลิโอ (GitHub /
+            Figma) ที่หน้าโปรไฟล์เพื่อแสดงป้าย{" "}
+            <strong>Tier 1 Portfolio-Declared</strong> หรือค้นหาเพื่อนติวเตอร์ที่{" "}
+            <strong>/match</strong> ได้ตามปกติ
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {cooldownFinished && (
+              <button
+                type="button"
+                onClick={() => void loadQuiz()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                เริ่มทำแบบทดสอบใหม่
+              </button>
+            )}
+            <Link
+              href="/quiz"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              กลับหน้า Skill Verification Hub
+            </Link>
+            <Link
+              href={`/match?skill=${encodeURIComponent(slug)}`}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              ไปหน้าจับคู่ติวเตอร์ (/match)
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (error || !quiz) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-900">
           <h1 className="text-lg font-bold">ไม่สามารถโหลดแบบทดสอบได้</h1>
           <p className="mt-1 text-sm">{error || "Quiz not found."}</p>
-          <Link
-            href="/quiz"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            กลับไปที่ Skill Verification Hub
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/quiz"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-slate-800 shadow-sm hover:bg-slate-50"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              กลับไปที่ Skill Verification Hub
+            </Link>
+            <Link
+              href={`/match?skill=${encodeURIComponent(slug)}`}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+            >
+              ไปหน้าจับคู่ติวเตอร์ (/match)
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -412,8 +612,13 @@ export default function TimedQuizRunnerPage({
 
   // ================= RESULT VIEW =================
   if (submissionResult) {
-    const { gradingResult, autoApproved, attempt } = submissionResult;
+    const { gradingResult, autoApproved, attempt, cooldown } = submissionResult;
     const questionById = new Map(quiz.questions.map((q) => [q.id, q]));
+    const isCooldownActive = Boolean(cooldown && !cooldown.allowed);
+    const cooldownRemaining = formatCooldownRemaining(
+      cooldown?.nextRetryAt,
+      nowMs
+    );
 
     return (
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
@@ -463,7 +668,9 @@ export default function TimedQuizRunnerPage({
                 <p className="mt-1 text-sm text-slate-700">
                   {autoApproved
                     ? "ระบบอนุมัติป้าย Verified Skill (TEACH) ให้อัตโนมัติทันทีโดยไม่ต้องรอแอดมิน และโปรไฟล์ของคุณจะได้รับคะแนนโบนัสในการจับคู่ติวเตอร์"
-                    : `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) สามารถทบทวนคำอธิบายด้านล่างแล้วกดทำแบบทดสอบใหม่ได้ทันที`}
+                    : isCooldownActive
+                      ? `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) และครบโควตาสอบไม่ผ่าน 2 ครั้งใน 24 ชม. แล้ว กรุณารอครบ Cooldown ก่อนลองใหม่`
+                      : `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) สามารถทบทวนแนวคิดด้านล่างแล้วกดทำแบบทดสอบใหม่ได้ (เหลือโอกาสอีก ${Math.max(0, 2 - (cooldown?.failedCountInWindow ?? 1))} ครั้งในรอบ 24 ชม.)`}
                 </p>
                 {timedOutAutoSubmitted && (
                   <p className="mt-1.5 text-xs font-semibold text-amber-800">
@@ -491,15 +698,34 @@ export default function TimedQuizRunnerPage({
             </div>
           </div>
 
+          {!autoApproved && isCooldownActive && cooldown?.nextRetryAt && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <Lock className="h-3.5 w-3.5" />
+                ติด Cooldown 24 ชม. — เหลือเวลา {cooldownRemaining.countdownText}
+              </span>
+              {cooldownRemaining.retryDateText && (
+                <span>ลองใหม่ได้ตั้งแต่: {cooldownRemaining.retryDateText}</span>
+              )}
+            </div>
+          )}
+
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => void loadQuiz()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              ทำแบบทดสอบอีกครั้ง (สุ่มชุดใหม่)
-            </button>
+            {!isCooldownActive ? (
+              <button
+                type="button"
+                onClick={() => void loadQuiz()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-800"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                ทำแบบทดสอบอีกครั้ง (สุ่มชุดใหม่)
+              </button>
+            ) : (
+              <span className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs font-semibold text-slate-500">
+                <Lock className="h-3.5 w-3.5" />
+                ติด Cooldown 24 ชม.
+              </span>
+            )}
             <Link
               href="/profile"
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
@@ -519,7 +745,9 @@ export default function TimedQuizRunnerPage({
         {/* Per-question Breakdown */}
         <section className="mt-6 space-y-4">
           <h2 className="text-base font-bold text-slate-900">
-            เฉลยและคำอธิบายรายข้อ (Question-by-Question Review)
+            {autoApproved
+              ? "เฉลยและคำอธิบายรายข้อ (Question-by-Question Review)"
+              : "ผลการตรวจและแนวทางทบทวนรายข้อ (Score Breakdown)"}
           </h2>
           {gradingResult.results.map((item, idx) => {
             const q = questionById.get(item.questionId);
@@ -567,19 +795,35 @@ export default function TimedQuizRunnerPage({
                       {formatReadableAnswer(q, item.submittedAnswer)}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3">
-                    <div className="font-semibold text-teal-800">
-                      คำตอบที่ถูกต้อง:
+                  {item.correctAnswer !== null ? (
+                    <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3">
+                      <div className="font-semibold text-teal-800">
+                        คำตอบที่ถูกต้อง:
+                      </div>
+                      <div className="mt-1 font-medium text-teal-950">
+                        {formatReadableAnswer(q, item.correctAnswer)}
+                      </div>
                     </div>
-                    <div className="mt-1 font-medium text-teal-950">
-                      {formatReadableAnswer(q, item.correctAnswer)}
+                  ) : (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                      <div className="flex items-center gap-1.5 font-semibold text-amber-900">
+                        <Lock className="h-3.5 w-3.5" />
+                        คำตอบที่ถูกต้อง:
+                      </div>
+                      <div className="mt-1 font-medium text-amber-800">
+                        ซ่อนเฉลยคำตอบที่ถูกต้องเพื่อป้องกันการจำคำตอบไปสอบซ้ำ
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {item.explanation && (
                   <p className="mt-3 rounded-xl bg-blue-50/70 px-3.5 py-2.5 text-xs leading-relaxed text-blue-950">
-                    <strong className="font-semibold">คำอธิบาย:</strong>{" "}
+                    <strong className="font-semibold">
+                      {item.correctAnswer !== null
+                        ? "คำอธิบาย:"
+                        : "แนวทางทบทวน:"}
+                    </strong>{" "}
                     {item.explanation}
                   </p>
                 )}
