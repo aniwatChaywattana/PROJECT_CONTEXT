@@ -133,7 +133,7 @@ export async function setSessionCookie(
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.COOKIE_SECURE === "true",
     maxAge: SESSION_TTL_SECONDS,
   });
 }
