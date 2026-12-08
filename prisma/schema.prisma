@@ -1,0 +1,269 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PreferredMode {
+  ONLINE
+  ONSITE
+  BOTH
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum SkillDirection {
+  TEACH
+  LEARN
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTI_CHOICE
+  MATCHING
+}
+
+enum DifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SessionMode {
+  ONLINE
+  ONSITE
+}
+
+enum SessionStatus {
+  PENDING
+  ACCEPTED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id                  String        @id @default(cuid())
+  email               String        @unique
+  emailVerified       Boolean       @default(false)
+  verificationCode    String?
+  passwordHash        String
+  displayName         String
+  studentCode         String?
+  major               String        @default("Computer Science")
+  yearLevel           Int           @default(2)
+  bio                 String        @default("")
+  preferredMode       PreferredMode @default(BOTH)
+  availableSlots      String        @default("[]")
+  sessionDurationPref Int           @default(60)
+  portfolioUrl        String?
+  portfolioItems      String        @default("[]")
+  avgRating           Float         @default(0)
+  punctualityScore    Float         @default(100)
+  reviewCount         Int           @default(0)
+  isFlagged           Boolean       @default(false)
+  flagReason          String?
+  isSuspended         Boolean       @default(false)
+  role                UserRole      @default(STUDENT)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  userSkills        UserSkill[]
+  quizAttempts      QuizAttempt[]
+  requestedSessions MatchSession[] @relation("SessionRequester")
+  mentorSessions    MatchSession[] @relation("SessionMentor")
+  chatMessages      ChatMessage[]
+  reviewsGiven      Review[]       @relation("ReviewsGiven")
+  reviewsReceived   Review[]       @relation("ReviewsReceived")
+  qnaPosts          QnAPost[]
+  qnaComments       QnAComment[]
+  reportsFiled      Report[]       @relation("ReportsFiled")
+  reportsTargeted   Report[]       @relation("ReportsTargeted")
+}
+
+model SkillCategory {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  nameTh      String?
+  description String     @default("")
+  sortOrder   Int        @default(0)
+  skills      SkillTag[]
+}
+
+model SkillTag {
+  id          String        @id @default(cuid())
+  categoryId  String
+  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  slug        String        @unique
+  name        String
+  nameTh      String?
+  description String        @default("")
+  isCore      Boolean       @default(true)
+
+  userSkills    UserSkill[]
+  quizQuestions QuizQuestion[]
+  quizAttempts  QuizAttempt[]
+  matchSessions MatchSession[]
+  qnaPosts      QnAPost[]
+}
+
+model UserSkill {
+  id            String         @id @default(cuid())
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillTagId    String
+  skillTag      SkillTag       @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
+  direction     SkillDirection
+  level         SkillLevel     @default(INTERMEDIATE)
+  isVerified    Boolean        @default(false)
+  verifiedScore Int?
+  verifiedAt    DateTime?
+  portfolioNote String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([userId, skillTagId, direction])
+}
+
+model QuizQuestion {
+  id                String          @id @default(cuid())
+  skillTagId        String
+  skillTag          SkillTag        @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
+  questionType      QuestionType
+  prompt            String
+  optionsJson       String
+  correctAnswerJson String
+  explanation       String          @default("")
+  difficulty        DifficultyLevel @default(MEDIUM)
+  createdAt         DateTime        @default(now())
+}
+
+model QuizAttempt {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillTagId      String
+  skillTag        SkillTag @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
+  questionIdsJson String
+  answersJson     String
+  scorePercent    Int
+  passed          Boolean
+  startedAt       DateTime @default(now())
+  submittedAt     DateTime @default(now())
+  durationSec     Int      @default(0)
+}
+
+model MatchSession {
+  id                        String        @id @default(cuid())
+  requesterId               String
+  requester                 User          @relation("SessionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  mentorId                  String
+  mentor                    User          @relation("SessionMentor", fields: [mentorId], references: [id], onDelete: Cascade)
+  skillTagId                String
+  skillTag                  SkillTag      @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
+  mode                      SessionMode   @default(ONLINE)
+  scheduledStart            DateTime
+  durationMin               Int           @default(60)
+  locationOrLink            String        @default("")
+  topicNote                 String        @default("")
+  learningAgreementAccepted Boolean       @default(false)
+  status                    SessionStatus @default(PENDING)
+  requesterCheckedIn        Boolean       @default(false)
+  mentorCheckedIn           Boolean       @default(false)
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+
+  messages ChatMessage[]
+  reviews  Review[]
+  reports  Report[]
+}
+
+model ChatMessage {
+  id        String       @id @default(cuid())
+  sessionId String
+  session   MatchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime     @default(now())
+}
+
+model Review {
+  id                String       @id @default(cuid())
+  sessionId         String
+  session           MatchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  reviewerId        String
+  reviewer          User         @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  targetUserId      String
+  targetUser        User         @relation("ReviewsReceived", fields: [targetUserId], references: [id], onDelete: Cascade)
+  rating            Int
+  punctualityRating Int
+  comment           String       @default("")
+  createdAt         DateTime     @default(now())
+
+  @@unique([sessionId, reviewerId])
+}
+
+model QnAPost {
+  id         String   @id @default(cuid())
+  authorId   String
+  author     User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  skillTagId String
+  skillTag   SkillTag @relation(fields: [skillTagId], references: [id], onDelete: Cascade)
+  title      String
+  body       String
+  isResolved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  comments QnAComment[]
+  reports  Report[]
+}
+
+model QnAComment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      QnAPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  isHelpful Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  reporterId   String
+  reporter     User         @relation("ReportsFiled", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetUserId String?
+  targetUser   User?        @relation("ReportsTargeted", fields: [targetUserId], references: [id], onDelete: SetNull)
+  sessionId    String?
+  session      MatchSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  postId       String?
+  post         QnAPost?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+  reason       String
+  details      String       @default("")
+  status       ReportStatus @default(OPEN)
+  adminNote    String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
