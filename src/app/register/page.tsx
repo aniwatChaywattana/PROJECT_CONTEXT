@@ -15,10 +15,13 @@ import {
   User as UserIcon,
   UserPlus,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = usePreferences();
+
   const [step, setStep] = useState<"register" | "verify" | "done">("register");
 
   // Registration fields
@@ -41,7 +44,8 @@ export default function RegisterPage() {
 
   const emailLower = email.trim().toLowerCase();
   const isRmutpDomainValid =
-    emailLower.endsWith("@rmutp.ac.th") || emailLower.endsWith("@mail.rmutp.ac.th");
+    emailLower.endsWith("@rmutp.ac.th") ||
+    emailLower.endsWith("@mail.rmutp.ac.th");
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,24 +54,50 @@ export default function RegisterPage() {
 
     if (!isRmutpDomainValid) {
       setError(
-        "กรุณาใช้อีเมล @rmutp.ac.th หรือ @mail.rmutp.ac.th เท่านั้น (RMUTP email required)"
+        t(
+          "กรุณาใช้อีเมล @rmutp.ac.th หรือ @mail.rmutp.ac.th เท่านั้น",
+          "Only @rmutp.ac.th or @mail.rmutp.ac.th emails are permitted."
+        )
+      );
+      return;
+    }
+
+    if (!displayName.trim()) {
+      setError(
+        t(
+          "กรุณากรอกชื่อ-นามสกุลที่แสดง",
+          "Please enter your display name."
+        )
       );
       return;
     }
 
     if (password.length < 6) {
-      setError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร (Minimum 6 characters)");
+      setError(
+        t(
+          "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร",
+          "Password must be at least 6 characters."
+        )
+      );
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน (Passwords do not match)");
+      setError(
+        t(
+          "รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน",
+          "Password and confirm password do not match."
+        )
+      );
       return;
     }
 
     if (!pledgeAccepted) {
       setError(
-        "กรุณายอมรับหลักการความซื่อสัตย์ทางวิชาการ (Learning-only pledge required)"
+        t(
+          "กรุณายอมรับหลักการความซื่อสัตย์ทางวิชาการ (Learning-Only Pledge)",
+          "Please accept the Academic Integrity (Learning-Only) pledge."
+        )
       );
       return;
     }
@@ -80,9 +110,9 @@ export default function RegisterPage() {
         body: JSON.stringify({
           email: emailLower,
           password,
-          displayName,
-          studentCode,
-          major,
+          displayName: displayName.trim(),
+          studentCode: studentCode.trim(),
+          major: major.trim(),
           yearLevel: Number(yearLevel),
         }),
       });
@@ -93,7 +123,13 @@ export default function RegisterPage() {
       };
 
       if (!res.ok) {
-        setError(data.error ?? "สมัครสมาชิกไม่สำเร็จ (Registration failed)");
+        setError(
+          data.error ??
+            t(
+              "สมัครสมาชิกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+              "Registration failed. Please try again."
+            )
+        );
         return;
       }
 
@@ -102,7 +138,12 @@ export default function RegisterPage() {
       setCodeInput(data.devVerificationCode ?? "");
       setStep("verify");
     } catch {
-      setError("เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง");
+      setError(
+        t(
+          "เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง",
+          "Connection error. Please try again."
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -112,13 +153,25 @@ export default function RegisterPage() {
     e.preventDefault();
     setError(null);
     setInfoMessage(null);
+
+    const trimmedCode = codeInput.trim();
+    if (!/^\d{6}$/.test(trimmedCode)) {
+      setError(
+        t(
+          "กรุณากรอกรหัสยืนยันตัวเลข 6 หลัก",
+          "Please enter a valid 6-digit verification code."
+        )
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
       const res = await fetch("/api/auth/verify-email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: codeInput.trim() }),
+        body: JSON.stringify({ code: trimmedCode }),
       });
 
       const data = (await res.json()) as {
@@ -128,15 +181,28 @@ export default function RegisterPage() {
       };
 
       if (!res.ok) {
-        setError(data.error ?? "รหัสยืนยันไม่ถูกต้อง");
+        setError(
+          data.error ??
+            t(
+              "รหัสยืนยันไม่ถูกต้อง กรุณาตรวจสอบหรือขอรหัสใหม่",
+              "Invalid verification code. Please check or request a new code."
+            )
+        );
         return;
       }
 
       window.dispatchEvent(new Event("rmutp-auth-changed"));
       setStep("done");
-      setInfoMessage(data.message ?? "ยืนยันอีเมลสำเร็จแล้ว!");
+      setInfoMessage(
+        data.message ?? t("ยืนยันอีเมลสำเร็จแล้ว!", "Email verified successfully!")
+      );
     } catch {
-      setError("ไม่สามารถตรวจสอบรหัสยืนยันได้");
+      setError(
+        t(
+          "ไม่สามารถตรวจสอบรหัสยืนยันได้ กรุณาลองใหม่",
+          "Unable to verify code. Please try again."
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -158,16 +224,27 @@ export default function RegisterPage() {
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? "ไม่สามารถส่งรหัสใหม่ได้");
+        setError(
+          data.error ??
+            t("ไม่สามารถส่งรหัสใหม่ได้", "Unable to resend verification code.")
+        );
         return;
       }
       setDevCode(data.devVerificationCode ?? null);
       if (data.devVerificationCode) {
         setCodeInput(data.devVerificationCode);
       }
-      setInfoMessage(data.message ?? "สร้างรหัสยืนยันใหม่แล้ว");
+      setInfoMessage(
+        data.message ??
+          t("สร้างรหัสยืนยัน 6 หลักใหม่แล้ว", "New 6-digit code generated.")
+      );
     } catch {
-      setError("เกิดข้อผิดพลาดในการขอรหัสใหม่");
+      setError(
+        t(
+          "เกิดข้อผิดพลาดในการขอรหัสใหม่",
+          "Connection error while requesting a new code."
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -175,42 +252,45 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-10 sm:px-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-900 text-white">
+      <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/25">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
-              สมัครสมาชิก {BRAND_NAME}
+            <h1 className="text-xl font-bold text-[var(--text-primary)]">
+              {t(`สมัครสมาชิก ${BRAND_NAME}`, `Create ${BRAND_NAME} Account`)}
             </h1>
-            <p className="text-xs text-slate-500">
-              เฉพาะนักศึกษาและบุคลากร มทร.พระนคร (@rmutp.ac.th / @mail.rmutp.ac.th)
+            <p className="text-xs text-[var(--text-muted)]">
+              {t(
+                "เฉพาะนักศึกษาและบุคลากร มทร.พระนคร (@rmutp.ac.th / @mail.rmutp.ac.th)",
+                "Exclusively for RMUTP students & staff (@rmutp.ac.th / @mail.rmutp.ac.th)"
+              )}
             </p>
           </div>
         </div>
 
         {/* Stepper */}
-        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 text-xs font-semibold">
           <div
-            className={`rounded-lg px-3 py-1.5 text-center ${
+            className={`rounded-lg px-3 py-1.5 text-center transition-colors ${
               step === "register"
-                ? "bg-white text-blue-900 shadow-xs"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-strong)]"
                 : "text-emerald-700"
             }`}
           >
-            1. ข้อมูลนักศึกษา (Register)
+            {t("1. ข้อมูลนักศึกษา", "1. Student Details")}
           </div>
           <div
-            className={`rounded-lg px-3 py-1.5 text-center ${
+            className={`rounded-lg px-3 py-1.5 text-center transition-colors ${
               step === "verify"
-                ? "bg-white text-blue-900 shadow-xs"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-strong)]"
                 : step === "done"
-                ? "bg-white text-emerald-700 shadow-xs"
-                : "text-slate-500"
+                ? "bg-[var(--bg-surface)] text-emerald-700 shadow-xs"
+                : "text-[var(--text-muted)]"
             }`}
           >
-            2. ยืนยันอีเมล 6 หลัก (Verify)
+            {t("2. ยืนยันอีเมล 6 หลัก", "2. 6-Digit Verify")}
           </div>
         </div>
 
@@ -236,12 +316,12 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-email"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-primary)]"
               >
-                อีเมลมหาวิทยาลัย RMUTP *
+                {t("อีเมลมหาวิทยาลัย RMUTP *", "RMUTP University Email *")}
               </label>
               <div className="relative mt-1.5">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   id="reg-email"
                   type="email"
@@ -249,18 +329,31 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student.name@mail.rmutp.ac.th"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                  className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
                 />
               </div>
-              {email.length > 0 && (
+              {email.length > 0 ? (
                 <p
                   className={`mt-1 text-[11px] font-medium ${
                     isRmutpDomainValid ? "text-emerald-700" : "text-amber-700"
                   }`}
                 >
                   {isRmutpDomainValid
-                    ? "โดเมนอีเมล มทร.พระนคร ถูกต้อง"
-                    : "ต้องลงท้ายด้วย @rmutp.ac.th หรือ @mail.rmutp.ac.th"}
+                    ? t(
+                        "โดเมนอีเมล มทร.พระนคร ถูกต้อง (@rmutp.ac.th / @mail.rmutp.ac.th)",
+                        "Valid RMUTP university domain (@rmutp.ac.th / @mail.rmutp.ac.th)"
+                      )
+                    : t(
+                        "ต้องลงท้ายด้วย @rmutp.ac.th หรือ @mail.rmutp.ac.th เท่านั้น",
+                        "Must end with @rmutp.ac.th or @mail.rmutp.ac.th"
+                      )}
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                  {t(
+                    "รองรับเฉพาะ @mail.rmutp.ac.th หรือ @rmutp.ac.th",
+                    "Only @mail.rmutp.ac.th or @rmutp.ac.th accepted"
+                  )}
                 </p>
               )}
             </div>
@@ -269,20 +362,20 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-displayName"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  ชื่อ-นามสกุลที่แสดง *
+                  {t("ชื่อ-นามสกุลที่แสดง *", "Display Name *")}
                 </label>
                 <div className="relative mt-1.5">
-                  <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                   <input
                     id="reg-displayName"
                     type="text"
                     required
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="เช่น สมหญิง ใจดี"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                    placeholder={t("เช่น สมหญิง ใจดี", "e.g., Somying Jaidee")}
+                    className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
                   />
                 </div>
               </div>
@@ -290,9 +383,9 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-studentCode"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  รหัสนักศึกษา (ไม่บังคับ)
+                  {t("รหัสนักศึกษา (ไม่บังคับ)", "Student Code (Optional)")}
                 </label>
                 <input
                   id="reg-studentCode"
@@ -300,7 +393,7 @@ export default function RegisterPage() {
                   value={studentCode}
                   onChange={(e) => setStudentCode(e.target.value)}
                   placeholder="6611400xxx"
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--input-text)] transition-colors"
                 />
               </div>
             </div>
@@ -309,36 +402,36 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-major"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  สาขาวิชา (Major)
+                  {t("สาขาวิชา", "Major")}
                 </label>
                 <input
                   id="reg-major"
                   type="text"
                   value={major}
                   onChange={(e) => setMajor(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--input-text)] transition-colors"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="reg-year"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  ชั้นปี (Year Level)
+                  {t("ชั้นปี", "Year Level")}
                 </label>
                 <select
                   id="reg-year"
                   value={yearLevel}
                   onChange={(e) => setYearLevel(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--input-text)] transition-colors"
                 >
-                  <option value="1">ปี 1 (Year 1)</option>
-                  <option value="2">ปี 2 (Year 2)</option>
-                  <option value="3">ปี 3 (Year 3)</option>
-                  <option value="4">ปี 4 (Year 4)</option>
+                  <option value="1">{t("ปี 1", "Year 1")}</option>
+                  <option value="2">{t("ปี 2", "Year 2")}</option>
+                  <option value="3">{t("ปี 3", "Year 3")}</option>
+                  <option value="4">{t("ปี 4", "Year 4")}</option>
                 </select>
               </div>
             </div>
@@ -347,12 +440,15 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-password"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  รหัสผ่าน * (อย่างน้อย 6 ตัว)
+                  {t(
+                    "รหัสผ่าน * (อย่างน้อย 6 ตัว)",
+                    "Password * (min. 6 chars)"
+                  )}
                 </label>
                 <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                   <input
                     id="reg-password"
                     type="password"
@@ -361,7 +457,7 @@ export default function RegisterPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                    className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
                   />
                 </div>
               </div>
@@ -369,12 +465,12 @@ export default function RegisterPage() {
               <div>
                 <label
                   htmlFor="reg-confirm"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  ยืนยันรหัสผ่าน *
+                  {t("ยืนยันรหัสผ่าน *", "Confirm Password *")}
                 </label>
                 <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                   <input
                     id="reg-confirm"
                     type="password"
@@ -383,7 +479,7 @@ export default function RegisterPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••"
-                    className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                    className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
                   />
                 </div>
               </div>
@@ -394,25 +490,32 @@ export default function RegisterPage() {
                 type="checkbox"
                 checked={pledgeAccepted}
                 onChange={(e) => setPledgeAccepted(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-amber-400 text-blue-900"
+                className="mt-0.5 h-4 w-4 rounded border-amber-400"
               />
               <span>
-                <strong>คำมั่นสัญญาเพื่อการเรียนรู้:</strong>{" "}
-                แลกเปลี่ยนความรู้เพื่อการเรียนรู้และแนะแนวเท่านั้น ไม่ใช่การรับจ้างทำการบ้านหรือทุจริตสอบ (
-                {ACADEMIC_INTEGRITY_PLEDGE})
+                <strong>
+                  {t("คำมั่นสัญญาเพื่อการเรียนรู้:", "Learning-Only Pledge:")}
+                </strong>{" "}
+                {t(
+                  "แลกเปลี่ยนความรู้เพื่อการเรียนรู้และแนะแนวเท่านั้น ไม่ใช่การรับจ้างทำการบ้านหรือทุจริตสอบ",
+                  ACADEMIC_INTEGRITY_PLEDGE
+                )}
               </span>
             </label>
 
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" />
               <span>
                 {loading
-                  ? "กำลังสร้างบัญชี..."
-                  : "สมัครสมาชิกและรับรหัสยืนยัน (Register)"}
+                  ? t("กำลังสร้างบัญชี...", "Creating account...")
+                  : t(
+                      "สมัครสมาชิกและรับรหัสยืนยัน",
+                      "Register & Get Verification Code"
+                    )}
               </span>
             </button>
           </form>
@@ -420,18 +523,28 @@ export default function RegisterPage() {
 
         {step === "verify" && (
           <form onSubmit={handleVerify} className="mt-5 space-y-4">
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-950">
+            <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-primary)]">
               <div className="flex items-center gap-2 font-semibold">
-                <ShieldCheck className="h-4 w-4 text-blue-800" />
-                <span>Simulated RMUTP Email Verification (สำหรับทดสอบระบบ)</span>
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-secondary)]" />
+                <span>
+                  {t(
+                    "ระบบจำลองการยืนยันอีเมล มทร.พระนคร (สำหรับทดสอบระบบ)",
+                    "Simulated RMUTP Email Verification (Demo Mode)"
+                  )}
+                </span>
               </div>
-              <p className="mt-1 text-slate-700">
-                ระบบส่งรหัสยืนยัน 6 หลักไปยัง <strong>{emailLower}</strong> แล้ว
+              <p className="mt-1 text-[var(--text-secondary)]">
+                {t(
+                  `ระบบส่งรหัสยืนยัน 6 หลักไปยัง ${emailLower} แล้ว`,
+                  `A 6-digit verification code has been generated for ${emailLower}.`
+                )}
               </p>
               {devCode && (
-                <div className="mt-3 flex items-center justify-between rounded-lg border border-blue-200 bg-white px-3 py-2">
-                  <span className="text-slate-600">Dev Verification Code:</span>
-                  <span className="font-mono text-lg font-bold tracking-widest text-blue-900">
+                <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
+                  <span className="text-[var(--text-secondary)]">
+                    {t("รหัสยืนยันสำหรับทดสอบ:", "Dev Verification Code:")}
+                  </span>
+                  <span className="font-mono text-lg font-bold tracking-widest text-[var(--accent-secondary)]">
                     {devCode}
                   </span>
                 </div>
@@ -441,12 +554,12 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="verify-code"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-primary)]"
               >
-                รหัสยืนยัน 6 หลัก (6-Digit Verification Code)
+                {t("รหัสยืนยัน 6 หลัก", "6-Digit Verification Code")}
               </label>
               <div className="relative mt-1.5">
-                <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   id="verify-code"
                   type="text"
@@ -456,7 +569,7 @@ export default function RegisterPage() {
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value)}
                   placeholder="123456"
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 font-mono text-base tracking-widest text-slate-900 outline-none focus:border-blue-900 focus:ring-2 focus:ring-blue-900/10"
+                  className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 font-mono text-base tracking-widest text-[var(--input-text)] transition-colors"
                 />
               </div>
             </div>
@@ -465,21 +578,23 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
-                  {loading ? "กำลังตรวจสอบ..." : "ยืนยันอีเมล (Verify Email)"}
+                  {loading
+                    ? t("กำลังตรวจสอบ...", "Verifying...")
+                    : t("ยืนยันอีเมล", "Verify Email")}
                 </span>
               </button>
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-60"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>ขอรหัสใหม่</span>
+                <span>{t("ขอรหัสใหม่", "Resend Code")}</span>
               </button>
             </div>
           </form>
@@ -487,15 +602,21 @@ export default function RegisterPage() {
 
         {step === "done" && (
           <div className="mt-6 space-y-4 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                ยืนยันอีเมล มทร.พระนคร สำเร็จแล้ว!
+              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                {t(
+                  "ยืนยันอีเมล มทร.พระนคร สำเร็จแล้ว!",
+                  "RMUTP Email Verified!"
+                )}
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                ขั้นตอนต่อไป: ตั้งค่าทักษะที่อยากสอน/อยากเรียน เวลาว่าง และ Portfolio ของคุณ
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {t(
+                  "ขั้นตอนต่อไป: ตั้งค่าทักษะที่อยากสอน/อยากเรียน เวลาว่าง และ Portfolio ของคุณ",
+                  "Next step: configure your teach/learn skills, availability slots, and portfolio."
+                )}
               </p>
             </div>
             <div className="flex flex-col justify-center gap-2 sm:flex-row">
@@ -505,28 +626,28 @@ export default function RegisterPage() {
                   router.push("/profile");
                   router.refresh();
                 }}
-                className="rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+                className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
-                ไปที่หน้าโปรไฟล์และทักษะ (Go to Profile)
+                {t("ไปที่หน้าโปรไฟล์และทักษะ", "Go to Profile & Skills")}
               </button>
               <Link
                 href="/quiz"
-                className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
               >
-                ทดสอบยืนยันสกิล (Take Skill Quiz)
+                {t("ทดสอบยืนยันสกิล", "Take Skill Quiz")}
               </Link>
             </div>
           </div>
         )}
 
         {step === "register" && (
-          <p className="mt-5 text-center text-xs text-slate-600">
-            มีบัญชีอยู่แล้ว?{" "}
+          <p className="mt-5 text-center text-xs text-[var(--text-muted)]">
+            {t("มีบัญชีอยู่แล้ว?", "Already have an account?")}{" "}
             <Link
               href="/login"
-              className="font-semibold text-blue-900 hover:underline"
+              className="font-semibold text-[var(--accent-secondary)] hover:underline"
             >
-              เข้าสู่ระบบ
+              {t("เข้าสู่ระบบ", "Sign In")}
             </Link>
           </p>
         )}

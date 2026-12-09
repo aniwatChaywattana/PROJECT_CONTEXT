@@ -10,13 +10,13 @@ import { prisma } from "@/lib/prisma";
 import {
   QUIZ_COOLDOWN_HOURS,
   QUIZ_PASS_THRESHOLD,
+  QUIZ_QUESTIONS_PER_ATTEMPT,
   QUIZ_TIME_LIMIT_SEC,
   evaluateQuizCooldown,
   gradeQuizSubmission,
   type QuizSubmittedAnswer,
 } from "@/lib/rules";
 
-const MAX_QUESTIONS_PER_ATTEMPT = 5;
 const SUBMIT_GRACE_MS = 15_000;
 
 function shuffleArray<T>(items: T[]): T[] {
@@ -51,44 +51,50 @@ function safeParseQuestionIds(raw: string): string[] {
 }
 
 /**
- * Picks up to 5 questions while ensuring coverage of SINGLE_CHOICE,
- * MULTI_CHOICE, and MATCHING question types whenever available.
+ * Picks up to QUIZ_QUESTIONS_PER_ATTEMPT (20) questions while ensuring balanced
+ * coverage across SINGLE_CHOICE, MULTI_CHOICE (up to 4), and MATCHING (up to 4),
+ * filling the rest randomly up to 20 from the question pool.
  */
 function selectBalancedQuestions<
   T extends { id: string; questionType: QuestionType },
 >(allQuestions: T[]): T[] {
-  if (allQuestions.length <= MAX_QUESTIONS_PER_ATTEMPT) {
+  const targetCount = Math.min(QUIZ_QUESTIONS_PER_ATTEMPT, allQuestions.length);
+  if (allQuestions.length <= QUIZ_QUESTIONS_PER_ATTEMPT) {
     return shuffleArray(allQuestions);
   }
-
-  const targetTypes: QuestionType[] = [
-    QuestionType.SINGLE_CHOICE,
-    QuestionType.MULTI_CHOICE,
-    QuestionType.MATCHING,
-  ];
 
   const pickedIds = new Set<string>();
   const picked: T[] = [];
 
-  for (const type of targetTypes) {
+  const addUpTo = (type: QuestionType, maxForType: number) => {
     const candidates = shuffleArray(
       allQuestions.filter((q) => q.questionType === type && !pickedIds.has(q.id))
     );
-    if (candidates.length > 0 && picked.length < MAX_QUESTIONS_PER_ATTEMPT) {
-      picked.push(candidates[0]);
-      pickedIds.add(candidates[0].id);
+    let countForType = 0;
+    for (const candidate of candidates) {
+      if (picked.length >= targetCount || countForType >= maxForType) {
+        break;
+      }
+      picked.push(candidate);
+      pickedIds.add(candidate.id);
+      countForType += 1;
     }
-  }
+  };
+
+  addUpTo(QuestionType.MULTI_CHOICE, 4);
+  addUpTo(QuestionType.MATCHING, 4);
+  addUpTo(
+    QuestionType.SINGLE_CHOICE,
+    Math.max(1, targetCount - picked.length)
+  );
 
   const remaining = shuffleArray(
     allQuestions.filter((q) => !pickedIds.has(q.id))
   );
-  while (picked.length < MAX_QUESTIONS_PER_ATTEMPT && remaining.length > 0) {
-    const next = remaining.shift();
-    if (next) {
-      picked.push(next);
-      pickedIds.add(next.id);
-    }
+  for (const next of remaining) {
+    if (picked.length >= targetCount) break;
+    picked.push(next);
+    pickedIds.add(next.id);
   }
 
   return shuffleArray(picked);
@@ -203,13 +209,18 @@ export async function GET(
     let activeAttempt = reusableAttempt;
     let selectedQuestions: typeof skillTag.quizQuestions = [];
 
+    const expectedAttemptCount = Math.min(
+      QUIZ_QUESTIONS_PER_ATTEMPT,
+      skillTag.quizQuestions.length
+    );
+
     if (activeAttempt) {
       const lockedIds = safeParseQuestionIds(activeAttempt.questionIdsJson);
       selectedQuestions = lockedIds
         .map((id) => questionById.get(id))
         .filter((q): q is NonNullable<typeof q> => Boolean(q));
 
-      if (selectedQuestions.length === 0) {
+      if (selectedQuestions.length < expectedAttemptCount) {
         await prisma.quizAttempt.update({
           where: { id: activeAttempt.id },
           data: {
@@ -219,6 +230,7 @@ export async function GET(
           },
         });
         activeAttempt = null;
+        selectedQuestions = [];
       }
     }
 
@@ -296,6 +308,12 @@ export async function GET(
           nameTh: skillTag.category.nameTh,
         },
       },
+      questionsPerAttempt: QUIZ_QUESTIONS_PER_ATTEMPT,
+      totalBankCount: skillTag.quizQuestions.length,
+      reserveCount: Math.max(
+        0,
+        skillTag.quizQuestions.length - selectedQuestions.length
+      ),
       timeLimitSec: QUIZ_TIME_LIMIT_SEC,
       timeLeftSec,
       passThreshold: QUIZ_PASS_THRESHOLD,

@@ -25,6 +25,8 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
+import type { AppLanguage } from "@/lib/i18n";
 import { BRAND_NAME, SKILL_REQUEST_ADMIN_THRESHOLD } from "@/lib/skills";
 
 interface AdminStats {
@@ -155,61 +157,116 @@ interface ReportItem {
   } | null;
 }
 
-function buildSampleQuizTemplate(skillName: string): string {
+function buildSampleQuizTemplate(skillName: string, lang: AppLanguage): string {
   const safeName = skillName || "Selected Skill";
-  const sample = [
-    {
-      questionType: "SINGLE_CHOICE",
-      difficulty: "EASY",
-      prompt: `[${safeName}] ข้อใดคือแนวทางที่ถูกต้องเมื่อเริ่มต้นให้คำแนะนำเพื่อนในหัวข้อนี้?`,
-      options: [
-        { id: "a", label: "ทำโจทย์หรือเขียนโค้ดส่งแทนเพื่อนทั้งหมดเพื่อความรวดเร็ว" },
-        { id: "b", label: "อธิบายแนวคิดพื้นฐานและชวนเพื่อนลงมือทำทีละขั้นตอน" },
-        { id: "c", label: "ข้ามการตรวจสอบความถูกต้องของผลลัพธ์" },
-        { id: "d", label: "ไม่อธิบายเหตุผลเบื้องหลังการแก้ปัญหา" },
-      ],
-      correctAnswer: "b",
-      explanation: "การติวแบบ Peer Mentoring เน้นสร้างความเข้าใจและให้ผู้เรียนลงมือทำด้วยตนเอง",
-    },
-    {
-      questionType: "MULTI_CHOICE",
-      difficulty: "MEDIUM",
-      prompt: `[${safeName}] สิ่งใดบ้างที่ควรตรวจสอบก่อนสรุปคำตอบหรือส่งมอบงาน? (เลือกได้มากกว่า 1 ข้อ)`,
-      options: [
-        { id: "a", label: "ความถูกต้องของผลลัพธ์และ Edge Cases" },
-        { id: "b", label: "ความชัดเจนในการอธิบายขั้นตอนให้ผู้เรียนเข้าใจ" },
-        { id: "c", label: "การคัดลอกโค้ดโดยไม่ทดสอบการทำงาน" },
-        { id: "d", label: "ความสอดคล้องกับหลักจริยธรรมทางวิชาการ" },
-      ],
-      correctAnswer: ["a", "b", "d"],
-      explanation: "ควรตรวจสอบความถูกต้อง การอธิบายอย่างเป็นระบบ และยึดหลักความซื่อสัตย์ทางวิชาการ",
-    },
-    {
-      questionType: "MATCHING",
-      difficulty: "MEDIUM",
-      prompt: `[${safeName}] จับคู่ขั้นตอนการเรียนรู้กับเป้าหมายที่เหมาะสม`,
-      options: {
-        left: [
-          { id: "L1", label: "Diagnostic Check" },
-          { id: "L2", label: "Guided Practice" },
-          { id: "L3", label: "Recap & Next Steps" },
-        ],
-        right: [
-          { id: "R1", label: "สรุปประเด็นสำคัญและหัวข้อสำหรับฝึกต่อ" },
-          { id: "R2", label: "ประเมินพื้นฐานของผู้เรียนก่อนเริ่มติว" },
-          { id: "R3", label: "พาทำโจทย์ตัวอย่างพร้อมให้ผู้เรียนลองแก้เอง" },
-        ],
-      },
-      correctAnswer: { L1: "R2", L2: "R3", L3: "R1" },
-      explanation: "โครงสร้างการติวที่ดีเริ่มจากประเมินพื้นฐาน ฝึกทำจริง และสรุปทบทวนท้ายคาบ",
-    },
-  ];
+  const sample =
+    lang === "en"
+      ? [
+          {
+            questionType: "SINGLE_CHOICE",
+            difficulty: "EASY",
+            prompt: `[${safeName}] Which approach is right when mentoring a peer on this topic?`,
+            options: [
+              { id: "a", label: "Complete the entire assignment for them to save time" },
+              { id: "b", label: "Explain core concepts and guide them step-by-step" },
+              { id: "c", label: "Skip verifying whether the output actually works" },
+              { id: "d", label: "Avoid explaining the reasoning behind the solution" },
+            ],
+            correctAnswer: "b",
+            explanation:
+              "Peer mentoring focuses on building understanding and letting the learner practice hands-on.",
+          },
+          {
+            questionType: "MULTI_CHOICE",
+            difficulty: "MEDIUM",
+            prompt: `[${safeName}] What should you verify before wrapping up a solution? (Select all that apply)`,
+            options: [
+              { id: "a", label: "Correctness of results and edge cases" },
+              { id: "b", label: "Clarity of explanation so the learner understands" },
+              { id: "c", label: "Copying code without running tests" },
+              { id: "d", label: "Alignment with academic integrity principles" },
+            ],
+            correctAnswer: ["a", "b", "d"],
+            explanation:
+              "Always check correctness, explain clearly, and uphold academic integrity.",
+          },
+          {
+            questionType: "MATCHING",
+            difficulty: "MEDIUM",
+            prompt: `[${safeName}] Match each mentoring stage with its primary goal`,
+            options: {
+              left: [
+                { id: "L1", label: "Diagnostic Check" },
+                { id: "L2", label: "Guided Practice" },
+                { id: "L3", label: "Recap & Next Steps" },
+              ],
+              right: [
+                { id: "R1", label: "Summarize key takeaways and topics for further practice" },
+                { id: "R2", label: "Assess the learner's current foundation before starting" },
+                { id: "R3", label: "Walk through an example and let the learner solve it" },
+              ],
+            },
+            correctAnswer: { L1: "R2", L2: "R3", L3: "R1" },
+            explanation:
+              "Effective mentoring starts with assessment, guided practice, and a clear recap.",
+          },
+        ]
+      : [
+          {
+            questionType: "SINGLE_CHOICE",
+            difficulty: "EASY",
+            prompt: `[${safeName}] ข้อใดคือแนวทางที่ถูกต้องเมื่อเริ่มต้นให้คำแนะนำเพื่อนในหัวข้อนี้?`,
+            options: [
+              { id: "a", label: "ทำโจทย์หรือเขียนโค้ดส่งแทนเพื่อนทั้งหมดเพื่อความรวดเร็ว" },
+              { id: "b", label: "อธิบายแนวคิดพื้นฐานและชวนเพื่อนลงมือทำทีละขั้นตอน" },
+              { id: "c", label: "ข้ามการตรวจสอบความถูกต้องของผลลัพธ์" },
+              { id: "d", label: "ไม่อธิบายเหตุผลเบื้องหลังการแก้ปัญหา" },
+            ],
+            correctAnswer: "b",
+            explanation:
+              "การติวแบบ Peer Mentoring เน้นสร้างความเข้าใจและให้ผู้เรียนลงมือทำด้วยตนเอง",
+          },
+          {
+            questionType: "MULTI_CHOICE",
+            difficulty: "MEDIUM",
+            prompt: `[${safeName}] สิ่งใดบ้างที่ควรตรวจสอบก่อนสรุปคำตอบหรือส่งมอบงาน? (เลือกได้มากกว่า 1 ข้อ)`,
+            options: [
+              { id: "a", label: "ความถูกต้องของผลลัพธ์และ Edge Cases" },
+              { id: "b", label: "ความชัดเจนในการอธิบายขั้นตอนให้ผู้เรียนเข้าใจ" },
+              { id: "c", label: "การคัดลอกโค้ดโดยไม่ทดสอบการทำงาน" },
+              { id: "d", label: "ความสอดคล้องกับหลักจริยธรรมทางวิชาการ" },
+            ],
+            correctAnswer: ["a", "b", "d"],
+            explanation:
+              "ควรตรวจสอบความถูกต้อง การอธิบายอย่างเป็นระบบ และยึดหลักความซื่อสัตย์ทางวิชาการ",
+          },
+          {
+            questionType: "MATCHING",
+            difficulty: "MEDIUM",
+            prompt: `[${safeName}] จับคู่ขั้นตอนการเรียนรู้กับเป้าหมายที่เหมาะสม`,
+            options: {
+              left: [
+                { id: "L1", label: "Diagnostic Check" },
+                { id: "L2", label: "Guided Practice" },
+                { id: "L3", label: "Recap & Next Steps" },
+              ],
+              right: [
+                { id: "R1", label: "สรุปประเด็นสำคัญและหัวข้อสำหรับฝึกต่อ" },
+                { id: "R2", label: "ประเมินพื้นฐานของผู้เรียนก่อนเริ่มติว" },
+                { id: "R3", label: "พาทำโจทย์ตัวอย่างพร้อมให้ผู้เรียนลองแก้เอง" },
+              ],
+            },
+            correctAnswer: { L1: "R2", L2: "R3", L3: "R1" },
+            explanation:
+              "โครงสร้างการติวที่ดีเริ่มจากประเมินพื้นฐาน ฝึกทำจริง และสรุปทบทวนท้ายคาบ",
+          },
+        ];
   return JSON.stringify(sample, null, 2);
 }
 
-function formatDateTime(iso: string): string {
+function formatDateTime(iso: string, lang: AppLanguage): string {
   try {
-    return new Date(iso).toLocaleString("th-TH", {
+    return new Date(iso).toLocaleString(lang === "th" ? "th-TH" : "en-GB", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -222,6 +279,8 @@ function formatDateTime(iso: string): string {
 }
 
 export default function AdminModerationPage() {
+  const { lang, t } = usePreferences();
+
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [flaggedUsers, setFlaggedUsers] = useState<FlaggedUserItem[]>([]);
   const [reports, setReports] = useState<ReportItem[]>([]);
@@ -229,14 +288,18 @@ export default function AdminModerationPage() {
   const [skillTags, setSkillTags] = useState<SkillTagItem[]>([]);
 
   const [loading, setLoading] = useState<boolean>(true);
-  const [accessDenied, setAccessDenied] = useState<"unauthenticated" | "forbidden" | null>(null);
+  const [accessDenied, setAccessDenied] = useState<
+    "unauthenticated" | "forbidden" | null
+  >(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [actionBanner, setActionBanner] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<
     "flagged" | "reports" | "skillRequests" | "quizBank"
   >("flagged");
-  const [reportFilter, setReportFilter] = useState<"ALL" | "OPEN" | "RESOLVED" | "DISMISSED">("ALL");
+  const [reportFilter, setReportFilter] = useState<
+    "ALL" | "OPEN" | "RESOLVED" | "DISMISSED"
+  >("ALL");
   const [requestFilter, setRequestFilter] = useState<
     "ALL" | "HIGH_DEMAND" | "PENDING" | "APPROVED" | "MERGED" | "REJECTED"
   >("ALL");
@@ -250,14 +313,23 @@ export default function AdminModerationPage() {
   const [selectedSkillTagId, setSelectedSkillTagId] = useState<string>("");
   const [quizImportMode, setQuizImportMode] = useState<"FORM" | "JSON">("FORM");
   const [quickPrompt, setQuickPrompt] = useState<string>("");
-  const [quickDifficulty, setQuickDifficulty] = useState<"EASY" | "MEDIUM" | "HARD">("MEDIUM");
-  const [quickOptions, setQuickOptions] = useState<{ a: string; b: string; c: string; d: string }>({
+  const [quickDifficulty, setQuickDifficulty] = useState<
+    "EASY" | "MEDIUM" | "HARD"
+  >("MEDIUM");
+  const [quickOptions, setQuickOptions] = useState<{
+    a: string;
+    b: string;
+    c: string;
+    d: string;
+  }>({
     a: "",
     b: "",
     c: "",
     d: "",
   });
-  const [quickCorrectAnswer, setQuickCorrectAnswer] = useState<"a" | "b" | "c" | "d">("a");
+  const [quickCorrectAnswer, setQuickCorrectAnswer] = useState<
+    "a" | "b" | "c" | "d"
+  >("a");
   const [quickExplanation, setQuickExplanation] = useState<string>("");
   const [bulkJsonText, setBulkJsonText] = useState<string>("");
 
@@ -288,7 +360,10 @@ export default function AdminModerationPage() {
       };
 
       if (!res.ok || !data.stats) {
-        setErrorMsg(data.error ?? "Failed to load admin console.");
+        setErrorMsg(
+          data.error ??
+            t("ไม่สามารถโหลดคอนโซลผู้ดูแลระบบได้", "Failed to load admin console.")
+        );
         return;
       }
 
@@ -303,8 +378,10 @@ export default function AdminModerationPage() {
 
       if (loadedTags.length > 0) {
         setSelectedSkillTagId((prev) => {
-          if (prev && loadedTags.some((t) => t.id === prev)) return prev;
-          const lowBankTag = loadedTags.find((t) => t._count.quizQuestions < 5);
+          if (prev && loadedTags.some((tag) => tag.id === prev)) return prev;
+          const lowBankTag = loadedTags.find(
+            (tag) => tag._count.quizQuestions < 5
+          );
           return (lowBankTag ?? loadedTags[0]).id;
         });
 
@@ -325,11 +402,16 @@ export default function AdminModerationPage() {
       }
       setReportNotes((prev) => ({ ...initialReportNotes, ...prev }));
     } catch {
-      setErrorMsg("Network error while loading moderation console.");
+      setErrorMsg(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะโหลดคอนโซลผู้ดูแลระบบ",
+          "Network error while loading moderation console."
+        )
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadAdminData();
@@ -353,12 +435,12 @@ export default function AdminModerationPage() {
   }, [skillRequests, requestFilter]);
 
   const lowQuizTags = useMemo(
-    () => skillTags.filter((t) => t._count.quizQuestions < 5),
+    () => skillTags.filter((tag) => tag._count.quizQuestions < 5),
     [skillTags]
   );
 
   const selectedSkillTag = useMemo(
-    () => skillTags.find((t) => t.id === selectedSkillTagId) ?? null,
+    () => skillTags.find((tag) => tag.id === selectedSkillTagId) ?? null,
     [skillTags, selectedSkillTagId]
   );
 
@@ -383,14 +465,37 @@ export default function AdminModerationPage() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setErrorMsg(data.error ?? "Failed to update user moderation status.");
+        setErrorMsg(
+          data.error ??
+            t(
+              "ไม่สามารถอัปเดตสถานะการดูแลบัญชีได้",
+              "Failed to update user moderation status."
+            )
+        );
         return;
       }
 
-      setActionBanner(`Account moderation action (${action}) saved.`);
+      const actionLabel =
+        action === "SUSPEND"
+          ? t("ระงับบัญชี", "Suspend")
+          : action === "UNSUSPEND"
+            ? t("ปลดระงับบัญชี", "Unsuspend")
+            : t("ล้างสถานะแจ้งเตือน", "Clear Flag");
+
+      setActionBanner(
+        t(
+          `บันทึกการดำเนินการ (${actionLabel}) เรียบร้อยแล้ว`,
+          `Account moderation action (${action}) saved.`
+        )
+      );
       await loadAdminData();
     } catch {
-      setErrorMsg("Network error while updating user status.");
+      setErrorMsg(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะอัปเดตสถานะผู้ใช้",
+          "Network error while updating user status."
+        )
+      );
     } finally {
       setBusyKey(null);
     }
@@ -417,14 +522,25 @@ export default function AdminModerationPage() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setErrorMsg(data.error ?? "Failed to update report.");
+        setErrorMsg(
+          data.error ?? t("ไม่สามารถอัปเดตรายงานได้", "Failed to update report.")
+        );
         return;
       }
 
-      setActionBanner(`Report marked as ${status}.`);
+      setActionBanner(
+        status === "RESOLVED"
+          ? t("ดำเนินการแก้ไขรายงานเรียบร้อยแล้ว", "Report marked as RESOLVED.")
+          : t("ปิดคำร้องรายงานเรียบร้อยแล้ว", "Report marked as DISMISSED.")
+      );
       await loadAdminData();
     } catch {
-      setErrorMsg("Network error while updating report.");
+      setErrorMsg(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะอัปเดตรายงาน",
+          "Network error while updating report."
+        )
+      );
     } finally {
       setBusyKey(null);
     }
@@ -442,7 +558,12 @@ export default function AdminModerationPage() {
       const mergedSkillTagId =
         action === "MERGE" ? mergeTargets[req.id] || "" : undefined;
       if (action === "MERGE" && !mergedSkillTagId) {
-        setErrorMsg("กรุณาเลือกแท็กปลายทางก่อนกดรวมแท็ก (Merge)");
+        setErrorMsg(
+          t(
+            "กรุณาเลือกแท็กปลายทางก่อนกดรวมแท็ก (Merge)",
+            "Please select a target skill tag before merging."
+          )
+        );
         setBusyKey(null);
         return;
       }
@@ -463,28 +584,50 @@ export default function AdminModerationPage() {
         mergedSkillTag?: { id: string; name: string };
       };
       if (!res.ok) {
-        setErrorMsg(data.error ?? "ไม่สามารถดำเนินการกับคำขอทักษะได้");
+        setErrorMsg(
+          data.error ??
+            t(
+              "ไม่สามารถดำเนินการกับคำขอทักษะได้",
+              "Unable to process skill request."
+            )
+        );
         return;
       }
 
       if (action === "APPROVE") {
         setActionBanner(
-          `อนุมัติ "${req.displayName}" เป็นแท็กแลกเปลี่ยน (Peer Tag) เรียบร้อยแล้ว — สามารถใช้งานจับคู่ได้ทันทีหรือเพิ่มข้อสอบใน Quiz Bank Importer`
+          t(
+            `อนุมัติ "${req.displayName}" เป็นแท็กแลกเปลี่ยน (Peer Tag) เรียบร้อยแล้ว — สามารถใช้งานจับคู่ได้ทันทีหรือเพิ่มข้อสอบใน Quiz Bank Importer`,
+            `Approved "${req.displayName}" as a Peer Tag — it is now live for matching and ready for questions in Quiz Bank Importer.`
+          )
         );
         if (data.skillTag?.id) {
           setSelectedSkillTagId(data.skillTag.id);
         }
       } else if (action === "MERGE") {
         setActionBanner(
-          `รวมคำขอ "${req.displayName}" เข้ากับแท็ก "${data.mergedSkillTag?.name ?? ""}" เรียบร้อยแล้ว`
+          t(
+            `รวมคำขอ "${req.displayName}" เข้ากับแท็ก "${data.mergedSkillTag?.name ?? ""}" เรียบร้อยแล้ว`,
+            `Merged "${req.displayName}" into "${data.mergedSkillTag?.name ?? ""}".`
+          )
         );
       } else {
-        setActionBanner(`ปฏิเสธคำขอ "${req.displayName}" เรียบร้อยแล้ว`);
+        setActionBanner(
+          t(
+            `ปฏิเสธคำขอ "${req.displayName}" เรียบร้อยแล้ว`,
+            `Rejected skill request "${req.displayName}".`
+          )
+        );
       }
 
       await loadAdminData();
     } catch {
-      setErrorMsg("Network error while processing skill request.");
+      setErrorMsg(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะดำเนินการคำขอทักษะ",
+          "Network error while processing skill request."
+        )
+      );
     } finally {
       setBusyKey(null);
     }
@@ -493,7 +636,12 @@ export default function AdminModerationPage() {
   async function handleQuickSingleQuestionSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedSkillTagId) {
-      setErrorMsg("กรุณาเลือก SkillTag ก่อนเพิ่มคำถาม");
+      setErrorMsg(
+        t(
+          "กรุณาเลือก SkillTag ก่อนเพิ่มคำถาม",
+          "Please select a SkillTag before adding a question."
+        )
+      );
       return;
     }
 
@@ -506,7 +654,12 @@ export default function AdminModerationPage() {
     ];
 
     if (!trimmedPrompt || opts.some((o) => !o.label)) {
-      setErrorMsg("กรุณากรอกคำถามและตัวเลือก a, b, c, d ให้ครบทุกช่อง");
+      setErrorMsg(
+        t(
+          "กรุณากรอกคำถามและตัวเลือก a, b, c, d ให้ครบทุกช่อง",
+          "Please enter the question prompt and all options (A, B, C, D)."
+        )
+      );
       return;
     }
 
@@ -540,12 +693,18 @@ export default function AdminModerationPage() {
         skillTag?: { name: string };
       };
       if (!res.ok) {
-        setErrorMsg(data.error ?? "ไม่สามารถบันทึกคำถามได้");
+        setErrorMsg(
+          data.error ??
+            t("ไม่สามารถบันทึกคำถามได้", "Unable to save quiz question.")
+        );
         return;
       }
 
       setActionBanner(
-        `เพิ่มคำถาม 1 ข้อเข้าคลังข้อสอบ "${data.skillTag?.name ?? ""}" สำเร็จ (รวมทั้งหมด ${data.totalQuestions ?? 0} ข้อ)`
+        t(
+          `เพิ่มคำถาม 1 ข้อเข้าคลังข้อสอบ "${data.skillTag?.name ?? ""}" สำเร็จ (รวมทั้งหมด ${data.totalQuestions ?? 0} ข้อ)`,
+          `Added 1 question to "${data.skillTag?.name ?? ""}" quiz bank (${data.totalQuestions ?? 0} total).`
+        )
       );
       setQuickPrompt("");
       setQuickOptions({ a: "", b: "", c: "", d: "" });
@@ -553,7 +712,12 @@ export default function AdminModerationPage() {
       setQuickCorrectAnswer("a");
       await loadAdminData();
     } catch {
-      setErrorMsg("Network error while adding quiz question.");
+      setErrorMsg(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะเพิ่มคำถาม",
+          "Network error while adding quiz question."
+        )
+      );
     } finally {
       setBusyKey(null);
     }
@@ -561,7 +725,12 @@ export default function AdminModerationPage() {
 
   async function handleBulkJsonImport() {
     if (!selectedSkillTagId) {
-      setErrorMsg("กรุณาเลือก SkillTag ก่อนนำเข้าชุดคำถาม");
+      setErrorMsg(
+        t(
+          "กรุณาเลือก SkillTag ก่อนนำเข้าชุดคำถาม",
+          "Please select a SkillTag before importing questions."
+        )
+      );
       return;
     }
 
@@ -569,12 +738,22 @@ export default function AdminModerationPage() {
     try {
       parsed = JSON.parse(bulkJsonText);
     } catch {
-      setErrorMsg("รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมายวงเล็บและเครื่องหมายคำพูด");
+      setErrorMsg(
+        t(
+          "รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบเครื่องหมายวงเล็บและเครื่องหมายคำพูด",
+          "Invalid JSON syntax. Please verify brackets and quotation marks."
+        )
+      );
       return;
     }
 
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      setErrorMsg("JSON ต้องเป็น Array ของคำถามอย่างน้อย 1 ข้อ");
+      setErrorMsg(
+        t(
+          "JSON ต้องเป็น Array ของคำถามอย่างน้อย 1 ข้อ",
+          "JSON must be a non-empty array of quiz questions."
+        )
+      );
       return;
     }
 
@@ -599,19 +778,45 @@ export default function AdminModerationPage() {
         skillTag?: { name: string };
       };
       if (!res.ok) {
-        setErrorMsg(data.error ?? "ไม่สามารถนำเข้าชุดคำถาม JSON ได้");
+        setErrorMsg(
+          data.error ??
+            t("ไม่สามารถนำเข้าชุดคำถาม JSON ได้", "Failed to import JSON quiz questions.")
+        );
         return;
       }
 
       setActionBanner(
-        `นำเข้าคำถาม ${data.createdCount ?? 0} ข้อเข้าคลัง "${data.skillTag?.name ?? ""}" สำเร็จ (รวมทั้งหมด ${data.totalQuestions ?? 0} ข้อ)`
+        t(
+          `นำเข้าคำถาม ${data.createdCount ?? 0} ข้อเข้าคลัง "${data.skillTag?.name ?? ""}" สำเร็จ (รวมทั้งหมด ${data.totalQuestions ?? 0} ข้อ)`,
+          `Imported ${data.createdCount ?? 0} questions into "${data.skillTag?.name ?? ""}" (${data.totalQuestions ?? 0} total).`
+        )
       );
       await loadAdminData();
     } catch {
-      setErrorMsg("Network error while importing quiz JSON.");
+      setErrorMsg(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะนำเข้าชุดคำถาม JSON",
+          "Network error while importing quiz JSON."
+        )
+      );
     } finally {
       setBusyKey(null);
     }
+  }
+
+  function renderReportStatusLabel(status: ReportItem["status"]): string {
+    if (status === "OPEN") return t("รอตรวจสอบ", "OPEN");
+    if (status === "RESOLVED") return t("แก้ไขแล้ว", "RESOLVED");
+    return t("ยกคำร้อง", "DISMISSED");
+  }
+
+  function renderSkillRequestStatusLabel(
+    status: SkillRequestItem["status"]
+  ): string {
+    if (status === "PENDING") return t("รอดำเนินการ", "PENDING");
+    if (status === "APPROVED") return t("อนุมัติแล้ว", "APPROVED");
+    if (status === "MERGED") return t("รวมแท็กแล้ว", "MERGED");
+    return t("ปฏิเสธแล้ว", "REJECTED");
   }
 
   if (loading) {
@@ -621,11 +826,11 @@ export default function AdminModerationPage() {
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+              className="h-28 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
             />
           ))}
         </div>
-        <div className="mt-6 h-80 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="mt-6 h-80 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
       </div>
     );
   }
@@ -633,28 +838,34 @@ export default function AdminModerationPage() {
   if (accessDenied) {
     return (
       <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <Lock className="mx-auto h-12 w-12 text-blue-900" />
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
-            Admin access required
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
+          <Lock className="mx-auto h-12 w-12 text-[var(--accent-secondary)]" />
+          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
+            {t("จำกัดสิทธิ์เฉพาะผู้ดูแลระบบ", "Admin access required")}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {accessDenied === "unauthenticated"
-              ? `Please sign in with an RMUTP Administrator account to access the ${BRAND_NAME} Moderation Console.`
-              : `Your current account is a student account. Only ${BRAND_NAME} administrators can review escalated disputes and flagged accounts.`}
+              ? t(
+                  `กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ RMUTP เพื่อเข้าใช้งานคอนโซลดูแลความเรียบร้อยของ ${BRAND_NAME}`,
+                  `Please sign in with an RMUTP Administrator account to access the ${BRAND_NAME} Moderation Console.`
+                )
+              : t(
+                  `บัญชีของคุณเป็นบัญชีนักศึกษา เฉพาะผู้ดูแลระบบของ ${BRAND_NAME} เท่านั้นที่สามารถตรวจสอบข้อร้องเรียนและบัญชีที่ถูกแจ้งเตือนได้`,
+                  `Your current account is a student account. Only ${BRAND_NAME} administrators can review escalated disputes and flagged accounts.`
+                )}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
               href="/login"
-              className="rounded-xl bg-[#1e3a8a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900"
+              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
-              Sign In as Admin
+              {t("เข้าสู่ระบบผู้ดูแล", "Sign In as Admin")}
             </Link>
             <Link
               href="/"
-              className="rounded-xl border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-[var(--border-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
             >
-              Return Home
+              {t("กลับหน้าหลัก", "Return Home")}
             </Link>
           </div>
         </div>
@@ -665,29 +876,48 @@ export default function AdminModerationPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* Header & Low-Admin Architecture Callout */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-900">
-              <ShieldAlert className="h-3.5 w-3.5" />
-              {BRAND_NAME} · Minimal Admin Moderation Console
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+              <ShieldAlert className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+              {t(
+                `${BRAND_NAME} · คอนโซลผู้ดูแลแบบลดภาระงาน (Low-Admin)`,
+                `${BRAND_NAME} · Minimal Admin Moderation Console`
+              )}
             </div>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Exception-Based Moderation &amp; Dispute Queue
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              {t(
+                "ศูนย์ตรวจสอบบัญชีแจ้งเตือนและข้อร้องเรียน",
+                "Exception-Based Moderation & Dispute Queue"
+              )}
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Human admins only review rule-flagged accounts and escalated reports — skill verifications are 100% automated by the quiz engine.
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {t(
+                "ผู้ดูแลระบบตรวจสอบเฉพาะบัญชีที่เข้าเกณฑ์แจ้งเตือนและรายงานที่ถูกส่งเข้ามา ส่วนการยืนยันทักษะดำเนินการอัตโนมัติ 100% ผ่านระบบแบบทดสอบ",
+                "Human admins only review rule-flagged accounts and escalated reports — skill verifications are 100% automated by the quiz engine."
+              )}
             </p>
           </div>
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
             <div className="flex items-center gap-1.5 font-bold">
               <Sparkles className="h-4 w-4 text-emerald-700" />
-              0 Manual Skill Approvals Needed
+              {t("0 งานอนุมัติทักษะด้วยตนเอง", "0 Manual Skill Approvals Needed")}
             </div>
             <p className="mt-0.5 text-emerald-800">
-              Automated 70%+ quiz engine verified{" "}
-              <strong>{stats?.verifiedSkillCount ?? 0}</strong> mentor skills automatically.
+              {lang === "th" ? (
+                <>
+                  ระบบแบบทดสอบเกณฑ์ 70%+ ยืนยันทักษะติวเตอร์อัตโนมัติแล้ว{" "}
+                  <strong>{stats?.verifiedSkillCount ?? 0}</strong> รายการ
+                </>
+              ) : (
+                <>
+                  Automated 70%+ quiz engine verified{" "}
+                  <strong>{stats?.verifiedSkillCount ?? 0}</strong> mentor skills
+                  automatically.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -708,87 +938,108 @@ export default function AdminModerationPage() {
       {/* Stats Grid */}
       {stats && (
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="rounded-2xl border border-teal-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-teal-200 bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-teal-700">
-              <span>Verified Skills Auto-Approved</span>
-              <Award className="h-4 w-4" />
+              <span>{t("ทักษะที่ยืนยันอัตโนมัติ", "Verified Skills Auto-Approved")}</span>
+              <Award className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-slate-900">
+            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
               {stats.verifiedSkillCount}
             </div>
-            <p className="mt-1 text-xs text-slate-600">
-              {stats.autoApprovedAttempts} passed quizzes · 0 manual reviews
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t(
+                `สอบผ่าน ${stats.autoApprovedAttempts} ครั้ง · 0 การตรวจด้วยมือ`,
+                `${stats.autoApprovedAttempts} passed quizzes · 0 manual reviews`
+              )}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-amber-200 bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-amber-700">
-              <span>Open Reports</span>
-              <Flag className="h-4 w-4" />
+              <span>{t("รายงานรอตรวจสอบ", "Open Reports")}</span>
+              <Flag className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-slate-900">
+            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
               {stats.openReportsCount}
             </div>
-            <p className="mt-1 text-xs text-slate-600">
-              {reports.length} total reports logged
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t(
+                `ทั้งหมด ${reports.length} รายงานในระบบ`,
+                `${reports.length} total reports logged`
+              )}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-rose-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-rose-200 bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
             <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-rose-700">
-              <span>Flagged Accounts</span>
-              <AlertTriangle className="h-4 w-4" />
+              <span>{t("บัญชีที่ถูกแจ้งเตือน", "Flagged Accounts")}</span>
+              <AlertTriangle className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-slate-900">
+            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
               {stats.flaggedUsersCount}
             </div>
-            <p className="mt-1 text-xs text-slate-600">
-              {stats.suspendedUsersCount} currently suspended
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t(
+                `ถูกระงับใช้งาน ${stats.suspendedUsersCount} บัญชี`,
+                `${stats.suspendedUsersCount} currently suspended`
+              )}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-indigo-700">
-              <span>High-Demand Skills</span>
-              <ThumbsUp className="h-4 w-4" />
+          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[var(--accent-secondary)]">
+              <span>{t("ทักษะที่คนขอสูง", "High-Demand Skills")}</span>
+              <ThumbsUp className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-slate-900">
+            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
               {stats.pendingHighDemandCount}
             </div>
-            <p className="mt-1 text-xs text-slate-600">
-              ≥ {SKILL_REQUEST_ADMIN_THRESHOLD} votes ready for 1-click approve
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t(
+                `≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} โหวต พร้อมอนุมัติในคลิกเดียว`,
+                `≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} votes ready for 1-click approve`
+              )}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <span>Platform Activity</span>
-              <Users className="h-4 w-4" />
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              <span>{t("ภาพรวมแพลตฟอร์ม", "Platform Activity")}</span>
+              <Users className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-slate-900">
+            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
               {stats.totalUsers}
             </div>
-            <p className="mt-1 text-xs text-slate-600">
-              Users · {stats.totalSessions} mentoring sessions
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {t(
+                `ผู้ใช้ · ${stats.totalSessions} นัดหมายติว`,
+                `Users · ${stats.totalSessions} mentoring sessions`
+              )}
             </p>
           </div>
         </section>
       )}
 
       {/* Queue Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+      <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab("flagged")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
             activeTab === "flagged"
-              ? "bg-[#1e3a8a] text-white shadow-sm"
-              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              ? "bg-[var(--accent-primary)] text-white shadow-sm"
+              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
           }`}
         >
           <ShieldAlert className="h-4 w-4" />
-          Flagged Accounts (Rule-based)
-          <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">
+          {t("บัญชีที่ถูกแจ้งเตือน (ตามกฎ)", "Flagged Accounts (Rule-based)")}
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs ${
+              activeTab === "flagged"
+                ? "bg-white/20 text-white"
+                : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+            }`}
+          >
             {flaggedUsers.length}
           </span>
         </button>
@@ -798,14 +1049,21 @@ export default function AdminModerationPage() {
           onClick={() => setActiveTab("reports")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
             activeTab === "reports"
-              ? "bg-[#1e3a8a] text-white shadow-sm"
-              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              ? "bg-[var(--accent-primary)] text-white shadow-sm"
+              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
           }`}
         >
           <Flag className="h-4 w-4" />
-          Dispute &amp; Report Queue
-          <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">
-            {reports.filter((r) => r.status === "OPEN").length} open
+          {t("คิวข้อร้องเรียนและรายงาน", "Dispute & Report Queue")}
+          <span
+            className={`rounded-full px-2 py-0.5 text-xs ${
+              activeTab === "reports"
+                ? "bg-white/20 text-white"
+                : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+            }`}
+          >
+            {reports.filter((r) => r.status === "OPEN").length}{" "}
+            {t("รอตรวจ", "open")}
           </span>
         </button>
 
@@ -814,22 +1072,23 @@ export default function AdminModerationPage() {
           onClick={() => setActiveTab("skillRequests")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
             activeTab === "skillRequests"
-              ? "bg-[#1e3a8a] text-white shadow-sm"
-              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              ? "bg-[var(--accent-primary)] text-white shadow-sm"
+              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
           }`}
         >
           <Layers className="h-4 w-4" />
-          คำขอทักษะใหม่ (Demand-Triggered)
+          {t("คำขอทักษะใหม่ (Demand-Triggered)", "Skill Requests (Demand-Triggered)")}
           <span
             className={`rounded-full px-2 py-0.5 text-xs ${
               activeTab === "skillRequests"
                 ? "bg-white/20 text-white"
                 : (stats?.pendingHighDemandCount ?? 0) > 0
                   ? "bg-emerald-100 text-emerald-800"
-                  : "bg-slate-100 text-slate-700"
+                  : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
             }`}
           >
-            {skillRequests.filter((r) => r.status === "PENDING").length} pending
+            {skillRequests.filter((r) => r.status === "PENDING").length}{" "}
+            {t("รอดำเนินการ", "pending")}
           </span>
         </button>
 
@@ -838,12 +1097,12 @@ export default function AdminModerationPage() {
           onClick={() => setActiveTab("quizBank")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
             activeTab === "quizBank"
-              ? "bg-[#1e3a8a] text-white shadow-sm"
-              : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              ? "bg-[var(--accent-primary)] text-white shadow-sm"
+              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
           }`}
         >
           <BookOpen className="h-4 w-4" />
-          เพิ่มคำถามคลังข้อสอบ (Quiz Bank Importer)
+          {t("เพิ่มคำถามคลังข้อสอบ", "Quiz Bank Importer")}
           {lowQuizTags.length > 0 && (
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${
@@ -852,7 +1111,7 @@ export default function AdminModerationPage() {
                   : "bg-amber-100 text-amber-800"
               }`}
             >
-              {lowQuizTags.length} &lt; 5 Qs
+              {lowQuizTags.length} &lt; 5 {t("ข้อ", "Qs")}
             </span>
           )}
         </button>
@@ -862,66 +1121,77 @@ export default function AdminModerationPage() {
       {activeTab === "flagged" && (
         <section className="mt-5 space-y-4">
           {flaggedUsers.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-              <ShieldCheck className="mx-auto h-10 w-10 text-emerald-600" />
-              <h2 className="mt-3 text-base font-semibold text-slate-900">
-                No flagged or suspended accounts
+            <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center">
+              <ShieldCheck className="mx-auto h-10 w-10 text-emerald-500" />
+              <h2 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+                {t(
+                  "ไม่มีบัญชีที่ถูกแจ้งเตือนหรือถูกระงับ",
+                  "No flagged or suspended accounts"
+                )}
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Accounts automatically appear here when rule thresholds trigger (repeated low reviews, no-shows, or multiple reports).
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                {t(
+                  "บัญชีจะปรากฏที่นี่โดยอัตโนมัติเมื่อเข้าเกณฑ์กฎเกณฑ์ (เช่น คะแนนรีวิวต่ำซ้ำซาก ไม่มาตามนัด หรือถูกรายงานหลายครั้ง)",
+                  "Accounts automatically appear here when rule thresholds trigger (repeated low reviews, no-shows, or multiple reports)."
+                )}
               </p>
             </div>
           ) : (
             flaggedUsers.map((u) => (
               <div
                 key={u.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-lg font-bold text-slate-900">
+                      <h2 className="text-lg font-bold text-[var(--text-primary)]">
                         {u.displayName}
                       </h2>
                       {u.isFlagged && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
                           <AlertTriangle className="h-3.5 w-3.5" />
-                          Rule-Flagged
+                          {t("แจ้งเตือนตามกฎ", "Rule-Flagged")}
                         </span>
                       )}
                       {u.isSuspended && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                           <Ban className="h-3.5 w-3.5" />
-                          Suspended
+                          {t("ถูกระงับใช้งาน", "Suspended")}
                         </span>
                       )}
                     </div>
 
-                    <div className="text-xs text-slate-600">
-                      {u.email} · {u.major} (Year {u.yearLevel})
+                    <div className="text-xs text-[var(--text-secondary)]">
+                      {u.email} · {u.major} ({t("ชั้นปีที่", "Year")}{" "}
+                      {u.yearLevel})
                       {u.studentCode ? ` · ID: ${u.studentCode}` : ""}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700">
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
                       <span className="inline-flex items-center gap-1 font-medium">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-                        Rating: {u.avgRating.toFixed(1)}/5 ({u.reviewCount} reviews)
+                        {t("คะแนน:", "Rating:")} {u.avgRating.toFixed(1)}/5 (
+                        {u.reviewCount} {t("รีวิว", "reviews")})
                       </span>
                       <span className="inline-flex items-center gap-1 font-medium">
-                        <Clock className="h-3.5 w-3.5 text-teal-700" />
-                        Punctuality: {Math.round(u.punctualityScore)}%
+                        <Clock className="h-3.5 w-3.5 text-teal-600" />
+                        {t("ตรงต่อเวลา:", "Punctuality:")}{" "}
+                        {Math.round(u.punctualityScore)}%
                       </span>
                       {u._count && (
-                        <span className="inline-flex items-center gap-1 font-medium text-rose-700">
+                        <span className="inline-flex items-center gap-1 font-medium text-rose-600">
                           <Flag className="h-3.5 w-3.5" />
-                          Reports against user: {u._count.reportsTargeted}
+                          {t("รายงานที่ถูกแจ้ง:", "Reports against user:")}{" "}
+                          {u._count.reportsTargeted}
                         </span>
                       )}
                     </div>
 
                     {u.flagReason && (
-                      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-xs text-amber-950">
-                        <strong>Flag Reason:</strong> {u.flagReason}
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-950">
+                        <strong>{t("สาเหตุที่แจ้งเตือน:", "Flag Reason:")}</strong>{" "}
+                        {u.flagReason}
                       </div>
                     )}
                   </div>
@@ -936,8 +1206,11 @@ export default function AdminModerationPage() {
                           [u.id]: e.target.value,
                         }))
                       }
-                      placeholder="Optional admin note for suspension..."
-                      className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-800 focus:outline-none"
+                      placeholder={t(
+                        "หมายเหตุผู้ดูแลสำหรับการระงับบัญชี (ถ้ามี)...",
+                        "Optional admin note for suspension..."
+                      )}
+                      className="w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-xs"
                     />
                     <div className="flex flex-wrap gap-2">
                       {u.isSuspended ? (
@@ -945,20 +1218,20 @@ export default function AdminModerationPage() {
                           type="button"
                           onClick={() => handleUserAction(u.id, "UNSUSPEND")}
                           disabled={busyKey === `user-${u.id}-UNSUSPEND`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                         >
                           <UserCheck className="h-3.5 w-3.5" />
-                          Unsuspend
+                          {t("ปลดระงับบัญชี", "Unsuspend")}
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleUserAction(u.id, "SUSPEND")}
                           disabled={busyKey === `user-${u.id}-SUSPEND`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-700 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
                         >
                           <Ban className="h-3.5 w-3.5" />
-                          Suspend
+                          {t("ระงับบัญชี", "Suspend")}
                         </button>
                       )}
 
@@ -967,10 +1240,10 @@ export default function AdminModerationPage() {
                           type="button"
                           onClick={() => handleUserAction(u.id, "CLEAR_FLAG")}
                           disabled={busyKey === `user-${u.id}-CLEAR_FLAG`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
-                          Clear Flag
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                          {t("ล้างการแจ้งเตือน", "Clear Flag")}
                         </button>
                       )}
                     </div>
@@ -986,25 +1259,35 @@ export default function AdminModerationPage() {
       {activeTab === "reports" && (
         <section className="mt-5 space-y-4">
           <div className="flex flex-wrap items-center gap-2">
-            {(["ALL", "OPEN", "RESOLVED", "DISMISSED"] as const).map((status) => (
+            {(
+              [
+                { key: "ALL", label: t("ทั้งหมด", "ALL") },
+                { key: "OPEN", label: t("รอตรวจสอบ", "OPEN") },
+                { key: "RESOLVED", label: t("แก้ไขแล้ว", "RESOLVED") },
+                { key: "DISMISSED", label: t("ยกคำร้อง", "DISMISSED") },
+              ] as const
+            ).map((opt) => (
               <button
-                key={status}
+                key={opt.key}
                 type="button"
-                onClick={() => setReportFilter(status)}
+                onClick={() => setReportFilter(opt.key)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  reportFilter === status
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  reportFilter === opt.key
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                 }`}
               >
-                {status}
+                {opt.label}
               </button>
             ))}
           </div>
 
           {filteredReports.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
-              No reports matching this status filter.
+            <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
+              {t(
+                "ไม่มีรายงานที่ตรงกับตัวกรองสถานะนี้",
+                "No reports matching this status filter."
+              )}
             </div>
           ) : (
             filteredReports.map((report) => {
@@ -1018,7 +1301,7 @@ export default function AdminModerationPage() {
               return (
                 <div
                   key={report.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex-1 space-y-2">
@@ -1026,32 +1309,40 @@ export default function AdminModerationPage() {
                         <span
                           className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge}`}
                         >
-                          {report.status}
+                          {renderReportStatusLabel(report.status)}
                         </span>
                         <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                           {report.reason}
                         </span>
-                        <span className="text-xs text-slate-400">
-                          {formatDateTime(report.createdAt)}
+                        <span className="text-xs text-[var(--text-muted)]">
+                          {formatDateTime(report.createdAt, lang)}
                         </span>
                       </div>
 
-                      <p className="text-sm text-slate-800">
-                        {report.details || "No additional details provided."}
+                      <p className="text-sm text-[var(--text-primary)]">
+                        {report.details ||
+                          t(
+                            "ไม่มีรายละเอียดเพิ่มเติม",
+                            "No additional details provided."
+                          )}
                       </p>
 
-                      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+                      <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--text-secondary)]">
                         <span>
-                          <strong>Reporter:</strong> {report.reporter.displayName} (
-                          {report.reporter.email})
+                          <strong>{t("ผู้แจ้ง:", "Reporter:")}</strong>{" "}
+                          {report.reporter.displayName} ({report.reporter.email})
                         </span>
                         {report.targetUser && (
                           <span>
-                            <strong>Reported User:</strong>{" "}
+                            <strong>{t("ผู้ถูกรายงาน:", "Reported User:")}</strong>{" "}
                             {report.targetUser.displayName} (
                             {report.targetUser.email})
-                            {report.targetUser.isFlagged ? " · Flagged" : ""}
-                            {report.targetUser.isSuspended ? " · Suspended" : ""}
+                            {report.targetUser.isFlagged
+                              ? t(" · ถูกแจ้งเตือน", " · Flagged")
+                              : ""}
+                            {report.targetUser.isSuspended
+                              ? t(" · ถูกระงับ", " · Suspended")
+                              : ""}
                           </span>
                         )}
                       </div>
@@ -1060,18 +1351,20 @@ export default function AdminModerationPage() {
                         {report.session && (
                           <Link
                             href={`/sessions/${report.session.id}`}
-                            className="inline-flex items-center gap-1 font-semibold text-blue-900 hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-secondary)] hover:underline"
                           >
-                            View Session ({report.session.skillTag.name})
+                            {t("ดูห้องนัดหมาย", "View Session")} (
+                            {report.session.skillTag.name})
                             <ExternalLink className="h-3 w-3" />
                           </Link>
                         )}
                         {report.post && (
                           <Link
                             href={`/qna/${report.post.id}`}
-                            className="inline-flex items-center gap-1 font-semibold text-blue-900 hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-secondary)] hover:underline"
                           >
-                            View Q&amp;A Post: {report.post.title}
+                            {t("ดูโพสต์ถาม-ตอบ:", "View Q&A Post:")}{" "}
+                            {report.post.title}
                             <ExternalLink className="h-3 w-3" />
                           </Link>
                         )}
@@ -1088,27 +1381,34 @@ export default function AdminModerationPage() {
                             [report.id]: e.target.value,
                           }))
                         }
-                        placeholder="Moderator resolution note..."
-                        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-blue-800 focus:outline-none"
+                        placeholder={t(
+                          "บันทึกการดำเนินการของผู้ดูแล...",
+                          "Moderator resolution note..."
+                        )}
+                        className="w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-xs"
                       />
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          onClick={() => handleReportAction(report.id, "RESOLVED")}
+                          onClick={() =>
+                            handleReportAction(report.id, "RESOLVED")
+                          }
                           disabled={busyKey === `report-${report.id}-RESOLVED`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0f766e] px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Resolve
+                          {t("ดำเนินการแก้ไข", "Resolve")}
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleReportAction(report.id, "DISMISSED")}
+                          onClick={() =>
+                            handleReportAction(report.id, "DISMISSED")
+                          }
                           disabled={busyKey === `report-${report.id}-DISMISSED`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
                           <XCircle className="h-3.5 w-3.5" />
-                          Dismiss
+                          {t("ยกคำร้อง", "Dismiss")}
                         </button>
                       </div>
                     </div>
@@ -1123,22 +1423,42 @@ export default function AdminModerationPage() {
       {/* Tab 3: Demand-Triggered Skill Requests */}
       {activeTab === "skillRequests" && (
         <section className="mt-5 space-y-4">
-          <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs text-indigo-950">
+          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-primary)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-indigo-950">
-                  คำขอทักษะใหม่ตามความต้องการ (Demand-Triggered Skill Requests)
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                  {t(
+                    "คำขอทักษะใหม่ตามความต้องการ (Demand-Triggered Skill Requests)",
+                    "Demand-Triggered Skill Requests"
+                  )}
                 </h2>
-                <p className="mt-0.5 text-indigo-900">
-                  เพื่อลดภาระ Admin คำขอที่ได้รับโหวตครบ{" "}
-                  <strong>≥ {SKILL_REQUEST_ADMIN_THRESHOLD} คน</strong>{" "}
-                  จะถูกไฮไลต์เป็น{" "}
-                  <strong>Ready for 1-Click Approval</strong>{" "}
-                  เพื่อให้เปิดเป็น Peer Tag (`isCore: false`) หรือรวมเข้าแท็กมาตรฐานที่มีอยู่ได้ทันที
+                <p className="mt-0.5 text-[var(--text-secondary)]">
+                  {lang === "th" ? (
+                    <>
+                      เพื่อลดภาระ Admin คำขอที่ได้รับโหวตครบ{" "}
+                      <strong>≥ {SKILL_REQUEST_ADMIN_THRESHOLD} คน</strong>{" "}
+                      จะถูกไฮไลต์เป็น{" "}
+                      <strong>Ready for 1-Click Approval</strong>{" "}
+                      เพื่อให้เปิดเป็น Peer Tag (<code>isCore: false</code>)
+                      หรือรวมเข้าแท็กมาตรฐานที่มีอยู่ได้ทันที
+                    </>
+                  ) : (
+                    <>
+                      To minimize admin workload, requests reaching{" "}
+                      <strong>≥ {SKILL_REQUEST_ADMIN_THRESHOLD} votes</strong>{" "}
+                      are highlighted as{" "}
+                      <strong>Ready for 1-Click Approval</strong> so you can
+                      publish them as a Peer Tag (<code>isCore: false</code>) or
+                      merge them into an existing tag immediately.
+                    </>
+                  )}
                 </p>
               </div>
-              <span className="rounded-full border border-indigo-300 bg-white px-3 py-1 font-semibold text-indigo-900">
-                เกณฑ์แนะนำ: ≥ {SKILL_REQUEST_ADMIN_THRESHOLD} โหวต
+              <span className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1 font-semibold text-[var(--text-primary)]">
+                {t(
+                  `เกณฑ์แนะนำ: ≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} โหวต`,
+                  `Threshold: ≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} votes`
+                )}
               </span>
             </div>
           </div>
@@ -1146,15 +1466,18 @@ export default function AdminModerationPage() {
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                { key: "ALL", label: "ทั้งหมด" },
+                { key: "ALL", label: t("ทั้งหมด", "All") },
                 {
                   key: "HIGH_DEMAND",
-                  label: `Ready for 1-Click Approval (≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} โหวต)`,
+                  label: t(
+                    `พร้อมอนุมัติ 1 คลิก (≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} โหวต)`,
+                    `Ready for 1-Click Approval (≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} votes)`
+                  ),
                 },
-                { key: "PENDING", label: "PENDING" },
-                { key: "APPROVED", label: "APPROVED" },
-                { key: "MERGED", label: "MERGED" },
-                { key: "REJECTED", label: "REJECTED" },
+                { key: "PENDING", label: t("รอดำเนินการ", "PENDING") },
+                { key: "APPROVED", label: t("อนุมัติแล้ว", "APPROVED") },
+                { key: "MERGED", label: t("รวมแท็กแล้ว", "MERGED") },
+                { key: "REJECTED", label: t("ปฏิเสธแล้ว", "REJECTED") },
               ] as const
             ).map((f) => (
               <button
@@ -1163,8 +1486,8 @@ export default function AdminModerationPage() {
                 onClick={() => setRequestFilter(f.key)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   requestFilter === f.key
-                    ? "bg-slate-900 text-white"
-                    : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "bg-[var(--accent-primary)] text-white"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                 }`}
               >
                 {f.label}
@@ -1173,8 +1496,11 @@ export default function AdminModerationPage() {
           </div>
 
           {filteredSkillRequests.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
-              ไม่มีคำขอทักษะใหม่ในตัวกรองนี้
+            <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
+              {t(
+                "ไม่มีคำขอทักษะใหม่ในตัวกรองนี้",
+                "No skill requests found in this filter."
+              )}
             </div>
           ) : (
             filteredSkillRequests.map((req) => {
@@ -1182,11 +1508,11 @@ export default function AdminModerationPage() {
                 req.status === "PENDING" &&
                 req.requestCount >= SKILL_REQUEST_ADMIN_THRESHOLD;
               const mergedTag = req.mergedSkillTagId
-                ? skillTags.find((t) => t.id === req.mergedSkillTagId)
+                ? skillTags.find((tag) => tag.id === req.mergedSkillTagId)
                 : null;
               const approvedTag =
                 req.status === "APPROVED"
-                  ? skillTags.find((t) => t.slug === req.normalizedSlug)
+                  ? skillTags.find((tag) => tag.slug === req.normalizedSlug)
                   : null;
 
               const statusBadge =
@@ -1203,10 +1529,10 @@ export default function AdminModerationPage() {
               return (
                 <div
                   key={req.id}
-                  className={`rounded-2xl border bg-white p-5 shadow-sm ${
+                  className={`rounded-2xl border bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] ${
                     isHighDemand
-                      ? "border-emerald-300 ring-1 ring-emerald-200"
-                      : "border-slate-200"
+                      ? "border-emerald-400 ring-1 ring-emerald-400/30"
+                      : "border-[var(--border-subtle)]"
                   }`}
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -1215,61 +1541,77 @@ export default function AdminModerationPage() {
                         <span
                           className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadge}`}
                         >
-                          {req.status}
+                          {renderSkillRequestStatusLabel(req.status)}
                         </span>
 
                         {req.status === "PENDING" && isHighDemand && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400 bg-emerald-600 px-2.5 py-0.5 text-xs font-semibold text-white">
                             <Sparkles className="h-3 w-3" />
-                            Ready for 1-Click Approval ({req.requestCount} votes)
+                            {t(
+                              `พร้อมอนุมัติ 1 คลิก (${req.requestCount} โหวต)`,
+                              `Ready for 1-Click Approval (${req.requestCount} votes)`
+                            )}
                           </span>
                         )}
 
                         {req.status === "PENDING" && !isHighDemand && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                            ต่ำกว่าเกณฑ์ ({req.requestCount}/{SKILL_REQUEST_ADMIN_THRESHOLD} votes)
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                            {t(
+                              `ต่ำกว่าเกณฑ์ (${req.requestCount}/${SKILL_REQUEST_ADMIN_THRESHOLD} โหวต)`,
+                              `Below threshold (${req.requestCount}/${SKILL_REQUEST_ADMIN_THRESHOLD} votes)`
+                            )}
                           </span>
                         )}
 
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                          {req.category.name}
-                          {req.category.nameTh ? ` (${req.category.nameTh})` : ""}
+                        <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                          {lang === "th" && req.category.nameTh
+                            ? `${req.category.nameTh} (${req.category.name})`
+                            : req.category.name}
                         </span>
 
-                        <span className="text-xs text-slate-400">
-                          {formatDateTime(req.createdAt)}
+                        <span className="text-xs text-[var(--text-muted)]">
+                          {formatDateTime(req.createdAt, lang)}
                         </span>
                       </div>
 
                       <div>
-                        <h3 className="text-lg font-bold text-slate-900">
+                        <h3 className="text-lg font-bold text-[var(--text-primary)]">
                           {req.displayName}
                           {req.nameTh ? (
-                            <span className="ml-2 text-sm font-medium text-slate-600">
+                            <span className="ml-2 text-sm font-medium text-[var(--text-secondary)]">
                               ({req.nameTh})
                             </span>
                           ) : null}
                         </h3>
-                        <div className="text-xs text-slate-500">
-                          Slug: <code className="rounded bg-slate-100 px-1.5 py-0.5">{req.normalizedSlug}</code> · เสนอโดย:{" "}
+                        <div className="text-xs text-[var(--text-muted)]">
+                          {t("Slug:", "Slug:")}{" "}
+                          <code className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[var(--text-primary)]">
+                            {req.normalizedSlug}
+                          </code>{" "}
+                          · {t("เสนอโดย:", "Proposed by:")}{" "}
                           {req.createdBy.displayName} ({req.createdBy.email})
                         </div>
                       </div>
 
                       {req.description && (
-                        <p className="text-sm text-slate-700">{req.description}</p>
+                        <p className="text-sm text-[var(--text-secondary)]">
+                          {req.description}
+                        </p>
                       )}
 
                       <div className="flex flex-wrap items-center gap-3 text-xs">
-                        <span className="inline-flex items-center gap-1 font-semibold text-indigo-800">
+                        <span className="inline-flex items-center gap-1 font-semibold text-[var(--accent-secondary)]">
                           <ThumbsUp className="h-3.5 w-3.5" />
-                          ความต้องการรวม: {req.requestCount} คนโหวต
+                          {t(
+                            `ความต้องการรวม: ${req.requestCount} คนโหวต`,
+                            `Total demand: ${req.requestCount} votes`
+                          )}
                         </span>
 
                         {mergedTag && (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 font-medium text-blue-900">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--text-primary)]">
                             <GitMerge className="h-3.5 w-3.5" />
-                            รวมเข้ากับ: {mergedTag.name}
+                            {t("รวมเข้ากับ:", "Merged into:")} {mergedTag.name}
                           </span>
                         )}
 
@@ -1280,10 +1622,13 @@ export default function AdminModerationPage() {
                               setSelectedSkillTagId(approvedTag.id);
                               setActiveTab("quizBank");
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 font-semibold text-teal-900 hover:bg-teal-100"
+                            className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 font-semibold text-teal-800 hover:bg-teal-100"
                           >
                             <BookOpen className="h-3.5 w-3.5" />
-                            เพิ่มข้อสอบให้แท็กนี้ ({approvedTag._count.quizQuestions} ข้อ)
+                            {t(
+                              `เพิ่มข้อสอบให้แท็กนี้ (${approvedTag._count.quizQuestions} ข้อ)`,
+                              `Add questions (${approvedTag._count.quizQuestions} Qs)`
+                            )}
                           </button>
                         )}
                       </div>
@@ -1293,17 +1638,25 @@ export default function AdminModerationPage() {
                       <div className="w-full space-y-2.5 lg:w-96">
                         <button
                           type="button"
-                          onClick={() => handleSkillRequestAction(req, "APPROVE")}
+                          onClick={() =>
+                            handleSkillRequestAction(req, "APPROVE")
+                          }
                           disabled={busyKey === `skillreq-${req.id}-APPROVE`}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0f766e] px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
                         >
                           <CheckCircle2 className="h-4 w-4" />
-                          อนุมัติเป็นแท็กแลกเปลี่ยน (Peer Tag)
+                          {t(
+                            "อนุมัติเป็นแท็กแลกเปลี่ยน (Peer Tag)",
+                            "Approve as Peer Tag"
+                          )}
                         </button>
 
                         <div className="flex gap-2">
                           <select
-                            aria-label={`Select merge target for ${req.displayName}`}
+                            aria-label={t(
+                              `เลือกแท็กปลายทางสำหรับ ${req.displayName}`,
+                              `Select merge target for ${req.displayName}`
+                            )}
                             value={mergeTargets[req.id] ?? ""}
                             onChange={(e) =>
                               setMergeTargets((prev) => ({
@@ -1311,7 +1664,7 @@ export default function AdminModerationPage() {
                                 [req.id]: e.target.value,
                               }))
                             }
-                            className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs focus:border-blue-800 focus:outline-none"
+                            className="min-w-0 flex-1 rounded-xl border border-[var(--input-border)] px-2.5 py-2 text-xs"
                           >
                             {skillTags.map((tag) => (
                               <option key={tag.id} value={tag.id}>
@@ -1321,23 +1674,27 @@ export default function AdminModerationPage() {
                           </select>
                           <button
                             type="button"
-                            onClick={() => handleSkillRequestAction(req, "MERGE")}
+                            onClick={() =>
+                              handleSkillRequestAction(req, "MERGE")
+                            }
                             disabled={busyKey === `skillreq-${req.id}-MERGE`}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-blue-300 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100 disabled:opacity-50"
+                            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)] disabled:opacity-50"
                           >
                             <GitMerge className="h-3.5 w-3.5" />
-                            รวมเข้าแท็กที่มีอยู่ (Merge)
+                            {t("รวมแท็ก (Merge)", "Merge")}
                           </button>
                         </div>
 
                         <button
                           type="button"
-                          onClick={() => handleSkillRequestAction(req, "REJECT")}
+                          onClick={() =>
+                            handleSkillRequestAction(req, "REJECT")
+                          }
                           disabled={busyKey === `skillreq-${req.id}-REJECT`}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
-                          <XCircle className="h-3.5 w-3.5 text-rose-600" />
-                          ปฏิเสธ
+                          <XCircle className="h-3.5 w-3.5 text-rose-500" />
+                          {t("ปฏิเสธคำขอ", "Reject")}
                         </button>
                       </div>
                     )}
@@ -1352,50 +1709,59 @@ export default function AdminModerationPage() {
       {/* Tab 4: Quiz Bank Importer */}
       {activeTab === "quizBank" && (
         <section className="mt-5 space-y-5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  เพิ่มคำถามคลังข้อสอบ (Quiz Bank Importer)
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                  {t(
+                    "เพิ่มคำถามคลังข้อสอบ (Quiz Bank Importer)",
+                    "Quiz Bank Importer"
+                  )}
                 </h2>
-                <p className="mt-1 text-xs text-slate-600">
-                  สำหรับ Admin / อาจารย์ / TA เพิ่มคำถามยืนยันทักษะให้แท็กใหม่หรือแท็กที่มีข้อสอบน้อยกว่า 5 ข้อ (ต้องมีข้อสอบอย่างน้อย 5 ข้อเพื่อสุ่มแบบทดสอบ 5 ข้อได้อย่างสมดุล)
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {t(
+                    "สำหรับ Admin / อาจารย์ / TA เพิ่มคำถามยืนยันทักษะให้แท็กใหม่หรือแท็กที่มีข้อสอบน้อยกว่า 5 ข้อ (ต้องมีข้อสอบอย่างน้อย 5 ข้อเพื่อสุ่มแบบทดสอบ 5 ข้อได้อย่างสมดุล)",
+                    "For Admins / Faculty / TAs to add verification questions to new tags or tags with fewer than 5 questions (at least 5 questions are recommended for balanced 5-question quizzes)."
+                  )}
                 </p>
               </div>
 
-              <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+              <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
                 <button
                   type="button"
                   onClick={() => setQuizImportMode("FORM")}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     quizImportMode === "FORM"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[var(--accent-primary)] text-white shadow-sm"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
-                  เพิ่มทีละข้อ (SINGLE_CHOICE)
+                  {t("เพิ่มทีละข้อ (SINGLE_CHOICE)", "Single Question Form")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setQuizImportMode("JSON")}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     quizImportMode === "JSON"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[var(--accent-primary)] text-white shadow-sm"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <FileCode2 className="h-3.5 w-3.5" />
-                  นำเข้า JSON Array
+                  {t("นำเข้า JSON Array", "Import JSON Array")}
                 </button>
               </div>
             </div>
 
             {/* Highlight tags with < 5 questions */}
             {lowQuizTags.length > 0 && (
-              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+              <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3.5">
                 <div className="text-xs font-bold text-amber-900">
-                  แท็กที่ยังมีข้อสอบน้อยกว่า 5 ข้อ (คลิกเพื่อเลือก):
+                  {t(
+                    "แท็กที่ยังมีข้อสอบน้อยกว่า 5 ข้อ (คลิกเพื่อเลือก):",
+                    "Skill tags with fewer than 5 questions (click to select):"
+                  )}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {lowQuizTags.map((tag) => (
@@ -1405,13 +1771,19 @@ export default function AdminModerationPage() {
                       onClick={() => setSelectedSkillTagId(tag.id)}
                       className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition ${
                         selectedSkillTagId === tag.id
-                          ? "border-amber-700 bg-amber-700 text-white"
-                          : "border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
+                          ? "border-amber-600 bg-amber-600 text-white"
+                          : "border-amber-300 bg-[var(--bg-surface)] text-amber-900 hover:bg-amber-100"
                       }`}
                     >
                       <span>{tag.name}</span>
-                      <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px]">
-                        {tag._count.quizQuestions} ข้อ
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] ${
+                          selectedSkillTagId === tag.id
+                            ? "bg-white/20 text-white"
+                            : "bg-amber-500/20 text-amber-900"
+                        }`}
+                      >
+                        {tag._count.quizQuestions} {t("ข้อ", "Qs")}
                       </span>
                     </button>
                   ))}
@@ -1424,23 +1796,25 @@ export default function AdminModerationPage() {
               <div>
                 <label
                   htmlFor="quiz-skill-tag"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
-                  เลือกแท็กทักษะ (SkillTag)
+                  {t("เลือกแท็กทักษะ (SkillTag)", "Select Skill Tag")}
                 </label>
                 <select
                   id="quiz-skill-tag"
                   value={selectedSkillTagId}
                   onChange={(e) => setSelectedSkillTagId(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-800 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] px-3 py-2.5 text-sm"
                 >
                   {skillTags.map((tag) => {
                     const count = tag._count.quizQuestions;
                     const needsMore = count < 5;
                     return (
                       <option key={tag.id} value={tag.id}>
-                        {tag.name} — {count} ข้อ
-                        {needsMore ? " (แนะนำเพิ่ม < 5)" : ""}
+                        {tag.name} — {count} {t("ข้อ", "Qs")}
+                        {needsMore
+                          ? t(" (แนะนำเพิ่ม < 5)", " (needs < 5)")
+                          : ""}
                         {!tag.isCore ? " [Peer Tag]" : ""}
                       </option>
                     );
@@ -1464,11 +1838,18 @@ export default function AdminModerationPage() {
                         : ""}
                     </div>
                     <div className="mt-0.5">
-                      คลังข้อสอบปัจจุบัน:{" "}
-                      <strong>{selectedSkillTag._count.quizQuestions}</strong> ข้อ{" "}
+                      {t("คลังข้อสอบปัจจุบัน:", "Current bank:")}{" "}
+                      <strong>{selectedSkillTag._count.quizQuestions}</strong>{" "}
+                      {t("ข้อ", "questions")}{" "}
                       {selectedSkillTag._count.quizQuestions < 5
-                        ? "· แนะนำให้เพิ่มอย่างน้อย 5 ข้อ"
-                        : "· พร้อมสำหรับระบบสุ่มแบบทดสอบอัตโนมัติ"}
+                        ? t(
+                            "· แนะนำให้เพิ่มอย่างน้อย 5 ข้อ",
+                            "· Recommend adding at least 5 questions"
+                          )
+                        : t(
+                            "· พร้อมสำหรับระบบสุ่มแบบทดสอบอัตโนมัติ",
+                            "· Ready for automated randomized quizzes"
+                          )}
                     </div>
                   </div>
                 </div>
@@ -1478,24 +1859,30 @@ export default function AdminModerationPage() {
             {quizImportMode === "FORM" ? (
               <form
                 onSubmit={handleQuickSingleQuestionSubmit}
-                className="mt-5 space-y-4 border-t border-slate-100 pt-5"
+                className="mt-5 space-y-4 border-t border-[var(--border-subtle)] pt-5"
               >
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      โจทย์คำถาม (SINGLE_CHOICE)
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                      {t(
+                        "โจทย์คำถาม (SINGLE_CHOICE)",
+                        "Question Prompt (SINGLE_CHOICE)"
+                      )}
                     </label>
                     <textarea
                       rows={2}
                       value={quickPrompt}
                       onChange={(e) => setQuickPrompt(e.target.value)}
-                      placeholder="เช่น: ข้อใดคือแนวปฏิบัติที่ถูกต้องในการตั้งค่า Network Firewall พื้นฐาน?"
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                      placeholder={t(
+                        "เช่น: ข้อใดคือแนวปฏิบัติที่ถูกต้องในการตั้งค่า Network Firewall พื้นฐาน?",
+                        "e.g., Which practice is recommended when configuring a basic network firewall?"
+                      )}
+                      className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      ระดับความยาก
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                      {t("ระดับความยาก", "Difficulty")}
                     </label>
                     <select
                       value={quickDifficulty}
@@ -1504,11 +1891,13 @@ export default function AdminModerationPage() {
                           e.target.value as "EASY" | "MEDIUM" | "HARD"
                         )
                       }
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                     >
-                      <option value="EASY">EASY</option>
-                      <option value="MEDIUM">MEDIUM</option>
-                      <option value="HARD">HARD</option>
+                      <option value="EASY">{t("ง่าย (EASY)", "EASY")}</option>
+                      <option value="MEDIUM">
+                        {t("ปานกลาง (MEDIUM)", "MEDIUM")}
+                      </option>
+                      <option value="HARD">{t("ยาก (HARD)", "HARD")}</option>
                     </select>
                   </div>
                 </div>
@@ -1516,8 +1905,11 @@ export default function AdminModerationPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {(["a", "b", "c", "d"] as const).map((optKey) => (
                     <div key={optKey}>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        ตัวเลือก {optKey.toUpperCase()}
+                      <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                        {t(
+                          `ตัวเลือก ${optKey.toUpperCase()}`,
+                          `Option ${optKey.toUpperCase()}`
+                        )}
                       </label>
                       <input
                         type="text"
@@ -1528,8 +1920,11 @@ export default function AdminModerationPage() {
                             [optKey]: e.target.value,
                           }))
                         }
-                        placeholder={`คำตอบตัวเลือก ${optKey.toUpperCase()}`}
-                        className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                        placeholder={t(
+                          `คำตอบตัวเลือก ${optKey.toUpperCase()}`,
+                          `Answer for option ${optKey.toUpperCase()}`
+                        )}
+                        className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                       />
                     </div>
                   ))}
@@ -1537,8 +1932,8 @@ export default function AdminModerationPage() {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      เฉลยที่ถูกต้อง
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                      {t("เฉลยที่ถูกต้อง", "Correct Answer")}
                     </label>
                     <select
                       value={quickCorrectAnswer}
@@ -1547,25 +1942,28 @@ export default function AdminModerationPage() {
                           e.target.value as "a" | "b" | "c" | "d"
                         )
                       }
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                     >
-                      <option value="a">ตัวเลือก A</option>
-                      <option value="b">ตัวเลือก B</option>
-                      <option value="c">ตัวเลือก C</option>
-                      <option value="d">ตัวเลือก D</option>
+                      <option value="a">{t("ตัวเลือก A", "Option A")}</option>
+                      <option value="b">{t("ตัวเลือก B", "Option B")}</option>
+                      <option value="c">{t("ตัวเลือก C", "Option C")}</option>
+                      <option value="d">{t("ตัวเลือก D", "Option D")}</option>
                     </select>
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-700">
-                      คำอธิบายเฉลย (Explanation)
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                      {t("คำอธิบายเฉลย (Explanation)", "Explanation")}
                     </label>
                     <input
                       type="text"
                       value={quickExplanation}
                       onChange={(e) => setQuickExplanation(e.target.value)}
-                      placeholder="เหตุผลสั้นๆ ที่จะแสดงหลังส่งคำตอบ..."
-                      className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                      placeholder={t(
+                        "เหตุผลสั้นๆ ที่จะแสดงหลังส่งคำตอบ...",
+                        "Brief explanation shown after submitting..."
+                      )}
+                      className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                     />
                   </div>
                 </div>
@@ -1574,32 +1972,39 @@ export default function AdminModerationPage() {
                   <button
                     type="submit"
                     disabled={busyKey === "quiz-import-form"}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#1e3a8a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
                   >
                     <PlusCircle className="h-4 w-4" />
-                    เพิ่มคำถามเข้าคลังข้อสอบ
+                    {t("เพิ่มคำถามเข้าคลังข้อสอบ", "Add Question to Bank")}
                   </button>
                 </div>
               </form>
             ) : (
-              <div className="mt-5 space-y-3 border-t border-slate-100 pt-5">
+              <div className="mt-5 space-y-3 border-t border-[var(--border-subtle)] pt-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">
-                    วาง JSON Array ของคำถาม (`SINGLE_CHOICE`, `MULTI_CHOICE`, `MATCHING`)
+                  <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {t(
+                      "วาง JSON Array ของคำถาม (SINGLE_CHOICE, MULTI_CHOICE, MATCHING)",
+                      "Paste a JSON array of questions (SINGLE_CHOICE, MULTI_CHOICE, MATCHING)"
+                    )}
                   </span>
                   <button
                     type="button"
                     onClick={() =>
                       setBulkJsonText(
                         buildSampleQuizTemplate(
-                          selectedSkillTag?.name ?? "New Skill"
+                          selectedSkillTag?.name ?? "New Skill",
+                          lang
                         )
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-900 hover:bg-indigo-100"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    โหลดเทมเพลต JSON ตัวอย่าง (Prefill Sample Template)
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                    {t(
+                      "โหลดเทมเพลต JSON ตัวอย่าง",
+                      "Prefill Sample JSON Template"
+                    )}
                   </button>
                 </div>
 
@@ -1608,7 +2013,7 @@ export default function AdminModerationPage() {
                   value={bulkJsonText}
                   onChange={(e) => setBulkJsonText(e.target.value)}
                   placeholder='[{"questionType": "SINGLE_CHOICE", "difficulty": "MEDIUM", "prompt": "...", "options": [{"id":"a","label":"..."},{"id":"b","label":"..."}], "correctAnswer": "a", "explanation": "..."}]'
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900 focus:border-blue-800 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--input-border)] p-3 font-mono text-xs"
                 />
 
                 <div className="flex justify-end">
@@ -1616,10 +2021,13 @@ export default function AdminModerationPage() {
                     type="button"
                     onClick={handleBulkJsonImport}
                     disabled={busyKey === "quiz-import-json"}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#0f766e] px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
                   >
                     <FileCode2 className="h-4 w-4" />
-                    นำเข้าชุดคำถาม JSON (1-Click Import)
+                    {t(
+                      "นำเข้าชุดคำถาม JSON (1-Click Import)",
+                      "1-Click Import JSON Questions"
+                    )}
                   </button>
                 </div>
               </div>

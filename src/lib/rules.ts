@@ -1,7 +1,8 @@
 import type { PreferredMode, QuestionType, SessionMode, SkillLevel } from "@prisma/client";
 
 export const QUIZ_PASS_THRESHOLD = 70;
-export const QUIZ_TIME_LIMIT_SEC = 420;
+export const QUIZ_QUESTIONS_PER_ATTEMPT = 20;
+export const QUIZ_TIME_LIMIT_SEC = 1500;
 export const QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW = 2;
 export const QUIZ_COOLDOWN_HOURS = 24;
 

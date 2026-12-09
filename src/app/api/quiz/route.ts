@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import {
   QUIZ_COOLDOWN_HOURS,
   QUIZ_PASS_THRESHOLD,
+  QUIZ_QUESTIONS_PER_ATTEMPT,
   QUIZ_TIME_LIMIT_SEC,
   evaluateQuizCooldown,
 } from "@/lib/rules";
@@ -151,7 +152,8 @@ export async function GET() {
             now
           )
         : null;
-      const canMatchWithoutQuiz = !tag.isCore && tag._count.quizQuestions === 0;
+      const questionCount = tag._count.quizQuestions;
+      const canMatchWithoutQuiz = !tag.isCore && questionCount === 0;
 
       return {
         id: tag.id,
@@ -167,7 +169,8 @@ export async function GET() {
           nameTh: tag.category.nameTh,
           sortOrder: tag.category.sortOrder,
         },
-        questionCount: tag._count.quizQuestions,
+        questionCount,
+        reserveCount: Math.max(0, questionCount - QUIZ_QUESTIONS_PER_ATTEMPT),
         verifiedMentorCount: tag._count.userSkills,
         canMatchWithoutQuiz,
         matchingNote: canMatchWithoutQuiz
@@ -201,6 +204,7 @@ export async function GET() {
 
     return NextResponse.json({
       authenticated: Boolean(currentUser),
+      questionsPerAttempt: QUIZ_QUESTIONS_PER_ATTEMPT,
       timeLimitSec: QUIZ_TIME_LIMIT_SEC,
       passThreshold: QUIZ_PASS_THRESHOLD,
       peerExchangeNote:

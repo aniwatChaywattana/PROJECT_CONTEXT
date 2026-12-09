@@ -4,22 +4,28 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  AlertTriangle,
   Award,
   Calendar,
   CheckCircle2,
   GraduationCap,
   Home,
+  Languages,
   LogIn,
   LogOut,
   Menu,
   MessageSquare,
+  Moon,
   Search,
   ShieldAlert,
+  Sparkles,
+  Sun,
   User as UserIcon,
   UserPlus,
   X,
-  AlertTriangle,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
+import { COMMON_LABELS, NAV_LABELS, THEME_LABELS, pickText } from "@/lib/i18n";
 import { BRAND_NAME } from "@/lib/skills";
 
 interface NavUser {
@@ -31,17 +37,50 @@ interface NavUser {
 }
 
 const NAV_LINKS = [
-  { href: "/", labelTh: "หน้าหลัก", labelEn: "Home", icon: Home },
-  { href: "/match", labelTh: "จับคู่ติวเตอร์", labelEn: "Match", icon: Search },
-  { href: "/quiz", labelTh: "ทดสอบยืนยันสกิล", labelEn: "Quiz", icon: Award },
-  { href: "/sessions", labelTh: "นัดหมาย & แชท", labelEn: "Sessions", icon: Calendar },
-  { href: "/qna", labelTh: "ถาม-ตอบ", labelEn: "Q&A", icon: MessageSquare },
-  { href: "/profile", labelTh: "โปรไฟล์", labelEn: "Profile", icon: UserIcon },
+  { href: "/", labelTh: NAV_LABELS.home.th, labelEn: NAV_LABELS.home.en, icon: Home },
+  {
+    href: "/match",
+    labelTh: NAV_LABELS.match.th,
+    labelEn: NAV_LABELS.match.en,
+    icon: Search,
+  },
+  {
+    href: "/quiz",
+    labelTh: NAV_LABELS.quiz.th,
+    labelEn: NAV_LABELS.quiz.en,
+    icon: Award,
+  },
+  {
+    href: "/request-skill",
+    labelTh: NAV_LABELS.requestSkill.th,
+    labelEn: NAV_LABELS.requestSkill.en,
+    icon: Sparkles,
+  },
+  {
+    href: "/sessions",
+    labelTh: NAV_LABELS.sessions.th,
+    labelEn: NAV_LABELS.sessions.en,
+    icon: Calendar,
+  },
+  {
+    href: "/qna",
+    labelTh: NAV_LABELS.qna.th,
+    labelEn: NAV_LABELS.qna.en,
+    icon: MessageSquare,
+  },
+  {
+    href: "/profile",
+    labelTh: NAV_LABELS.profile.th,
+    labelEn: NAV_LABELS.profile.en,
+    icon: UserIcon,
+  },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, toggleLang, theme, toggleTheme, t } = usePreferences();
+
   const [user, setUser] = useState<NavUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -105,31 +144,35 @@ export default function Navbar() {
       ? [
           {
             href: "/admin",
-            labelTh: "ผู้ดูแลระบบ",
-            labelEn: "Admin",
+            labelTh: NAV_LABELS.admin.th,
+            labelEn: NAV_LABELS.admin.en,
             icon: ShieldAlert,
           },
         ]
       : []),
   ];
 
+  const isDarkTheme = theme === "purple-dark";
+  const currentThemeInfo = THEME_LABELS[theme];
+  const currentThemeLabel = t(currentThemeInfo.th, currentThemeInfo.en);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-xl transition-colors">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 text-slate-900 transition-opacity hover:opacity-90"
+          className="flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] transition-opacity hover:opacity-90"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-900 text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/25">
             <GraduationCap className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+            <div className="text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-[15px]">
               {BRAND_NAME}
             </div>
-            <div className="hidden text-[11px] font-medium text-teal-700 sm:block">
-              RMUTP CS Peer Mentoring
+            <div className="hidden text-[11px] font-medium text-[var(--accent-secondary)] xl:block">
+              {t(NAV_LABELS.brandSubtitle.th, NAV_LABELS.brandSubtitle.en)}
             </div>
           </div>
         </Link>
@@ -137,7 +180,7 @@ export default function Navbar() {
         {/* Desktop Nav Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 lg:flex"
         >
           {links.map((item) => {
             const Icon = item.icon;
@@ -146,48 +189,117 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors xl:text-sm ${
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-all xl:gap-1.5 xl:px-2.5 ${
                   active
-                    ? "bg-blue-50 text-blue-900 font-semibold"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.labelTh}</span>
+                <Icon
+                  className={`h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4 ${
+                    active ? "text-[var(--accent-secondary)]" : ""
+                  }`}
+                />
+                <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Desktop Auth Area */}
-        <div className="hidden items-center gap-2 lg:flex">
+        {/* Desktop Preferences + Auth Area */}
+        <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+          {/* Theme Switcher */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={t(COMMON_LABELS.switchThemeTitle.th, COMMON_LABELS.switchThemeTitle.en)}
+            aria-label={t(
+              COMMON_LABELS.switchThemeTitle.th,
+              COMMON_LABELS.switchThemeTitle.en
+            )}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+          >
+            {isDarkTheme ? (
+              <Moon className="h-3.5 w-3.5 text-violet-400" />
+            ) : (
+              <Sun className="h-3.5 w-3.5 text-violet-600" />
+            )}
+            <span className="hidden xl:inline">{currentThemeLabel}</span>
+          </button>
+
+          {/* Language Switcher */}
+          <button
+            type="button"
+            onClick={toggleLang}
+            title={
+              lang === "th"
+                ? COMMON_LABELS.switchToEnglish.th
+                : COMMON_LABELS.switchToThai.en
+            }
+            aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+          >
+            <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+            <span
+              className={
+                lang === "th"
+                  ? "text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)]"
+              }
+            >
+              TH
+            </span>
+            <span className="text-[var(--text-muted)]">/</span>
+            <span
+              className={
+                lang === "en"
+                  ? "text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)]"
+              }
+            >
+              EN
+            </span>
+          </button>
+
+          <span
+            aria-hidden="true"
+            className="mx-0.5 h-5 w-px bg-[var(--border-subtle)]"
+          />
+
           {loading ? (
-            <div className="h-8 w-36 animate-pulse rounded-lg bg-slate-100" />
+            <div className="h-8 w-28 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
           ) : user ? (
             <>
               {user.emailVerified ? (
                 <span
-                  title="ยืนยันอีเมล มทร.พระนคร แล้ว"
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                  title={t(NAV_LABELS.verifiedTitle.th, NAV_LABELS.verifiedTitle.en)}
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-700"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  <span className="hidden xl:inline">RMUTP Verified</span>
-                  <span className="xl:hidden">Verified</span>
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden 2xl:inline">
+                    {t(NAV_LABELS.verifiedFull.th, NAV_LABELS.verifiedFull.en)}
+                  </span>
+                  <span className="2xl:hidden">
+                    {t(NAV_LABELS.verifiedShort.th, NAV_LABELS.verifiedShort.en)}
+                  </span>
                 </span>
               ) : (
                 <Link
                   href="/profile"
-                  title="กรุณายืนยันอีเมล มทร.พระนคร"
-                  className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100"
+                  title={t(
+                    NAV_LABELS.verifyEmailTitle.th,
+                    NAV_LABELS.verifyEmailTitle.en
+                  )}
+                  className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-500/25"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                  <span>ยืนยันอีเมล</span>
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t(NAV_LABELS.verifyEmail.th, NAV_LABELS.verifyEmail.en)}</span>
                 </Link>
               )}
 
               <Link
                 href="/profile"
-                className="max-w-[150px] truncate rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="max-w-[115px] truncate rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)] xl:max-w-[140px]"
                 title={user.displayName}
               >
                 {user.displayName}
@@ -197,47 +309,111 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5" />
-                <span>ออกจากระบบ</span>
+                <span>{t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}</span>
               </button>
             </>
           ) : (
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
                 <LogIn className="h-3.5 w-3.5" />
-                <span>เข้าสู่ระบบ</span>
+                <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-800"
+                className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)]"
               >
                 <UserPlus className="h-3.5 w-3.5" />
-                <span>สมัครสมาชิก</span>
+                <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile Menu Toggle */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Quick Controls + Menu Toggle */}
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={t(
+              COMMON_LABELS.switchThemeTitle.th,
+              COMMON_LABELS.switchThemeTitle.en
+            )}
+            className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)]"
+          >
+            {isDarkTheme ? (
+              <Moon className="h-4 w-4 text-violet-400" />
+            ) : (
+              <Sun className="h-4 w-4 text-violet-600" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+          >
+            <span>{lang.toUpperCase()}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={t(NAV_LABELS.toggleMenu.th, NAV_LABELS.toggleMenu.en)}
+            aria-expanded={mobileOpen}
+            className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 lg:hidden">
+          {/* Mobile Theme & Language Switcher Bar */}
+          <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              <span className="flex items-center gap-1.5">
+                {isDarkTheme ? (
+                  <Moon className="h-3.5 w-3.5 text-violet-400" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 text-violet-600" />
+                )}
+                <span>{t(NAV_LABELS.themeLabel.th, NAV_LABELS.themeLabel.en)}</span>
+              </span>
+              <span className="font-semibold text-[var(--accent-secondary)]">
+                {currentThemeLabel}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              <span className="flex items-center gap-1.5">
+                <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                <span>
+                  {t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
+                </span>
+              </span>
+              <span className="font-semibold text-[var(--accent-secondary)]">
+                {lang === "th" ? "TH → EN" : "EN → TH"}
+              </span>
+            </button>
+          </div>
+
           <nav className="grid gap-1" aria-label="Mobile Navigation">
             {links.map((item) => {
               const Icon = item.icon;
@@ -246,44 +422,52 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium ${
+                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-blue-50 text-blue-900 font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4" />
-                    <span>{item.labelTh}</span>
+                    <Icon
+                      className={`h-4 w-4 ${
+                        active ? "text-[var(--accent-secondary)]" : ""
+                      }`}
+                    />
+                    <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
                   </span>
-                  <span className="text-xs text-slate-400">{item.labelEn}</span>
+                  <span className="text-xs text-[var(--text-muted)]">
+                    {lang === "th" ? item.labelEn : item.labelTh}
+                  </span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="mt-3 border-t border-slate-100 pt-3">
+          <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
             {user ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between px-1">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900">
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
                       {user.displayName}
                     </p>
-                    <p className="truncate text-xs text-slate-500">{user.email}</p>
+                    <p className="truncate text-xs text-[var(--text-muted)]">
+                      {user.email}
+                    </p>
                   </div>
                   {user.emailVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-700">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Verified
+                      {t(NAV_LABELS.verifiedShort.th, NAV_LABELS.verifiedShort.en)}
                     </span>
                   ) : (
                     <Link
                       href="/profile"
-                      className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
+                      className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700"
                     >
                       <AlertTriangle className="h-3.5 w-3.5" />
-                      ยืนยันอีเมล
+                      {t(NAV_LABELS.verifyEmail.th, NAV_LABELS.verifyEmail.en)}
                     </Link>
                   )}
                 </div>
@@ -291,27 +475,31 @@ export default function Navbar() {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span>ออกจากระบบ (Logout)</span>
+                  <span>
+                    {loggingOut
+                      ? t(NAV_LABELS.loggingOut.th, NAV_LABELS.loggingOut.en)
+                      : t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}
+                  </span>
                 </button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
                 >
                   <LogIn className="h-4 w-4" />
-                  <span>เข้าสู่ระบบ</span>
+                  <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-blue-900 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
                 >
                   <UserPlus className="h-4 w-4" />
-                  <span>สมัครสมาชิก</span>
+                  <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>
                 </Link>
               </div>
             )}

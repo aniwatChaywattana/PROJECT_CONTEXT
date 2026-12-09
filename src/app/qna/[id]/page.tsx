@@ -19,6 +19,8 @@ import {
   ThumbsUp,
   X,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
+import type { AppLanguage } from "@/lib/i18n";
 import { detectsHomeworkForHireText } from "@/lib/rules";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
@@ -77,9 +79,9 @@ interface CurrentUserSummary {
   role: "STUDENT" | "ADMIN";
 }
 
-function formatDateTime(iso: string): string {
+function formatDateTime(iso: string, lang: AppLanguage): string {
   try {
-    return new Date(iso).toLocaleString("th-TH", {
+    return new Date(iso).toLocaleString(lang === "th" ? "th-TH" : "en-GB", {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -92,6 +94,7 @@ function formatDateTime(iso: string): string {
 }
 
 export default function QnAThreadDetailPage() {
+  const { lang, t } = usePreferences();
   const params = useParams<{ id: string }>();
   const postId = params?.id ?? "";
 
@@ -152,17 +155,25 @@ export default function QnAThreadDetailPage() {
       };
 
       if (!postRes.ok || !data.post) {
-        setPageError(data.error ?? "Failed to load Q&A thread.");
+        setPageError(
+          data.error ??
+            t("ไม่สามารถโหลดกระทู้ถาม-ตอบได้", "Failed to load Q&A thread.")
+        );
         return;
       }
 
       setPost(data.post);
     } catch {
-      setPageError("Network error while loading Q&A thread.");
+      setPageError(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะโหลดกระทู้ถาม-ตอบ",
+          "Network error while loading Q&A thread."
+        )
+      );
     } finally {
       setLoading(false);
     }
-  }, [postId]);
+  }, [postId, t]);
 
   useEffect(() => {
     void loadThread();
@@ -184,12 +195,20 @@ export default function QnAThreadDetailPage() {
       });
       const data = (await res.json()) as { post?: PostDetail; error?: string };
       if (!res.ok || !data.post) {
-        setPageError(data.error ?? "Failed to update resolved status.");
+        setPageError(
+          data.error ??
+            t("ไม่สามารถอัปเดตสถานะกระทู้ได้", "Failed to update resolved status.")
+        );
         return;
       }
       setPost(data.post);
     } catch {
-      setPageError("Network error while updating thread status.");
+      setPageError(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะอัปเดตสถานะกระทู้",
+          "Network error while updating thread status."
+        )
+      );
     } finally {
       setTogglingResolved(false);
     }
@@ -207,12 +226,20 @@ export default function QnAThreadDetailPage() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setPageError(data.error ?? "Failed to update helpful mark.");
+        setPageError(
+          data.error ??
+            t("ไม่สามารถอัปเดตสถานะคำตอบที่เป็นประโยชน์ได้", "Failed to update helpful mark.")
+        );
         return;
       }
       await loadThread();
     } catch {
-      setPageError("Network error while updating reply.");
+      setPageError(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะอัปเดตคำตอบ",
+          "Network error while updating reply."
+        )
+      );
     } finally {
       setTogglingCommentId(null);
     }
@@ -224,19 +251,29 @@ export default function QnAThreadDetailPage() {
     setReplyError(null);
 
     if (!currentUser) {
-      setReplyError("Please sign in to post a reply.");
+      setReplyError(
+        t("กรุณาเข้าสู่ระบบก่อนตอบคำถาม", "Please sign in to post a reply.")
+      );
       return;
     }
 
     const trimmed = replyBody.trim();
     if (!trimmed) {
-      setReplyError("Please enter your reply before submitting.");
+      setReplyError(
+        t(
+          "กรุณากรอกคำตอบของคุณก่อนส่ง",
+          "Please enter your reply before submitting."
+        )
+      );
       return;
     }
 
     if (detectsHomeworkForHireText(trimmed)) {
       setReplyError(
-        `Academic integrity block: ${BRAND_NAME} is strictly for peer learning and mentoring — NOT homework-for-hire or paid assignment/exam completion.`
+        t(
+          `ระบบตรวจสอบความซื่อสัตย์ทางวิชาการ: ${BRAND_NAME} มีไว้สำหรับแลกเปลี่ยนความรู้และการเรียนรู้ร่วมกันเท่านั้น ห้ามรับจ้างทำการบ้านหรือทำข้อสอบแทน`,
+          `Academic integrity block: ${BRAND_NAME} is strictly for peer learning and mentoring — NOT homework-for-hire or paid assignment/exam completion.`
+        )
       );
       return;
     }
@@ -250,13 +287,17 @@ export default function QnAThreadDetailPage() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setReplyError(data.error ?? "Failed to submit reply.");
+        setReplyError(
+          data.error ?? t("ไม่สามารถส่งคำตอบได้", "Failed to submit reply.")
+        );
         return;
       }
       setReplyBody("");
       await loadThread();
     } catch {
-      setReplyError("Network error while posting reply.");
+      setReplyError(
+        t("เกิดข้อผิดพลาดเครือข่ายขณะส่งคำตอบ", "Network error while posting reply.")
+      );
     } finally {
       setReplySubmitting(false);
     }
@@ -268,7 +309,9 @@ export default function QnAThreadDetailPage() {
     setReportError(null);
 
     if (!currentUser) {
-      setReportError("Please sign in to submit a report.");
+      setReportError(
+        t("กรุณาเข้าสู่ระบบก่อนส่งรายงาน", "Please sign in to submit a report.")
+      );
       return;
     }
 
@@ -289,19 +332,32 @@ export default function QnAThreadDetailPage() {
         autoFlagged?: boolean;
       };
       if (!res.ok) {
-        setReportError(data.error ?? "Failed to submit report.");
+        setReportError(
+          data.error ?? t("ไม่สามารถส่งรายงานได้", "Failed to submit report.")
+        );
         return;
       }
 
       setReportSuccess(
         data.autoFlagged
-          ? "Report submitted. Our rule engine automatically flagged the account for moderator review."
-          : "Report submitted to RMUTP moderators. Thank you for maintaining academic integrity."
+          ? t(
+              "ส่งรายงานแล้ว ระบบกฎเกณฑ์ได้ตั้งค่าสถานะแจ้งเตือนบัญชีนี้เพื่อให้ผู้ดูแลระบบตรวจสอบโดยอัตโนมัติ",
+              "Report submitted. Our rule engine automatically flagged the account for moderator review."
+            )
+          : t(
+              "ส่งรายงานไปยังผู้ดูแลระบบ RMUTP เรียบร้อยแล้ว ขอบคุณที่ช่วยรักษาความซื่อสัตย์ทางวิชาการ",
+              "Report submitted to RMUTP moderators. Thank you for maintaining academic integrity."
+            )
       );
       setReportDetails("");
       setReportOpen(false);
     } catch {
-      setReportError("Network error while submitting report.");
+      setReportError(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะส่งรายงาน",
+          "Network error while submitting report."
+        )
+      );
     } finally {
       setReportSubmitting(false);
     }
@@ -311,8 +367,8 @@ export default function QnAThreadDetailPage() {
     return (
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <div className="space-y-4">
-          <div className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-white p-6" />
-          <div className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white p-6" />
+          <div className="h-44 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6" />
+          <div className="h-32 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6" />
         </div>
       </div>
     );
@@ -321,20 +377,24 @@ export default function QnAThreadDetailPage() {
   if (notFound || !post) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <AlertTriangle className="mx-auto h-11 w-11 text-amber-600" />
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
-            Q&amp;A Thread Not Found
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
+          <AlertTriangle className="mx-auto h-11 w-11 text-amber-500" />
+          <h1 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
+            {t("ไม่พบกระทู้ถาม-ตอบ", "Q&A Thread Not Found")}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            {pageError ?? "This question may have been removed or the link is invalid."}
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            {pageError ??
+              t(
+                "คำถามนี้อาจถูกลบไปแล้วหรือลิงก์ไม่ถูกต้อง",
+                "This question may have been removed or the link is invalid."
+              )}
           </p>
           <Link
             href="/qna"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#1e3a8a] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-900"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Q&amp;A Board
+            {t("กลับไปบอร์ดถาม-ตอบ", "Back to Q&A Board")}
           </Link>
         </div>
       </div>
@@ -346,10 +406,10 @@ export default function QnAThreadDetailPage() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/qna"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 transition hover:text-blue-900"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--accent-primary-hover)]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Q&amp;A Board
+          {t("กลับไปบอร์ดถาม-ตอบ", "Back to Q&A Board")}
         </Link>
 
         {currentUser && (
@@ -362,7 +422,7 @@ export default function QnAThreadDetailPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
           >
             <Flag className="h-3.5 w-3.5" />
-            Report Post
+            {t("รายงานโพสต์", "Report Post")}
           </button>
         )}
       </div>
@@ -374,12 +434,13 @@ export default function QnAThreadDetailPage() {
       )}
 
       {reportSuccess && (
-        <div className="mb-4 flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+        <div className="mb-4 flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--text-primary)]">
           <span>{reportSuccess}</span>
           <button
             type="button"
             onClick={() => setReportSuccess(null)}
-            className="text-blue-700 hover:text-blue-950"
+            aria-label={t("ปิดการแจ้งเตือน", "Dismiss notice")}
+            className="text-[var(--accent-secondary)] hover:text-[var(--text-primary)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -387,22 +448,25 @@ export default function QnAThreadDetailPage() {
       )}
 
       {/* Question Card */}
-      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <article className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-900">
-              {post.skillTag.name}
-              {post.skillTag.nameTh ? ` (${post.skillTag.nameTh})` : ""}
+            <span className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+              {lang === "th" && post.skillTag.nameTh
+                ? `${post.skillTag.nameTh} (${post.skillTag.name})`
+                : `${post.skillTag.name}${
+                    post.skillTag.nameTh ? ` (${post.skillTag.nameTh})` : ""
+                  }`}
             </span>
             {post.isResolved ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Resolved
+                {t("แก้ไขแล้ว", "Resolved")}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
                 <CircleDot className="h-3.5 w-3.5" />
-                Open for Answers
+                {t("เปิดรับคำตอบ", "Open for Answers")}
               </span>
             )}
           </div>
@@ -414,69 +478,79 @@ export default function QnAThreadDetailPage() {
               disabled={togglingResolved}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition disabled:opacity-50 ${
                 post.isResolved
-                  ? "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                  : "bg-[#0f766e] text-white hover:bg-teal-800"
+                  ? "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                  : "bg-teal-600 text-white hover:bg-teal-500"
               }`}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               {togglingResolved
-                ? "Updating..."
+                ? t("กำลังอัปเดต...", "Updating...")
                 : post.isResolved
-                  ? "Reopen Question"
-                  : "Mark as Resolved"}
+                  ? t("เปิดคำถามอีกครั้ง", "Reopen Question")
+                  : t("ทำเครื่องหมายว่าแก้ไขแล้ว", "Mark as Resolved")}
             </button>
           )}
         </div>
 
-        <h1 className="mt-4 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+        <h1 className="mt-4 text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
           {post.title}
         </h1>
 
-        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 sm:text-base">
+        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
           {post.body}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-muted)]">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-[var(--text-primary)]">
               {post.author.displayName}
             </span>
             <span>·</span>
             <span>
-              {post.author.major} (Year {post.author.yearLevel})
+              {post.author.major} ({t("ชั้นปีที่", "Year")}{" "}
+              {post.author.yearLevel})
             </span>
             {post.author.avgRating > 0 && (
               <>
                 <span>·</span>
-                <span className="inline-flex items-center gap-0.5 font-medium text-amber-700">
+                <span className="inline-flex items-center gap-0.5 font-medium text-amber-600">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                   {post.author.avgRating.toFixed(1)}
                 </span>
               </>
             )}
           </div>
-          <span>Posted {formatDateTime(post.createdAt)}</span>
+          <span>
+            {t("โพสต์เมื่อ", "Posted")} {formatDateTime(post.createdAt, lang)}
+          </span>
         </div>
       </article>
 
       {/* Replies Section */}
       <section className="mt-6">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <MessageSquare className="h-5 w-5 text-teal-700" />
-            Peer Answers &amp; Guidance ({post.comments.length})
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]">
+            <MessageSquare className="h-5 w-5 text-teal-600" />
+            {t("คำตอบและคำแนะนำจากเพื่อนและติวเตอร์", "Peer Answers & Guidance")} (
+            {post.comments.length})
           </h2>
           <Link
             href={`/match?skill=${post.skillTag.slug}`}
-            className="text-xs font-semibold text-blue-900 hover:underline"
+            className="text-xs font-semibold text-[var(--accent-secondary)] hover:text-[var(--accent-primary-hover)] hover:underline"
           >
-            Book a {post.skillTag.name} Mentor →
+            {t(
+              `นัดหมายติวเตอร์ด้าน ${post.skillTag.nameTh || post.skillTag.name} →`,
+              `Book a ${post.skillTag.name} Mentor →`
+            )}
           </Link>
         </div>
 
         {post.comments.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
-            No replies yet. Be the first RMUTP peer or verified mentor to share a helpful explanation!
+          <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-secondary)]">
+            {t(
+              "ยังไม่มีคำตอบ เป็นเพื่อนหรือติวเตอร์ RMUTP คนแรกที่ร่วมแบ่งปันคำอธิบายได้เลย!",
+              "No replies yet. Be the first RMUTP peer or verified mentor to share a helpful explanation!"
+            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -487,25 +561,26 @@ export default function QnAThreadDetailPage() {
               return (
                 <div
                   key={comment.id}
-                  className={`rounded-2xl border p-5 shadow-sm transition ${
+                  className={`rounded-2xl border p-5 shadow-[var(--card-shadow)] transition ${
                     comment.isHelpful
-                      ? "border-emerald-300 bg-emerald-50/40"
-                      : "border-slate-200 bg-white"
+                      ? "border-emerald-300 bg-emerald-50"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-bold text-[var(--text-primary)]">
                         {comment.author.displayName}
                       </span>
-                      <span className="text-xs text-slate-500">
-                        {comment.author.major} (Year {comment.author.yearLevel})
+                      <span className="text-xs text-[var(--text-muted)]">
+                        {comment.author.major} ({t("ชั้นปีที่", "Year")}{" "}
+                        {comment.author.yearLevel})
                       </span>
 
                       {isVerifiedMentor && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
                           <Award className="h-3.5 w-3.5" />
-                          Verified Mentor
+                          {t("ติวเตอร์ยืนยันทักษะแล้ว", "Verified Mentor")}
                           {verifiedSkill?.verifiedScore != null
                             ? ` (${verifiedSkill.verifiedScore}%)`
                             : ""}
@@ -515,14 +590,14 @@ export default function QnAThreadDetailPage() {
                       {comment.isHelpful && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                           <Sparkles className="h-3.5 w-3.5" />
-                          Helpful Answer
+                          {t("คำตอบที่เป็นประโยชน์", "Helpful Answer")}
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-400">
-                        {formatDateTime(comment.createdAt)}
+                      <span className="text-xs text-[var(--text-muted)]">
+                        {formatDateTime(comment.createdAt, lang)}
                       </span>
                       {canModerateThread && (
                         <button
@@ -531,18 +606,20 @@ export default function QnAThreadDetailPage() {
                           disabled={togglingCommentId === comment.id}
                           className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
                             comment.isHelpful
-                              ? "border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50"
-                              : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                              ? "border border-emerald-300 bg-[var(--bg-surface)] text-emerald-700 hover:bg-emerald-50"
+                              : "border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
                           <ThumbsUp className="h-3.5 w-3.5" />
-                          {comment.isHelpful ? "Helpful ✓" : "Mark Helpful"}
+                          {comment.isHelpful
+                            ? t("เป็นประโยชน์ ✓", "Helpful ✓")
+                            : t("ทำเครื่องหมายเป็นประโยชน์", "Mark Helpful")}
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-primary)]">
                     {comment.body}
                   </p>
                 </div>
@@ -553,25 +630,33 @@ export default function QnAThreadDetailPage() {
       </section>
 
       {/* Reply Composer */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900">
-          Write a Peer Explanation (ร่วมตอบคำถามและแนะแนว)
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
+        <h3 className="text-base font-bold text-[var(--text-primary)]">
+          {t("ร่วมตอบคำถามและแนะแนว", "Write a Peer Explanation")}
         </h3>
         <div className="mt-2 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <span>{ACADEMIC_INTEGRITY_PLEDGE}</span>
+          <span>
+            {t(
+              "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
+              ACADEMIC_INTEGRITY_PLEDGE
+            )}
+          </span>
         </div>
 
         {!currentUser ? (
-          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-5 text-center">
-            <p className="text-sm text-slate-700">
-              Sign in with your RMUTP account to share your explanation or guide this student.
+          <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-5 text-center">
+            <p className="text-sm text-[var(--text-secondary)]">
+              {t(
+                "เข้าสู่ระบบด้วยบัญชี RMUTP เพื่อร่วมแบ่งปันคำอธิบายหรือแนะแนวเพื่อนนักศึกษา",
+                "Sign in with your RMUTP account to share your explanation or guide this student."
+              )}
             </p>
             <Link
               href="/login"
-              className="mt-3 inline-flex items-center rounded-xl bg-[#1e3a8a] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900"
+              className="mt-3 inline-flex items-center rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
-              Sign In to Reply
+              {t("เข้าสู่ระบบเพื่อตอบคำถาม", "Sign In to Reply")}
             </Link>
           </div>
         ) : (
@@ -583,7 +668,10 @@ export default function QnAThreadDetailPage() {
               >
                 <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
                 <span>
-                  Academic integrity block: {BRAND_NAME} prohibits homework-for-hire or paid assignment offers.
+                  {t(
+                    `ระบบความซื่อสัตย์ทางวิชาการ: ${BRAND_NAME} ไม่อนุญาตให้เสนอรับจ้างทำการบ้านหรือทำข้อสอบแทน`,
+                    `Academic integrity block: ${BRAND_NAME} prohibits homework-for-hire or paid assignment offers.`
+                  )}
                 </span>
               </div>
             )}
@@ -602,21 +690,29 @@ export default function QnAThreadDetailPage() {
               required
               value={replyBody}
               onChange={(e) => setReplyBody(e.target.value)}
-              placeholder="Explain the concept step-by-step so your peer learns how to solve it..."
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-800 focus:outline-none"
+              placeholder={t(
+                "อธิบายแนวคิดทีละขั้นตอนเพื่อให้เพื่อนเข้าใจและนำไปแก้ปัญหาต่อได้ด้วยตนเอง...",
+                "Explain the concept step-by-step so your peer learns how to solve it..."
+              )}
+              className="w-full rounded-xl border border-[var(--input-border)] px-3.5 py-2.5 text-sm"
             />
 
             <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-slate-500">
-                Replying as <strong>{currentUser.displayName}</strong>
+              <span className="text-xs text-[var(--text-muted)]">
+                {t("กำลังตอบในชื่อ", "Replying as")}{" "}
+                <strong className="text-[var(--text-primary)]">
+                  {currentUser.displayName}
+                </strong>
               </span>
               <button
                 type="submit"
                 disabled={replySubmitting || !replyBody.trim()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-900 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
-                {replySubmitting ? "Posting..." : "Post Answer"}
+                {replySubmitting
+                  ? t("กำลังโพสต์...", "Posting...")
+                  : t("ส่งคำตอบ", "Post Answer")}
               </button>
             </div>
           </form>
@@ -626,30 +722,33 @@ export default function QnAThreadDetailPage() {
       {/* Report Post Modal */}
       {reportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="qna-report-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2
                   id="qna-report-title"
-                  className="flex items-center gap-2 text-lg font-bold text-slate-900"
+                  className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]"
                 >
-                  <Flag className="h-5 w-5 text-rose-600" />
-                  Report Q&amp;A Post
+                  <Flag className="h-5 w-5 text-rose-500" />
+                  {t("รายงานโพสต์ถาม-ตอบ", "Report Q&A Post")}
                 </h2>
-                <p className="mt-0.5 text-xs text-slate-600">
-                  Flag suspicious homework-for-hire requests or inappropriate content for {BRAND_NAME} review.
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                  {t(
+                    `แจ้งเนื้อหาต้องสงสัยว่าจ้างทำการบ้านหรือเนื้อหาไม่เหมาะสมเพื่อให้ผู้ดูแล ${BRAND_NAME} ตรวจสอบ`,
+                    `Flag suspicious homework-for-hire requests or inappropriate content for ${BRAND_NAME} review.`
+                  )}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setReportOpen(false)}
-                aria-label="Close modal"
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+                aria-label={t("ปิดหน้าต่าง", "Close modal")}
+                className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -665,35 +764,44 @@ export default function QnAThreadDetailPage() {
               <div>
                 <label
                   htmlFor="qnaReportReason"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
-                  Reason / สาเหตุที่แจ้ง
+                  {t("สาเหตุที่แจ้งรายงาน", "Reason")}
                 </label>
                 <select
                   id="qnaReportReason"
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                 >
                   <option value="HOMEWORK_FOR_HIRE">
-                    Homework-for-Hire / Academic Dishonesty (จ้างทำการบ้าน/ข้อสอบ)
+                    {t(
+                      "จ้างทำการบ้าน/ข้อสอบ (ผิดจริยธรรมทางวิชาการ)",
+                      "Homework-for-Hire / Academic Dishonesty"
+                    )}
                   </option>
                   <option value="INAPPROPRIATE_BEHAVIOR">
-                    Harassment or Inappropriate Content (เนื้อหาไม่เหมาะสม)
+                    {t(
+                      "การคุกคามหรือเนื้อหาไม่เหมาะสม",
+                      "Harassment or Inappropriate Content"
+                    )}
                   </option>
                   <option value="SPAM_OR_OFF_TOPIC">
-                    Spam or Off-Topic Solicitation (สแปม/โฆษณา)
+                    {t(
+                      "สแปมหรือโฆษณานอกเรื่อง",
+                      "Spam or Off-Topic Solicitation"
+                    )}
                   </option>
-                  <option value="OTHER">Other Issue (อื่นๆ)</option>
+                  <option value="OTHER">{t("ปัญหาอื่นๆ", "Other Issue")}</option>
                 </select>
               </div>
 
               <div>
                 <label
                   htmlFor="qnaReportDetails"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
                 >
-                  Details / รายละเอียดเพิ่มเติม
+                  {t("รายละเอียดเพิ่มเติม", "Details")}
                 </label>
                 <textarea
                   id="qnaReportDetails"
@@ -701,8 +809,11 @@ export default function QnAThreadDetailPage() {
                   required
                   value={reportDetails}
                   onChange={(e) => setReportDetails(e.target.value)}
-                  placeholder="Describe why this post violates RMUTP Sci-ExchengeSkill guidelines..."
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-800 focus:outline-none"
+                  placeholder={t(
+                    `อธิบายสาเหตุที่โพสต์นี้ละเมิดแนวทางของ ${BRAND_NAME}...`,
+                    `Describe why this post violates ${BRAND_NAME} guidelines...`
+                  )}
+                  className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
                 />
               </div>
 
@@ -710,16 +821,18 @@ export default function QnAThreadDetailPage() {
                 <button
                   type="button"
                   onClick={() => setReportOpen(false)}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                 >
-                  Cancel
+                  {t("ยกเลิก", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={reportSubmitting}
-                  className="rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
                 >
-                  {reportSubmitting ? "Submitting..." : "Submit Report"}
+                  {reportSubmitting
+                    ? t("กำลังส่ง...", "Submitting...")
+                    : t("ส่งรายงาน", "Submit Report")}
                 </button>
               </div>
             </form>

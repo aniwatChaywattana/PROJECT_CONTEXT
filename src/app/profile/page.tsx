@@ -5,30 +5,27 @@ import Link from "next/link";
 import {
   AlertCircle,
   AlertTriangle,
+  ArrowRight,
   Award,
   BookOpen,
   CalendarClock,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   FolderGit2,
   KeyRound,
-  Lightbulb,
   Plus,
   RefreshCw,
   Save,
   ShieldCheck,
   Sparkles,
   Star,
-  ThumbsUp,
   Trash2,
   User as UserIcon,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
 import {
   AVAILABILITY_SLOTS,
   SESSION_DURATION_OPTIONS,
-  SKILL_REQUEST_ADMIN_THRESHOLD,
   SKILL_SUBTOPIC_PRESETS,
   parseJsonArray,
 } from "@/lib/skills";
@@ -56,33 +53,6 @@ interface SkillCategoryDto {
   name: string;
   nameTh: string | null;
   skills: SkillTagDto[];
-}
-
-interface SkillRequestDto {
-  id: string;
-  normalizedSlug: string;
-  displayName: string;
-  nameTh: string | null;
-  categoryId: string;
-  category: {
-    id: string;
-    slug: string;
-    name: string;
-    nameTh: string | null;
-  };
-  description: string;
-  requestCount: number;
-  status: "PENDING" | "APPROVED" | "MERGED" | "REJECTED";
-  mergedSkillTagId: string | null;
-  hasVoted: boolean;
-  thresholdReached: boolean;
-}
-
-interface MatchedExistingTagDto {
-  id: string;
-  slug: string;
-  name: string;
-  nameTh: string | null;
 }
 
 function parseSubtopicList(raw: string): string[] {
@@ -163,6 +133,8 @@ interface SelectedSkillState {
 }
 
 export default function ProfilePage() {
+  const { lang, t } = usePreferences();
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [user, setUser] = useState<UserProfileDto | null>(null);
@@ -192,26 +164,6 @@ export default function ProfilePage() {
   // Feedback
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  // Skill requests panel state
-  const [skillRequests, setSkillRequests] = useState<SkillRequestDto[]>([]);
-  const [demandThreshold, setDemandThreshold] = useState<number>(
-    SKILL_REQUEST_ADMIN_THRESHOLD
-  );
-  const [requestPanelOpen, setRequestPanelOpen] = useState(true);
-  const [reqDisplayName, setReqDisplayName] = useState("");
-  const [reqNameTh, setReqNameTh] = useState("");
-  const [reqCategoryId, setReqCategoryId] = useState("");
-  const [reqDescription, setReqDescription] = useState("");
-  const [submittingRequest, setSubmittingRequest] = useState(false);
-  const [votingRequestId, setVotingRequestId] = useState<string | null>(null);
-  const [requestError, setRequestError] = useState<string | null>(null);
-  const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
-  const [matchedHint, setMatchedHint] = useState<{
-    tag: MatchedExistingTagDto;
-    message: string;
-    proposedText: string;
-  } | null>(null);
 
   const hydrateFormFromUser = useCallback((u: UserProfileDto) => {
     setDisplayName(u.displayName);
@@ -251,41 +203,13 @@ export default function ProfilePage() {
     }
   }, []);
 
-  const refreshSkillRequests = useCallback(async () => {
-    try {
-      const res = await fetch("/api/skills/requests", { cache: "no-store" });
-      if (!res.ok) {
-        const errData = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        setRequestError(
-          errData.error ?? "ไม่สามารถโหลดรายการคำขอเพิ่มทักษะได้"
-        );
-        return;
-      }
-      const data = (await res.json()) as {
-        requests?: SkillRequestDto[];
-        demandThreshold?: number;
-      };
-      setSkillRequests(data.requests ?? []);
-      if (typeof data.demandThreshold === "number") {
-        setDemandThreshold(data.demandThreshold);
-      }
-      setRequestError(null);
-    } catch {
-      setRequestError("เกิดข้อผิดพลาดในการโหลดรายการคำขอเพิ่มทักษะ");
-    }
-  }, []);
-
   const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
-    setRequestError(null);
     try {
-      const [meRes, skillsRes, requestsRes] = await Promise.all([
+      const [meRes, skillsRes] = await Promise.all([
         fetch("/api/auth/me", { cache: "no-store" }),
         fetch("/api/skills", { cache: "no-store" }),
-        fetch("/api/skills/requests", { cache: "no-store" }),
       ]);
 
       const loadErrors: string[] = [];
@@ -295,7 +219,7 @@ export default function ProfilePage() {
         const errData = (await meRes.json().catch(() => ({}))) as {
           error?: string;
         };
-        loadErrors.push(errData.error ?? "ไม่สามารถโหลดข้อมูลโปรไฟล์ได้");
+        loadErrors.push(errData.error ?? "Unable to load profile data.");
       } else {
         const meData = (await meRes.json()) as {
           user: UserProfileDto | null;
@@ -307,39 +231,12 @@ export default function ProfilePage() {
         const errData = (await skillsRes.json().catch(() => ({}))) as {
           error?: string;
         };
-        loadErrors.push(errData.error ?? "ไม่สามารถโหลดรายการทักษะได้");
+        loadErrors.push(errData.error ?? "Unable to load skill catalog.");
       } else {
         const skillsData = (await skillsRes.json()) as {
           categories?: SkillCategoryDto[];
-          demandThreshold?: number;
         };
-        const loadedCategories = skillsData.categories ?? [];
-        setCategories(loadedCategories);
-        if (loadedCategories.length > 0) {
-          setReqCategoryId((prev) => prev || loadedCategories[0].id);
-        }
-        if (typeof skillsData.demandThreshold === "number") {
-          setDemandThreshold(skillsData.demandThreshold);
-        }
-      }
-
-      if (!requestsRes.ok) {
-        const errData = (await requestsRes.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        const reqMsg =
-          errData.error ?? "ไม่สามารถโหลดรายการคำขอเพิ่มทักษะได้";
-        loadErrors.push(reqMsg);
-        setRequestError(reqMsg);
-      } else {
-        const requestsData = (await requestsRes.json()) as {
-          requests?: SkillRequestDto[];
-          demandThreshold?: number;
-        };
-        setSkillRequests(requestsData.requests ?? []);
-        if (typeof requestsData.demandThreshold === "number") {
-          setDemandThreshold(requestsData.demandThreshold);
-        }
+        setCategories(skillsData.categories ?? []);
       }
 
       if (loadedUser) {
@@ -478,186 +375,6 @@ export default function ProfilePage() {
     });
   };
 
-  const handleToggleVoteRequest = async (requestId: string) => {
-    setVotingRequestId(requestId);
-    setRequestError(null);
-    setRequestSuccess(null);
-    try {
-      const res = await fetch("/api/skills/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId, action: "TOGGLE_VOTE" }),
-      });
-      const data = (await res.json()) as {
-        voted?: boolean;
-        requestCount?: number;
-        thresholdReached?: boolean;
-        error?: string;
-      };
-      if (!res.ok) {
-        setRequestError(data.error ?? "ไม่สามารถโหวตคำขอทักษะได้");
-        return;
-      }
-      await refreshSkillRequests();
-      setRequestSuccess(
-        data.voted
-          ? data.thresholdReached
-            ? `โหวตสำเร็จ (${data.requestCount}/${demandThreshold}) — ถึงเกณฑ์ส่งให้ Admin พิจารณาแล้ว!`
-            : `โหวต +1 สำเร็จ (${data.requestCount}/${demandThreshold})`
-          : "ยกเลิกโหวตเรียบร้อยแล้ว"
-      );
-    } catch {
-      setRequestError("เกิดข้อผิดพลาดในการส่งคะแนนโหวต");
-    } finally {
-      setVotingRequestId(null);
-    }
-  };
-
-  const handleSubmitSkillRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmittingRequest(true);
-    setRequestError(null);
-    setRequestSuccess(null);
-    setMatchedHint(null);
-
-    try {
-      const res = await fetch("/api/skills/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          displayName: reqDisplayName.trim(),
-          nameTh: reqNameTh.trim() || undefined,
-          categoryId: reqCategoryId,
-          description: reqDescription.trim() || undefined,
-        }),
-      });
-
-      const data = (await res.json()) as {
-        matchedExistingTag?: MatchedExistingTagDto;
-        message?: string;
-        request?: SkillRequestDto;
-        thresholdReached?: boolean;
-        error?: string;
-      };
-
-      if (!res.ok) {
-        setRequestError(data.error ?? "ไม่สามารถส่งคำขอเพิ่มทักษะได้");
-        return;
-      }
-
-      if (data.matchedExistingTag) {
-        setMatchedHint({
-          tag: data.matchedExistingTag,
-          message:
-            data.message ??
-            "ทักษะนี้มีอยู่ในหมวดมาตรฐานแล้ว สามารถเลือกหมวดนี้และระบุเป็นหัวข้อย่อย (Sub-topic) ในโปรไฟล์ได้ทันทีโดยไม่ต้องรออนุมัติครับ",
-          proposedText: reqDisplayName.trim(),
-        });
-        return;
-      }
-
-      setReqDisplayName("");
-      setReqNameTh("");
-      setReqDescription("");
-      await refreshSkillRequests();
-      setRequestSuccess(
-        data.thresholdReached
-          ? `ส่งคำขอ "${data.request?.displayName ?? ""}" แล้ว — ครบ ${demandThreshold} โหวตเพื่อส่งให้ Admin พิจารณา!`
-          : `ส่งคำขอ "${data.request?.displayName ?? ""}" และโหวต +1 สำเร็จแล้ว`
-      );
-    } catch {
-      setRequestError("เกิดข้อผิดพลาดในการส่งคำขอเพิ่มทักษะ");
-    } finally {
-      setSubmittingRequest(false);
-    }
-  };
-
-  const handleSelectMatchedExistingTag = (
-    direction: "LEARN" | "TEACH"
-  ) => {
-    if (!matchedHint) return;
-    const { tag, proposedText } = matchedHint;
-    const shouldAddSubtopic =
-      proposedText.length > 0 &&
-      proposedText.toLowerCase() !== tag.name.trim().toLowerCase();
-
-    if (direction === "LEARN") {
-      setLearnMap((prev) => {
-        const current = prev[tag.id];
-        const existingNote = current?.portfolioNote?.trim() ?? "";
-        const nextNote = shouldAddSubtopic
-          ? existingNote
-            ? parseSubtopicList(existingNote).some(
-                (item) => item.toLowerCase() === proposedText.toLowerCase()
-              )
-              ? existingNote
-              : `${existingNote}, ${proposedText}`
-            : proposedText
-          : existingNote;
-        return {
-          ...prev,
-          [tag.id]: {
-            level: current?.level ?? "BEGINNER",
-            portfolioNote: nextNote,
-          },
-        };
-      });
-      setMatchedHint(null);
-      setSuccessMessage(
-        `เลือกทักษะ "${tag.name}" ในรายการอยากเรียนแล้ว${
-          shouldAddSubtopic ? ` พร้อมหัวข้อย่อย "${proposedText}"` : ""
-        } — อย่าลืมกด "บันทึกโปรไฟล์"`
-      );
-      document
-        .getElementById("learn-skills-section")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      setTeachMap((prev) => {
-        const current = prev[tag.id];
-        const existingFromServer = user?.userSkills.find(
-          (us) => us.skillTagId === tag.id && us.direction === "TEACH"
-        );
-        const baseNote =
-          current?.portfolioNote ?? existingFromServer?.portfolioNote ?? "";
-        const nextNote = shouldAddSubtopic
-          ? baseNote.trim()
-            ? baseNote
-            : proposedText
-          : baseNote;
-        return {
-          ...prev,
-          [tag.id]: {
-            level:
-              current?.level ?? existingFromServer?.level ?? "INTERMEDIATE",
-            portfolioNote: nextNote,
-            isVerified:
-              current?.isVerified ?? existingFromServer?.isVerified ?? false,
-            verifiedScore:
-              current?.verifiedScore ??
-              existingFromServer?.verifiedScore ??
-              null,
-          },
-        };
-      });
-      setMatchedHint(null);
-      setSuccessMessage(
-        `เลือกทักษะ "${tag.name}" ในรายการพร้อมสอนแล้ว — อย่าลืมกด "บันทึกโปรไฟล์"`
-      );
-      document
-        .getElementById("teach-skills-section")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  const openSkillRequestPanel = () => {
-    setRequestPanelOpen(true);
-    setTimeout(() => {
-      document
-        .getElementById("skill-requests-panel")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
-  };
-
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -702,7 +419,10 @@ export default function ProfilePage() {
       };
 
       if (!res.ok || !data.user) {
-        setError(data.error ?? "บันทึกข้อมูลไม่สำเร็จ (Save failed)");
+        setError(
+          data.error ??
+            t("บันทึกข้อมูลไม่สำเร็จ", "Failed to save profile.")
+        );
         return;
       }
 
@@ -710,10 +430,18 @@ export default function ProfilePage() {
       hydrateFormFromUser(data.user);
       window.dispatchEvent(new Event("rmutp-auth-changed"));
       setSuccessMessage(
-        "บันทึกโปรไฟล์ เวลาว่าง และทักษะเรียบร้อยแล้ว (สถานะ Verified Skill ถูกเก็บรักษาไว้)"
+        t(
+          "บันทึกโปรไฟล์ เวลาว่าง และทักษะเรียบร้อยแล้ว (สถานะ Verified Skill ถูกเก็บรักษาไว้)",
+          "Profile, availability, and skills saved! Your Verified Skill statuses are preserved."
+        )
       );
     } catch {
-      setError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      setError(
+        t(
+          "เกิดข้อผิดพลาดในการบันทึกข้อมูล",
+          "An error occurred while saving your profile."
+        )
+      );
     } finally {
       setSaving(false);
     }
@@ -737,14 +465,21 @@ export default function ProfilePage() {
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? "รหัสยืนยันไม่ถูกต้อง");
+        setError(
+          data.error ??
+            t("รหัสยืนยันไม่ถูกต้อง", "Invalid verification code.")
+        );
         return;
       }
       window.dispatchEvent(new Event("rmutp-auth-changed"));
-      setSuccessMessage(data.message ?? "ยืนยันอีเมลสำเร็จแล้ว!");
+      setSuccessMessage(
+        data.message ?? t("ยืนยันอีเมลสำเร็จแล้ว!", "Email verified!")
+      );
       await loadData();
     } catch {
-      setError("ไม่สามารถยืนยันอีเมลได้");
+      setError(
+        t("ไม่สามารถยืนยันอีเมลได้", "Unable to verify email.")
+      );
     } finally {
       setVerifying(false);
     }
@@ -766,16 +501,24 @@ export default function ProfilePage() {
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? "ขอรหัสใหม่ไม่สำเร็จ");
+        setError(
+          data.error ??
+            t("ขอรหัสใหม่ไม่สำเร็จ", "Failed to resend verification code.")
+        );
         return;
       }
       setDevVerificationCode(data.devVerificationCode ?? null);
       if (data.devVerificationCode) {
         setVerifyCodeInput(data.devVerificationCode);
       }
-      setSuccessMessage(data.message ?? "สร้างรหัสยืนยันใหม่แล้ว");
+      setSuccessMessage(
+        data.message ??
+          t("สร้างรหัสยืนยันใหม่แล้ว", "New verification code generated.")
+      );
     } catch {
-      setError("ไม่สามารถขอรหัสยืนยันใหม่ได้");
+      setError(
+        t("ไม่สามารถขอรหัสยืนยันใหม่ได้", "Unable to resend verification code.")
+      );
     } finally {
       setVerifying(false);
     }
@@ -784,7 +527,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="h-64 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
       </div>
     );
   }
@@ -795,32 +538,38 @@ export default function ProfilePage() {
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
+            className="mb-4 flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3.5 text-xs text-rose-500"
           >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <UserIcon className="mx-auto h-10 w-10 text-blue-900" />
-          <h1 className="mt-3 text-xl font-bold text-slate-900">
-            กรุณาเข้าสู่ระบบเพื่อจัดการโปรไฟล์
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-sm">
+          <UserIcon className="mx-auto h-10 w-10 text-[var(--accent-secondary)]" />
+          <h1 className="mt-3 text-xl font-bold text-[var(--text-primary)]">
+            {t(
+              "กรุณาเข้าสู่ระบบเพื่อจัดการโปรไฟล์",
+              "Please Log In to Manage Your Profile"
+            )}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            ตั้งค่าทักษะที่สอน/อยากเรียน เวลาว่างหลัง 19:00 น. หรือวันเสาร์–อาทิตย์ และ Portfolio
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            {t(
+              "ตั้งค่าทักษะที่สอน/อยากเรียน เวลาว่างหลัง 19:00 น. หรือวันเสาร์–อาทิตย์ และ Portfolio",
+              "Configure your teach/learn skills, evening & weekend availability, and portfolio."
+            )}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/login"
-              className="rounded-xl bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
             >
-              เข้าสู่ระบบ (Login)
+              {t("เข้าสู่ระบบ", "Log In")}
             </Link>
             <Link
               href="/register"
-              className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
             >
-              สมัครสมาชิก
+              {t("สมัครสมาชิก", "Sign Up")}
             </Link>
           </div>
         </div>
@@ -831,50 +580,53 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       {/* Header Summary Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
                 {user.displayName}
               </h1>
               {user.emailVerified ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  RMUTP Email Verified
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {t("ยืนยันอีเมล RMUTP แล้ว", "RMUTP Email Verified")}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
-                  Email Unverified
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-500">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {t("ยังไม่ยืนยันอีเมล", "Email Unverified")}
                 </span>
               )}
               {user.role === "ADMIN" && (
-                <span className="rounded-full bg-blue-900 px-2.5 py-0.5 text-xs font-semibold text-white">
+                <span className="rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-semibold text-white">
                   ADMIN
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              {user.email} • {user.major} (Year {user.yearLevel})
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {user.email} • {user.major} (
+              {t(`ชั้นปีที่ ${user.yearLevel}`, `Year ${user.yearLevel}`)})
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-center">
-              <div className="flex items-center justify-center gap-1 font-bold text-slate-900">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-center">
+              <div className="flex items-center justify-center gap-1 font-bold text-[var(--text-primary)]">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                 <span>{user.avgRating.toFixed(1)}</span>
               </div>
-              <div className="text-[11px] text-slate-500">
-                {user.reviewCount} รีวิว
+              <div className="text-[11px] text-[var(--text-muted)]">
+                {user.reviewCount} {t("รีวิว", "reviews")}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-center">
-              <div className="font-bold text-blue-900">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-center">
+              <div className="font-bold text-[var(--accent-secondary)]">
                 {Math.round(user.punctualityScore)}%
               </div>
-              <div className="text-[11px] text-slate-500">ความตรงเวลา</div>
+              <div className="text-[11px] text-[var(--text-muted)]">
+                {t("ความตรงเวลา", "Punctuality")}
+              </div>
             </div>
           </div>
         </div>
@@ -882,22 +634,34 @@ export default function ProfilePage() {
 
       {/* Email Verification Widget if Unverified */}
       {!user.emailVerified && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-xs">
+        <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-5 shadow-xs">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
             <div className="flex-1">
-              <h2 className="text-sm font-bold text-amber-950">
-                ยืนยันอีเมล มทร.พระนคร (RMUTP Email Verification)
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                {t(
+                  "ยืนยันอีเมล มทร.พระนคร (RMUTP Email Verification)",
+                  "RMUTP Email Verification"
+                )}
               </h2>
-              <p className="mt-1 text-xs text-amber-900">
-                กรุณากรอกรหัสยืนยัน 6 หลักสำหรับอีเมล <strong>{user.email}</strong>{" "}
-                เพื่อแสดงสัญลักษณ์นักศึกษา มทร.พระนคร ที่ยืนยันตัวตนแล้ว
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {t(
+                  "กรุณากรอกรหัสยืนยัน 6 หลักสำหรับอีเมล ",
+                  "Enter the 6-digit verification code for "
+                )}
+                <strong>{user.email}</strong>{" "}
+                {t(
+                  "เพื่อแสดงสัญลักษณ์นักศึกษา มทร.พระนคร ที่ยืนยันตัวตนแล้ว",
+                  "to display your verified RMUTP student badge."
+                )}
               </p>
 
               {devVerificationCode && (
-                <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs">
-                  <span className="text-slate-600">Simulated Dev Code:</span>
-                  <span className="font-mono text-sm font-bold tracking-widest text-blue-900">
+                <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-amber-400/35 bg-[var(--bg-surface)] px-3 py-1.5 text-xs">
+                  <span className="text-[var(--text-muted)]">
+                    {t("รหัสจำลอง (Dev):", "Simulated Dev Code:")}
+                  </span>
+                  <span className="font-mono text-sm font-bold tracking-widest text-[var(--accent-secondary)]">
                     {devVerificationCode}
                   </span>
                 </div>
@@ -908,32 +672,34 @@ export default function ProfilePage() {
                 className="mt-3 flex flex-wrap items-center gap-2"
               >
                 <div className="relative">
-                  <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                  <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
                   <input
                     type="text"
                     maxLength={6}
                     inputMode="numeric"
                     value={verifyCodeInput}
                     onChange={(e) => setVerifyCodeInput(e.target.value)}
-                    placeholder="รหัส 6 หลัก"
-                    className="w-40 rounded-lg border border-amber-300 bg-white py-2 pl-8 pr-3 font-mono text-sm tracking-widest text-slate-900 outline-none focus:border-blue-900"
+                    placeholder={t("รหัส 6 หลัก", "6-digit code")}
+                    className="w-40 rounded-lg border py-2 pl-8 pr-3 font-mono text-sm tracking-widest"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={verifying}
-                  className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+                  className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                 >
-                  {verifying ? "กำลังตรวจสอบ..." : "ยืนยันอีเมล"}
+                  {verifying
+                    ? t("กำลังตรวจสอบ...", "Verifying...")
+                    : t("ยืนยันอีเมล", "Verify Email")}
                 </button>
                 <button
                   type="button"
                   onClick={handleResendCode}
                   disabled={verifying}
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)] disabled:opacity-60"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>ขอรหัสใหม่</span>
+                  <span>{t("ขอรหัสใหม่", "Resend Code")}</span>
                 </button>
               </form>
             </div>
@@ -945,35 +711,40 @@ export default function ProfilePage() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800"
+          className="flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3.5 text-xs text-rose-500"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3.5 text-xs text-emerald-500">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSaveProfile} className="space-y-6">
         {/* Section 1: Basic Info */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <UserIcon className="h-4 w-4 text-blue-900" />
-            <span>ข้อมูลส่วนตัวและประวัติการเรียน (Academic Profile)</span>
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+            <UserIcon className="h-4 w-4 text-[var(--accent-secondary)]" />
+            <span>
+              {t(
+                "ข้อมูลส่วนตัวและประวัติการเรียน",
+                "Academic Profile & Basic Info"
+              )}
+            </span>
           </h2>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="prof-displayName"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                ชื่อที่แสดง (Display Name) *
+                {t("ชื่อที่แสดง *", "Display Name *")}
               </label>
               <input
                 id="prof-displayName"
@@ -981,16 +752,16 @@ export default function ProfilePage() {
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+                className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prof-studentCode"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                รหัสนักศึกษา (Student Code)
+                {t("รหัสนักศึกษา", "Student Code")}
               </label>
               <input
                 id="prof-studentCode"
@@ -998,43 +769,43 @@ export default function ProfilePage() {
                 value={studentCode}
                 onChange={(e) => setStudentCode(e.target.value)}
                 placeholder="6611400xxx"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+                className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prof-major"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                สาขาวิชา (Major)
+                {t("สาขาวิชา", "Major")}
               </label>
               <input
                 id="prof-major"
                 type="text"
                 value={major}
                 onChange={(e) => setMajor(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+                className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
               />
             </div>
 
             <div>
               <label
                 htmlFor="prof-year"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                ชั้นปี (Year Level)
+                {t("ชั้นปี", "Year Level")}
               </label>
               <select
                 id="prof-year"
                 value={yearLevel}
                 onChange={(e) => setYearLevel(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+                className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
               >
-                <option value={1}>ปี 1 (Year 1)</option>
-                <option value={2}>ปี 2 (Year 2)</option>
-                <option value={3}>ปี 3 (Year 3)</option>
-                <option value={4}>ปี 4 (Year 4)</option>
+                <option value={1}>{t("ปี 1", "Year 1")}</option>
+                <option value={2}>{t("ปี 2", "Year 2")}</option>
+                <option value={3}>{t("ปี 3", "Year 3")}</option>
+                <option value={4}>{t("ปี 4", "Year 4")}</option>
               </select>
             </div>
           </div>
@@ -1042,44 +813,52 @@ export default function ProfilePage() {
           <div className="mt-4">
             <label
               htmlFor="prof-bio"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-[var(--text-secondary)]"
             >
-              แนะนำตัวและแนวทางการเรียนรู้ (Bio)
+              {t("แนะนำตัวและแนวทางการเรียนรู้", "Bio & Mentoring Style")}
             </label>
             <textarea
               id="prof-bio"
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="เล่าเกี่ยวกับความถนัด วิชาที่กำลังสนใจ หรือสไตล์การติวแบบเป็นกันเอง..."
-              className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+              placeholder={t(
+                "เล่าเกี่ยวกับความถนัด วิชาที่กำลังสนใจ หรือสไตล์การติวแบบเป็นกันเอง...",
+                "Share your strengths, topics you're exploring, or your friendly peer mentoring style..."
+              )}
+              className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
             />
           </div>
         </section>
 
         {/* Section 2: Portfolio URL & Portfolio Items */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <FolderGit2 className="h-4 w-4 text-blue-900" />
-              <span>ผลงานและแฟ้มสะสมงาน (Portfolio &amp; Projects)</span>
+            <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+              <FolderGit2 className="h-4 w-4 text-[var(--accent-secondary)]" />
+              <span>
+                {t("ผลงานและแฟ้มสะสมงาน", "Portfolio & Projects")}
+              </span>
             </h2>
             <button
               type="button"
               onClick={addPortfolioItem}
-              className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-100"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft-hover)]"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>เพิ่มรายการผลงาน</span>
+              <span>{t("เพิ่มรายการผลงาน", "Add Project")}</span>
             </button>
           </div>
 
           <div className="mt-4">
             <label
               htmlFor="prof-portfolioUrl"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-[var(--text-secondary)]"
             >
-              ลิงก์ Portfolio หลัก (GitHub, Figma, Website)
+              {t(
+                "ลิงก์ Portfolio หลัก (GitHub, Figma, Website)",
+                "Main Portfolio URL (GitHub, Figma, Website)"
+              )}
             </label>
             <div className="mt-1.5 flex items-center gap-2">
               <input
@@ -1088,17 +867,17 @@ export default function ProfilePage() {
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
                 placeholder="https://github.com/your-username"
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+                className="w-full rounded-xl border px-3 py-2 text-sm"
               />
               {portfolioUrl.trim() && (
                 <a
                   href={portfolioUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                  <span>เปิด</span>
+                  <span>{t("เปิด", "Open")}</span>
                 </a>
               )}
             </div>
@@ -1106,26 +885,29 @@ export default function ProfilePage() {
 
           <div className="mt-4 space-y-3">
             {portfolioItems.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-                ยังไม่มีรายการผลงาน — กด &quot;เพิ่มรายการผลงาน&quot; เพื่อแสดงโปรเจกต์ให้เพื่อนดูประกอบการจับคู่
+              <p className="rounded-xl border border-dashed border-[var(--border-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
+                {t(
+                  'ยังไม่มีรายการผลงาน — กด "เพิ่มรายการผลงาน" เพื่อแสดงโปรเจกต์ให้เพื่อนดูประกอบการจับคู่',
+                  'No portfolio projects yet — click "Add Project" to showcase your work to peers.'
+                )}
               </p>
             ) : (
               portfolioItems.map((item, index) => (
                 <div
                   key={index}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-700">
-                      ผลงาน #{index + 1}
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                      {t(`ผลงาน #${index + 1}`, `Project #${index + 1}`)}
                     </span>
                     <button
                       type="button"
                       onClick={() => removePortfolioItem(index)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-rose-500 hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
-                      <span>ลบ</span>
+                      <span>{t("ลบ", "Remove")}</span>
                     </button>
                   </div>
 
@@ -1136,8 +918,11 @@ export default function ProfilePage() {
                       onChange={(e) =>
                         updatePortfolioItem(index, "title", e.target.value)
                       }
-                      placeholder="ชื่อโปรเจกต์ เช่น RMUTP Bus Tracker"
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                      placeholder={t(
+                        "ชื่อโปรเจกต์ เช่น RMUTP Bus Tracker",
+                        "Project title, e.g. RMUTP Bus Tracker"
+                      )}
+                      className="rounded-lg border px-3 py-2 text-xs"
                     />
                     <input
                       type="url"
@@ -1146,7 +931,7 @@ export default function ProfilePage() {
                         updatePortfolioItem(index, "url", e.target.value)
                       }
                       placeholder="https://github.com/..."
-                      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                      className="rounded-lg border px-3 py-2 text-xs"
                     />
                   </div>
                   <input
@@ -1155,8 +940,11 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       updatePortfolioItem(index, "description", e.target.value)
                     }
-                    placeholder="คำอธิบายสั้นๆ เกี่ยวกับเทคโนโลยีที่ใช้..."
-                    className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
+                    placeholder={t(
+                      "คำอธิบายสั้นๆ เกี่ยวกับเทคโนโลยีที่ใช้...",
+                      "Short description of tech stack or outcome..."
+                    )}
+                    className="mt-2.5 w-full rounded-lg border px-3 py-2 text-xs"
                   />
                 </div>
               ))
@@ -1165,29 +953,34 @@ export default function ProfilePage() {
         </section>
 
         {/* Section 3: Standardized Availability Slot Picker */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-            <CalendarClock className="h-4 w-4 text-blue-900" />
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+            <CalendarClock className="h-4 w-4 text-[var(--accent-secondary)]" />
             <span>
-              ตารางเวลาว่างและรูปแบบการติว (Standardized Availability &amp; Mode)
+              {t(
+                "ตารางเวลาว่างและรูปแบบการติว",
+                "Standardized Availability & Preferred Mode"
+              )}
             </span>
           </h2>
-          <p className="mt-1 text-xs text-slate-600">
-            ออกแบบให้เหมาะกับตารางเรียน CS: ช่วงค่ำวันธรรมดา (≥ 19:00 น.) และวันเสาร์–อาทิตย์
-            ครั้งละ 1–2 ชั่วโมง
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {t(
+              "ออกแบบให้เหมาะกับตารางเรียน CS: ช่วงค่ำวันธรรมดา (≥ 19:00 น.) และวันเสาร์–อาทิตย์ ครั้งละ 1–2 ชั่วโมง",
+              "Designed around CS schedules: weekday evenings (≥ 19:00) and weekends in 1–2 hour sessions."
+            )}
           </p>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                รูปแบบการเรียนที่สะดวก (Preferred Mode)
-              </label>
+              <span className="block text-xs font-semibold text-[var(--text-secondary)]">
+                {t("รูปแบบการเรียนที่สะดวก", "Preferred Session Mode")}
+              </span>
               <div className="mt-1.5 grid grid-cols-3 gap-2">
                 {(
                   [
-                    { value: "BOTH", label: "ทั้งสองแบบ" },
-                    { value: "ONLINE", label: "Online" },
-                    { value: "ONSITE", label: "Onsite มทร." },
+                    { value: "BOTH", th: "ทั้งสองแบบ", en: "Both" },
+                    { value: "ONLINE", th: "Online", en: "Online" },
+                    { value: "ONSITE", th: "Onsite มทร.", en: "Onsite RMUTP" },
                   ] as const
                 ).map((mode) => (
                   <button
@@ -1196,11 +989,11 @@ export default function ProfilePage() {
                     onClick={() => setPreferredMode(mode.value)}
                     className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                       preferredMode === mode.value
-                        ? "border-blue-900 bg-blue-900 text-white"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/20"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {mode.label}
+                    {t(mode.th, mode.en)}
                   </button>
                 ))}
               </div>
@@ -1209,19 +1002,22 @@ export default function ProfilePage() {
             <div>
               <label
                 htmlFor="prof-duration"
-                className="block text-xs font-semibold text-slate-700"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                ระยะเวลาต่อเซสชันที่ต้องการ (1–2 ชั่วโมง)
+                {t(
+                  "ระยะเวลาต่อเซสชันที่ต้องการ (1–2 ชั่วโมง)",
+                  "Preferred Session Duration (1–2 hours)"
+                )}
               </label>
               <select
                 id="prof-duration"
                 value={sessionDurationPref}
                 onChange={(e) => setSessionDurationPref(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-900"
+                className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
               >
                 {SESSION_DURATION_OPTIONS.map((opt) => (
                   <option key={opt.minutes} value={opt.minutes}>
-                    {opt.labelTh} ({opt.label})
+                    {t(opt.labelTh, opt.label)}
                   </option>
                 ))}
               </select>
@@ -1231,15 +1027,21 @@ export default function ProfilePage() {
           {/* Weekday Evenings >= 19:00 */}
           <div className="mt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-800">
-                วันธรรมดา ช่วงค่ำ (Weekday Evenings ≥ 19:00 น.)
+              <span className="text-xs font-bold text-[var(--text-primary)]">
+                {t(
+                  "วันธรรมดา ช่วงค่ำ (≥ 19:00 น.)",
+                  "Weekday Evenings (≥ 19:00)"
+                )}
               </span>
               <button
                 type="button"
                 onClick={selectAllWeekdayEvenings}
-                className="text-xs font-semibold text-blue-900 hover:underline"
+                className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
               >
-                เลือกช่วงค่ำวันธรรมดาทั้งหมด
+                {t(
+                  "เลือกช่วงค่ำวันธรรมดาทั้งหมด",
+                  "Select All Weekday Evenings"
+                )}
               </button>
             </div>
             <div className="mt-2 grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -1252,12 +1054,14 @@ export default function ProfilePage() {
                     onClick={() => toggleSlot(slot.id)}
                     className={`rounded-xl border px-3 py-2.5 text-left text-xs transition-colors ${
                       selected
-                        ? "border-blue-900 bg-blue-50 text-blue-950 font-semibold"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                     }`}
                   >
-                    <div>{slot.labelTh}</div>
-                    <div className="text-[10px] opacity-75">{slot.label}</div>
+                    <div>{t(slot.labelTh, slot.label)}</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">
+                      {lang === "th" ? slot.label : slot.labelTh}
+                    </div>
                   </button>
                 );
               })}
@@ -1267,23 +1071,23 @@ export default function ProfilePage() {
           {/* Weekends */}
           <div className="mt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold text-slate-800">
-                วันเสาร์–อาทิตย์ (Weekends)
+              <span className="text-xs font-bold text-[var(--text-primary)]">
+                {t("วันเสาร์–อาทิตย์", "Weekends")}
               </span>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={selectAllWeekends}
-                  className="text-xs font-semibold text-teal-800 hover:underline"
+                  className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
                 >
-                  เลือกเสาร์–อาทิตย์ทั้งหมด
+                  {t("เลือกเสาร์–อาทิตย์ทั้งหมด", "Select All Weekends")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setAvailableSlots([])}
-                  className="text-xs font-medium text-slate-500 hover:underline"
+                  className="text-xs font-medium text-[var(--text-muted)] hover:underline"
                 >
-                  ล้างทั้งหมด
+                  {t("ล้างทั้งหมด", "Clear All")}
                 </button>
               </div>
             </div>
@@ -1297,12 +1101,14 @@ export default function ProfilePage() {
                     onClick={() => toggleSlot(slot.id)}
                     className={`rounded-xl border px-3 py-2.5 text-left text-xs transition-colors ${
                       selected
-                        ? "border-teal-700 bg-teal-50 text-teal-950 font-semibold"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                     }`}
                   >
-                    <div>{slot.labelTh}</div>
-                    <div className="text-[10px] opacity-75">{slot.label}</div>
+                    <div>{t(slot.labelTh, slot.label)}</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">
+                      {lang === "th" ? slot.label : slot.labelTh}
+                    </div>
                   </button>
                 );
               })}
@@ -1310,51 +1116,80 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Section 4: TEACH Skills */}
+        {/* Section 4: TEACH Skills (with 3-Tier Trust Badges) */}
         <section
           id="teach-skills-section"
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Award className="h-4 w-4 text-teal-700" />
-                <span>ทักษะที่ฉันพร้อมสอนและแนะแนว (Skills I Can Mentor / TEACH)</span>
+              <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                <Award className="h-4 w-4 text-[var(--accent-secondary)]" />
+                <span>
+                  {t(
+                    "ทักษะที่ฉันพร้อมสอนและแนะแนว (TEACH)",
+                    "Skills I Can Mentor (TEACH)"
+                  )}
+                </span>
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                เลือกทักษะที่คุณถนัด และทำแบบทดสอบ 7 นาที (≥70%) เพื่อรับ{" "}
-                <strong>Quiz-Verified Badge</strong> อัตโนมัติทันที
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {t(
+                  "เลือกทักษะที่คุณถนัด และทำแบบทดสอบยืนยันความรู้ (≥ 70%) เพื่อรับ ",
+                  "Select skills you can mentor and pass the verification quiz (≥ 70%) to earn your "
+                )}
+                <strong>Quiz-Verified Badge</strong>
+                {t(" อัตโนมัติทันที", " automatically.")}
               </p>
             </div>
             <Link
               href="/quiz"
-              className="text-xs font-semibold text-teal-800 hover:underline"
+              className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
             >
-              ไปที่ศูนย์ทดสอบสกิล →
+              {t("ไปที่ศูนย์ทดสอบสกิล →", "Go to Skill Quiz Center →")}
             </Link>
           </div>
 
           {/* 3-Tier Trust Architecture Legend */}
-          <div className="mt-3 grid gap-2 rounded-xl border border-slate-200 bg-slate-50/80 p-3 text-[11px] text-slate-700 sm:grid-cols-3">
+          <div className="mt-3 grid gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-[11px] text-[var(--text-secondary)] sm:grid-cols-3">
             <div>
-              <span className="font-bold text-slate-900">Tier 1 • Self / Portfolio-Declared:</span>{" "}
-              ระบุทักษะด้วยตนเองหรือแนบผลงาน/โปรเจกต์
+              <span className="font-bold text-[var(--text-primary)]">
+                {t(
+                  "Tier 1 • ระบุเอง / แนบพอร์ต:",
+                  "Tier 1 • Self / Portfolio-Declared:"
+                )}
+              </span>{" "}
+              {t(
+                "ระบุทักษะด้วยตนเองหรือแนบผลงาน/โปรเจกต์",
+                "Self-declared skill or attached portfolio projects"
+              )}
             </div>
             <div>
-              <span className="font-bold text-emerald-800">Tier 2 • Quiz-Verified:</span>{" "}
-              สอบผ่านแบบทดสอบทักษะ ≥70% (รับโบนัสคะแนนจับคู่)
+              <span className="font-bold text-emerald-500">
+                {t("Tier 2 • ผ่านแบบทดสอบ:", "Tier 2 • Quiz-Verified:")}
+              </span>{" "}
+              {t(
+                "สอบผ่านแบบทดสอบทักษะ ≥ 70% (รับโบนัสคะแนนจับคู่)",
+                "Passed skill quiz ≥ 70% (earns match score bonus)"
+              )}
             </div>
             <div>
-              <span className="font-bold text-blue-900">Tier 3 • Peer-Proven:</span>{" "}
-              ปลดล็อกเมื่อสอนสำเร็จ ≥ 2 เซสชัน &amp; คะแนนเฉลี่ย ≥ 4.0 (ตรงเวลา ≥ 85%)
+              <span className="font-bold text-[var(--accent-secondary)]">
+                {t("Tier 3 • ยืนยันจากเพื่อน:", "Tier 3 • Peer-Proven:")}
+              </span>{" "}
+              {t(
+                "ปลดล็อกเมื่อสอนสำเร็จ ≥ 2 เซสชัน & คะแนนเฉลี่ย ≥ 4.0 (ตรงเวลา ≥ 85%)",
+                "Unlocked at ≥ 2 completed sessions, ≥ 4.0 rating & ≥ 85% punctuality"
+              )}
             </div>
           </div>
 
           <div className="mt-4 space-y-4">
             {categories.map((cat) => (
               <div key={cat.id} className="space-y-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  {cat.name} {cat.nameTh ? `• ${cat.nameTh}` : ""}
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  {lang === "en"
+                    ? cat.name
+                    : `${cat.nameTh ?? cat.name} • ${cat.name}`}
                 </h3>
                 <div className="grid gap-3 md:grid-cols-2">
                   {cat.skills.map((skill) => {
@@ -1389,8 +1224,8 @@ export default function ProfilePage() {
                         key={skill.id}
                         className={`rounded-xl border p-4 transition-colors ${
                           isChecked
-                            ? "border-teal-300 bg-teal-50/40"
-                            : "border-slate-200 bg-white"
+                            ? "border-[var(--border-strong)] bg-[var(--accent-soft)]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -1399,21 +1234,21 @@ export default function ProfilePage() {
                               type="checkbox"
                               checked={isChecked}
                               onChange={() => toggleTeachSkill(skill.id)}
-                              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal-700"
+                              className="mt-0.5 h-4 w-4 rounded"
                             />
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-sm font-bold text-slate-900">
+                                <span className="text-sm font-bold text-[var(--text-primary)]">
                                   {skill.name}
                                 </span>
                                 {!skill.isCore && (
-                                  <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                                    Community
+                                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                                    {t("ทักษะชุมชน", "Community")}
                                   </span>
                                 )}
                               </div>
                               {skill.nameTh && (
-                                <div className="text-xs text-slate-600">
+                                <div className="text-xs text-[var(--text-secondary)]">
                                   {skill.nameTh}
                                 </div>
                               )}
@@ -1424,30 +1259,31 @@ export default function ProfilePage() {
                             <div className="flex flex-col items-end gap-1">
                               {trust.tier === "PEER_PROVEN" ? (
                                 <span
-                                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-900"
-                                  title={trust.labelTh}
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-500"
+                                  title={t(trust.labelTh, trust.label)}
                                 >
-                                  <ShieldCheck className="h-3 w-3 text-emerald-700" />
-                                  Peer-Proven Mentor ({completedSkillSessions}{" "}
-                                  sessions)
+                                  <ShieldCheck className="h-3 w-3" />
+                                  {t(trust.labelTh, trust.label)} (
+                                  {completedSkillSessions}{" "}
+                                  {t("ครั้ง", "sessions")})
                                 </span>
                               ) : trust.tier === "QUIZ_VERIFIED" ? (
-                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                                  <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                                  Quiz-Verified{" "}
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-500">
+                                  <CheckCircle2 className="h-3 w-3" />
+                                  {t(trust.labelTh, trust.label)}{" "}
                                   {selected?.verifiedScore !== null &&
                                   selected?.verifiedScore !== undefined
                                     ? `${selected.verifiedScore}%`
                                     : ""}
                                 </span>
                               ) : trust.label === "Portfolio-Declared" ? (
-                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-800">
-                                  <FolderGit2 className="h-3 w-3 text-blue-600" />
-                                  Portfolio-Declared
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-secondary)]">
+                                  <FolderGit2 className="h-3 w-3" />
+                                  {t(trust.labelTh, trust.label)}
                                 </span>
                               ) : (
-                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
-                                  Self-Declared
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                                  {t(trust.labelTh, trust.label)}
                                 </span>
                               )}
 
@@ -1457,10 +1293,10 @@ export default function ProfilePage() {
                                 skill.quizQuestionCount > 0 && (
                                   <Link
                                     href={`/quiz/${skill.slug}`}
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-500 hover:bg-amber-500/25"
                                   >
                                     <Award className="h-3 w-3" />
-                                    ทดสอบเพื่อยืนยัน
+                                    {t("ทดสอบเพื่อยืนยัน", "Take Quiz")}
                                   </Link>
                                 )}
                             </div>
@@ -1468,10 +1304,10 @@ export default function ProfilePage() {
                         </div>
 
                         {isChecked && selected && (
-                          <div className="mt-3 space-y-2 border-t border-teal-200/60 pt-3">
+                          <div className="mt-3 space-y-2 border-t border-[var(--border-subtle)] pt-3">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[11px] font-semibold text-slate-700">
-                                ระดับความเชี่ยวชาญ:
+                              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                                {t("ระดับความเชี่ยวชาญ:", "Proficiency Level:")}
                               </span>
                               <select
                                 value={selected.level}
@@ -1484,11 +1320,17 @@ export default function ProfilePage() {
                                     },
                                   }))
                                 }
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-900"
+                                className="rounded-lg border px-2.5 py-1 text-xs font-medium"
                               >
-                                <option value="BEGINNER">Beginner</option>
-                                <option value="INTERMEDIATE">Intermediate</option>
-                                <option value="ADVANCED">Advanced</option>
+                                <option value="BEGINNER">
+                                  {t("Beginner (พื้นฐาน)", "Beginner")}
+                                </option>
+                                <option value="INTERMEDIATE">
+                                  {t("Intermediate (ปานกลาง)", "Intermediate")}
+                                </option>
+                                <option value="ADVANCED">
+                                  {t("Advanced (เชิงลึก)", "Advanced")}
+                                </option>
                               </select>
                             </div>
                             <input
@@ -1503,11 +1345,17 @@ export default function ProfilePage() {
                                   },
                                 }))
                               }
-                              placeholder="ประสบการณ์ย่อในทักษะนี้ (เช่น โปรเจกต์ที่เคยทำ)..."
-                              className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-teal-700"
+                              placeholder={t(
+                                "ประสบการณ์ย่อหรือหัวข้อย่อยที่ถนัด (เช่น React, Prisma, Auto Layout)...",
+                                "Brief experience or sub-topics you mentor (e.g. React, Prisma, Auto Layout)..."
+                              )}
+                              className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
                             />
-                            <p className="text-[11px] text-slate-500">
-                              ปลดล็อก <strong>Peer-Proven</strong> อัตโนมัติเมื่อสอนสำเร็จ ≥ 2 เซสชันในทักษะนี้ &amp; คะแนนรีวิวเฉลี่ย ≥ 4.0
+                            <p className="text-[11px] text-[var(--text-muted)]">
+                              {t(
+                                "ปลดล็อก Peer-Proven อัตโนมัติเมื่อสอนสำเร็จ ≥ 2 เซสชันในทักษะนี้ & คะแนนรีวิวเฉลี่ย ≥ 4.0",
+                                "Unlocks Peer-Proven automatically after ≥ 2 completed sessions & ≥ 4.0 avg rating."
+                              )}
                             </p>
                           </div>
                         )}
@@ -1520,29 +1368,38 @@ export default function ProfilePage() {
           </div>
         </section>
 
-        {/* Section 5: LEARN Skills (with Tier 2 Sub-topics & Presets) */}
+        {/* Section 5: LEARN Skills (with Tier 2 Sub-topics & Preset Chips) */}
         <section
           id="learn-skills-section"
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <BookOpen className="h-4 w-4 text-blue-900" />
-                <span>ทักษะที่ฉันอยากเรียนรู้เพิ่มเติม (Skills I Want to LEARN)</span>
+              <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
+                <BookOpen className="h-4 w-4 text-[var(--accent-secondary)]" />
+                <span>
+                  {t(
+                    "ทักษะที่ฉันอยากเรียนรู้เพิ่มเติม (LEARN)",
+                    "Skills I Want to Learn (LEARN)"
+                  )}
+                </span>
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                เลือกทักษะหลักแล้วระบุหัวข้อย่อย (Sub-topic) หรือคลิกเลือกหัวข้อยอดนิยม เพื่อให้พี่ติวเตอร์เตรียมตัวช่วยได้ตรงจุด
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {t(
+                  "เลือกทักษะหลักแล้วระบุหัวข้อย่อย (Sub-topic) หรือคลิกเลือกหัวข้อยอดนิยม เพื่อให้พี่ติวเตอร์เตรียมตัวช่วยได้ตรงจุด",
+                  "Select a main skill and specify Tier 2 Sub-topics or preset chips so peer mentors can prepare for your exact goals."
+                )}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={openSkillRequestPanel}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+            <Link
+              href="/request-skill"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft-hover)]"
             >
-              <Lightbulb className="h-3.5 w-3.5 text-amber-700" />
-              <span>ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะใหม่</span>
-            </button>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                {t("เสนอ / โหวตทักษะใหม่", "Request / Vote New Skill")}
+              </span>
+            </Link>
           </div>
 
           <div className="mt-4 grid gap-3 md:grid-cols-2">
@@ -1564,8 +1421,8 @@ export default function ProfilePage() {
                     key={skill.id}
                     className={`rounded-xl border p-4 transition-colors ${
                       isChecked
-                        ? "border-blue-300 bg-blue-50/50"
-                        : "border-slate-200 bg-white"
+                        ? "border-[var(--border-strong)] bg-[var(--accent-soft)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
                     }`}
                   >
                     <label className="flex cursor-pointer items-start gap-2">
@@ -1573,21 +1430,21 @@ export default function ProfilePage() {
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleLearnSkill(skill.id)}
-                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-900"
+                        className="mt-0.5 h-4 w-4 rounded"
                       />
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-bold text-slate-900">
+                          <span className="text-xs font-bold text-[var(--text-primary)]">
                             {skill.name}
                           </span>
                           {!skill.isCore && (
-                            <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                              Community
+                            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                              {t("ทักษะชุมชน", "Community")}
                             </span>
                           )}
                         </div>
                         {skill.nameTh && (
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-[var(--text-secondary)]">
                             {skill.nameTh}
                           </div>
                         )}
@@ -1595,7 +1452,7 @@ export default function ProfilePage() {
                     </label>
 
                     {isChecked && selected && (
-                      <div className="mt-3 space-y-2.5 border-t border-blue-200/70 pt-3">
+                      <div className="mt-3 space-y-2.5 border-t border-[var(--border-subtle)] pt-3">
                         <select
                           value={selected.level}
                           onChange={(e) =>
@@ -1607,21 +1464,31 @@ export default function ProfilePage() {
                               },
                             }))
                           }
-                          className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800"
+                          className="w-full rounded-lg border px-2.5 py-1.5 text-xs"
                         >
-                          <option value="BEGINNER">ระดับปัจจุบัน: Beginner</option>
-                          <option value="INTERMEDIATE">
-                            ระดับปัจจุบัน: Intermediate
+                          <option value="BEGINNER">
+                            {t("ระดับปัจจุบัน: Beginner", "Current Level: Beginner")}
                           </option>
-                          <option value="ADVANCED">ระดับปัจจุบัน: Advanced</option>
+                          <option value="INTERMEDIATE">
+                            {t(
+                              "ระดับปัจจุบัน: Intermediate",
+                              "Current Level: Intermediate"
+                            )}
+                          </option>
+                          <option value="ADVANCED">
+                            {t("ระดับปัจจุบัน: Advanced", "Current Level: Advanced")}
+                          </option>
                         </select>
 
                         <div>
                           <label
                             htmlFor={`learn-subtopic-${skill.id}`}
-                            className="block text-[11px] font-semibold text-slate-700"
+                            className="block text-[11px] font-semibold text-[var(--text-secondary)]"
                           >
-                            หัวข้อย่อยที่อยากเรียน (Sub-topic)
+                            {t(
+                              "หัวข้อย่อยที่อยากเรียน (Sub-topic)",
+                              "Target Sub-topics"
+                            )}
                           </label>
                           <input
                             id={`learn-subtopic-${skill.id}`}
@@ -1636,15 +1503,21 @@ export default function ProfilePage() {
                                 },
                               }))
                             }
-                            placeholder="เช่น React / Next.js, Tailwind CSS หรือพิมพ์หัวข้อที่อยากถาม..."
-                            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 outline-none focus:border-blue-900"
+                            placeholder={t(
+                              "เช่น React / Next.js, Tailwind CSS หรือพิมพ์หัวข้อที่อยากถาม...",
+                              "e.g. React / Next.js, Tailwind CSS, or your specific topic..."
+                            )}
+                            className="mt-1 w-full rounded-lg border px-2.5 py-1.5 text-xs"
                           />
                         </div>
 
                         {presets.length > 0 && (
                           <div>
-                            <span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                              หัวข้อย่อยแนะนำ (คลิกเพื่อเลือก/เอาออก)
+                            <span className="block text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                              {t(
+                                "หัวข้อย่อยแนะนำ (คลิกเพื่อเลือก/เอาออก)",
+                                "Suggested Sub-topics (click to toggle)"
+                              )}
                             </span>
                             <div className="mt-1.5 flex flex-wrap gap-1.5">
                               {presets.map((preset) => {
@@ -1660,8 +1533,8 @@ export default function ProfilePage() {
                                     }
                                     className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
                                       isActive
-                                        ? "border-blue-900 bg-blue-900 font-semibold text-white"
-                                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-white"
+                                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                                     }`}
                                   >
                                     {isActive ? `✓ ${preset}` : `+ ${preset}`}
@@ -1680,339 +1553,107 @@ export default function ProfilePage() {
         </section>
 
         {/* Save Button */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <span className="text-xs text-slate-500">
-            การบันทึกโปรไฟล์จะไม่ลบผลคะแนน Verified Skill ที่คุณสอบผ่านแล้ว
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
+          <span className="text-xs text-[var(--text-muted)]">
+            {t(
+              "การบันทึกโปรไฟล์จะไม่ลบผลคะแนน Verified Skill ที่คุณสอบผ่านแล้ว",
+              "Saving your profile preserves all Verified Skill quiz results you have passed."
+            )}
           </span>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
-            <span>{saving ? "กำลังบันทึก..." : "บันทึกโปรไฟล์ (Save Profile)"}</span>
+            <span>
+              {saving
+                ? t("กำลังบันทึก...", "Saving...")
+                : t("บันทึกโปรไฟล์", "Save Profile")}
+            </span>
           </button>
         </div>
       </form>
 
-      {/* Collapsible Panel: Skill Request & Community Voting */}
-      <section
-        id="skill-requests-panel"
-        className="rounded-2xl border border-amber-200 bg-white shadow-xs"
-      >
-        <button
-          type="button"
-          aria-expanded={requestPanelOpen}
-          onClick={() => setRequestPanelOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-3 rounded-2xl px-6 py-4 text-left transition-colors hover:bg-amber-50/50"
-        >
+      {/* Compact Callout Card Linking to Dedicated /request-skill Page */}
+      <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xs">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
+              <Sparkles className="h-5 w-5" />
+            </span>
             <div>
-              <div className="text-sm font-bold text-slate-900">
-                เสนอ/โหวตเพิ่มทักษะใหม่ (Demand-Triggered &ge;{" "}
-                {demandThreshold} โหวต)
-              </div>
-              <p className="mt-0.5 text-xs text-slate-600">
-                เสนอทักษะใหม่หรือโหวตคำขอที่มีอยู่ — เมื่อครบ{" "}
-                <strong>{demandThreshold} คน</strong> ระบบจะส่งให้ Admin พิจารณาเปิดทักษะ/แบบทดสอบ (
-                {skillRequests.filter((r) => r.status === "PENDING").length} คำขอที่รอโหวต)
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                {t(
+                  "ต้องการเพิ่มหมวดทักษะใหม่? ไปที่หน้า เสนอทักษะใหม่",
+                  "Need a New Skill Category? Visit the Request Skill Page"
+                )}
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {t(
+                  "เสนอหมวดทักษะใหม่หรือร่วมโหวต +1 ให้เพื่อนนักศึกษาในหน้าเฉพาะ — เมื่อครบ 3 โหวต แอดมินจะพิจารณาเปิดแท็กและแบบทดสอบให้",
+                  "Propose new skill tags or upvote community requests on our dedicated board — 3 votes send a request to Admin review."
+                )}
               </p>
             </div>
           </div>
-          {requestPanelOpen ? (
-            <ChevronUp className="h-5 w-5 shrink-0 text-slate-500" />
-          ) : (
-            <ChevronDown className="h-5 w-5 shrink-0 text-slate-500" />
-          )}
-        </button>
-
-        {requestPanelOpen && (
-          <div className="space-y-5 border-t border-amber-100 px-6 py-5">
-            {requestError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800"
-              >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-                <span>{requestError}</span>
-              </div>
-            )}
-
-            {requestSuccess && (
-              <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                <span>{requestSuccess}</span>
-              </div>
-            )}
-
-            {matchedHint && (
-              <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-950">
-                <div className="font-bold text-blue-900">
-                  พบทักษะมาตรฐานที่ตรงกัน: {matchedHint.tag.name}
-                  {matchedHint.tag.nameTh ? ` (${matchedHint.tag.nameTh})` : ""}
-                </div>
-                <p className="mt-1 text-blue-900">{matchedHint.message}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectMatchedExistingTag("LEARN")}
-                    className="rounded-lg bg-blue-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800"
-                  >
-                    เลือกเรียน &quot;{matchedHint.tag.name}&quot; ทันที (LEARN)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectMatchedExistingTag("TEACH")}
-                    className="rounded-lg border border-teal-700 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
-                  >
-                    เลือกสอน &quot;{matchedHint.tag.name}&quot; (TEACH)
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="grid gap-6 lg:grid-cols-2">
-              {/* Pending & Recently Approved Requests */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                  รายการทักษะที่มีนักศึกษาเสนอและรอโหวต
-                </h3>
-                {skillRequests.length === 0 ? (
-                  <p className="mt-3 rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-                    ยังไม่มีคำขอเพิ่มทักษะใหม่ในขณะนี้ — เป็นคนแรกที่เสนอได้ทางด้านขวา
-                  </p>
-                ) : (
-                  <div className="mt-3 space-y-2.5">
-                    {skillRequests.map((req) => {
-                      const progressPercent = Math.min(
-                        100,
-                        Math.round((req.requestCount / demandThreshold) * 100)
-                      );
-                      const isPending = req.status === "PENDING";
-
-                      return (
-                        <div
-                          key={req.id}
-                          className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-xs font-bold text-slate-900">
-                                  {req.displayName}
-                                </span>
-                                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-medium text-slate-700">
-                                  {req.category.nameTh ?? req.category.name}
-                                </span>
-                                {req.status !== "PENDING" && (
-                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
-                                    {req.status === "APPROVED"
-                                      ? "อนุมัติแล้ว"
-                                      : "รวมเข้าหมวดหลักแล้ว"}
-                                  </span>
-                                )}
-                              </div>
-                              {req.nameTh && (
-                                <div className="text-[11px] text-slate-600">
-                                  {req.nameTh}
-                                </div>
-                              )}
-                              {req.description && (
-                                <p className="mt-1 text-[11px] text-slate-600">
-                                  {req.description}
-                                </p>
-                              )}
-                            </div>
-
-                            {isPending && (
-                              <button
-                                type="button"
-                                disabled={votingRequestId === req.id}
-                                onClick={() => handleToggleVoteRequest(req.id)}
-                                className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
-                                  req.hasVoted
-                                    ? "border-blue-900 bg-blue-900 text-white hover:bg-blue-800"
-                                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
-                                }`}
-                              >
-                                <ThumbsUp className="h-3 w-3" />
-                                <span>
-                                  {req.hasVoted ? "โหวตแล้ว" : "+1 Vote"}
-                                </span>
-                              </button>
-                            )}
-                          </div>
-
-                          {isPending && (
-                            <div className="mt-2.5">
-                              <div className="flex items-center justify-between text-[11px] text-slate-600">
-                                <span>
-                                  {req.requestCount} / {demandThreshold}{" "}
-                                  คนเพื่อส่งให้ Admin พิจารณา
-                                </span>
-                                {req.thresholdReached && (
-                                  <span className="font-semibold text-emerald-700">
-                                    ครบเกณฑ์แล้ว
-                                  </span>
-                                )}
-                              </div>
-                              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
-                                <div
-                                  className={`h-full rounded-full transition-all ${
-                                    req.thresholdReached
-                                      ? "bg-emerald-600"
-                                      : "bg-blue-900"
-                                  }`}
-                                  style={{ width: `${progressPercent}%` }}
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Propose New Skill Form */}
-              <form
-                onSubmit={handleSubmitSkillRequest}
-                className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/50 p-4"
-              >
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  เสนอเพิ่มทักษะใหม่ (Propose New Skill)
-                </h3>
-
-                <div>
-                  <label
-                    htmlFor="req-displayName"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    ชื่อทักษะ (ภาษาอังกฤษ) *
-                  </label>
-                  <input
-                    id="req-displayName"
-                    type="text"
-                    required
-                    value={reqDisplayName}
-                    onChange={(e) => setReqDisplayName(e.target.value)}
-                    placeholder="เช่น Docker & Kubernetes, Cybersecurity"
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="req-nameTh"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    ชื่อภาษาไทย (ไม่บังคับ)
-                  </label>
-                  <input
-                    id="req-nameTh"
-                    type="text"
-                    value={reqNameTh}
-                    onChange={(e) => setReqNameTh(e.target.value)}
-                    placeholder="เช่น ความปลอดภัยไซเบอร์เบื้องต้น"
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="req-categoryId"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    หมวดหมู่ (Category) *
-                  </label>
-                  <select
-                    id="req-categoryId"
-                    required
-                    value={reqCategoryId}
-                    onChange={(e) => setReqCategoryId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name} {cat.nameTh ? `(${cat.nameTh})` : ""}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="req-description"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    รายละเอียด / หัวข้อที่อยากแลกเปลี่ยน
-                  </label>
-                  <textarea
-                    id="req-description"
-                    rows={2}
-                    value={reqDescription}
-                    onChange={(e) => setReqDescription(e.target.value)}
-                    placeholder="อธิบายแนวทางการติว/เรียนรู้ (งดรับจ้างทำการบ้านหรือข้อสอบ)..."
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-blue-900"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submittingRequest}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-60"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>
-                    {submittingRequest
-                      ? "กำลังส่งคำขอ..."
-                      : "ส่งคำเสนอทักษะใหม่ (+1 Vote)"}
-                  </span>
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
+          <Link
+            href="/request-skill"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)]"
+          >
+            <span>
+              {t("ไปที่หน้า เสนอทักษะใหม่", "Go to Request Skill")}
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </section>
 
       {/* Recent Quiz Attempts Summary */}
       {user.quizAttempts.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-base font-bold text-slate-900">
-            ประวัติการทดสอบยืนยันสกิลล่าสุด (Recent Skill Quiz Attempts)
+        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+          <h2 className="text-base font-bold text-[var(--text-primary)]">
+            {t(
+              "ประวัติการทดสอบยืนยันสกิลล่าสุด",
+              "Recent Skill Quiz Attempts"
+            )}
           </h2>
-          <div className="mt-3 divide-y divide-slate-100">
+          <div className="mt-3 divide-y divide-[var(--border-subtle)]">
             {user.quizAttempts.map((attempt) => (
               <div
                 key={attempt.id}
                 className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
               >
                 <div>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     {attempt.skillTag.name}
                   </span>{" "}
-                  <span className="text-slate-500">
-                    ({new Date(attempt.submittedAt).toLocaleString("th-TH")})
+                  <span className="text-[var(--text-muted)]">
+                    (
+                    {new Date(attempt.submittedAt).toLocaleString(
+                      lang === "en" ? "en-US" : "th-TH"
+                    )}
+                    )
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-semibold ${
                       attempt.passed
-                        ? "bg-emerald-50 text-emerald-800"
-                        : "bg-slate-100 text-slate-700"
+                        ? "bg-emerald-500/15 text-emerald-500"
+                        : "bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                     }`}
                   >
                     {attempt.scorePercent}% •{" "}
-                    {attempt.passed ? "ผ่าน (Auto-Approved)" : "ยังไม่ผ่าน"}
+                    {attempt.passed
+                      ? t("ผ่าน (Auto-Approved)", "Passed (Auto-Approved)")
+                      : t("ยังไม่ผ่าน", "Not Passed")}
                   </span>
                   <Link
                     href={`/quiz/${attempt.skillTag.slug}`}
-                    className="font-semibold text-blue-900 hover:underline"
+                    className="font-semibold text-[var(--accent-secondary)] hover:underline"
                   >
-                    สอบอีกครั้ง
+                    {t("สอบอีกครั้ง", "Retake")}
                   </Link>
                 </div>
               </div>

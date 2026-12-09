@@ -19,6 +19,8 @@ import {
   Video,
   XCircle,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
+import type { AppLanguage } from "@/lib/i18n";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
 type SessionStatus =
@@ -121,10 +123,10 @@ function toDateKey(dateInput: string | Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function formatDateHeader(dateKey: string): string {
+function formatDateHeader(dateKey: string, lang: AppLanguage): string {
   const [y, m, d] = dateKey.split("-").map(Number);
   const date = new Date(y, (m || 1) - 1, d || 1);
-  return date.toLocaleDateString("en-GB", {
+  return date.toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -144,9 +146,9 @@ function formatTimeRange(isoStart: string, durationMin: number): string {
   return `${fmt(start)} – ${fmt(end)}`;
 }
 
-const WEEKDAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 export default function SessionsPage() {
+  const { lang, t } = usePreferences();
+
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [unauthenticated, setUnauthenticated] = useState(false);
@@ -159,6 +161,11 @@ export default function SessionsPage() {
   });
   const [busySessionId, setBusySessionId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
+
+  const weekdayHeaders =
+    lang === "th"
+      ? ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"]
+      : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const loadSessions = useCallback(async () => {
     setLoading(true);
@@ -175,17 +182,25 @@ export default function SessionsPage() {
         error?: string;
       };
       if (!res.ok) {
-        setError(data.error ?? "Unable to load sessions.");
+        setError(
+          data.error ??
+            t("ไม่สามารถโหลดรายการนัดหมายได้", "Unable to load sessions.")
+        );
         return;
       }
       setUnauthenticated(false);
       setSessions(data.sessions ?? []);
     } catch {
-      setError("Network error while loading your sessions.");
+      setError(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะโหลดตารางนัดหมาย",
+          "Network error while loading your sessions."
+        )
+      );
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadSessions();
@@ -206,17 +221,28 @@ export default function SessionsPage() {
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setError(data.error ?? "Failed to update session.");
+        setError(
+          data.error ??
+            t("ไม่สามารถอัปเดตสถานะนัดหมายได้", "Failed to update session.")
+        );
         return;
       }
       setActionMessage(
         action === "ACCEPT"
-          ? "Session confirmed! Check-in and chat are now active."
-          : "Session cancelled."
+          ? t(
+              "ยืนยันนัดหมายแล้ว! สามารถเข้าห้องแชทและเช็คอินได้ทันที",
+              "Session confirmed! Check-in and chat are now active."
+            )
+          : t("ยกเลิกนัดหมายเรียบร้อยแล้ว", "Session cancelled.")
       );
       await loadSessions();
     } catch {
-      setError("Network error while updating session.");
+      setError(
+        t(
+          "เกิดข้อผิดพลาดเครือข่ายขณะอัปเดตนัดหมาย",
+          "Network error while updating session."
+        )
+      );
     } finally {
       setBusySessionId(null);
     }
@@ -311,7 +337,7 @@ export default function SessionsPage() {
   if (loading) {
     return (
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--card-shadow)]">
           <div className="h-6 w-56 animate-pulse rounded bg-slate-200" />
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             <div className="h-44 animate-pulse rounded-xl bg-slate-100" />
@@ -325,29 +351,31 @@ export default function SessionsPage() {
   if (unauthenticated) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-800">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
             <Calendar className="h-7 w-7" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-slate-900">
-            My Sessions &amp; Schedule Calendar
+          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
+            {t("ตารางนัดหมาย & ปฏิทินการเรียน", "My Sessions & Schedule Calendar")}
           </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            เข้าสู่ระบบด้วยบัญชีนักศึกษา RMUTP เพื่อดูตารางนัดหมายพี่สอนน้อง แชท
-            เช็คอิน และให้คะแนนรีวิวใน {BRAND_NAME}
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            {t(
+              `เข้าสู่ระบบด้วยบัญชีนักศึกษา RMUTP เพื่อดูตารางนัดหมายพี่สอนน้อง แชท เช็คอิน และให้คะแนนรีวิวใน ${BRAND_NAME}`,
+              `Sign in with your RMUTP student account to manage peer mentoring sessions, live chat, check-ins, and reviews on ${BRAND_NAME}.`
+            )}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1e3a8a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-900"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
             >
-              Sign In / เข้าสู่ระบบ
+              {t("เข้าสู่ระบบ", "Sign In")}
             </Link>
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
             >
-              Create Account
+              {t("สมัครสมาชิก", "Create Account")}
             </Link>
           </div>
         </div>
@@ -356,17 +384,17 @@ export default function SessionsPage() {
   }
 
   const tabs: Array<{ id: FilterTab; label: string; count: number }> = [
-    { id: "ALL", label: "All / ทั้งหมด", count: counts.ALL },
-    { id: "PENDING", label: "Pending / รอยืนยัน", count: counts.PENDING },
+    { id: "ALL", label: t("ทั้งหมด", "All"), count: counts.ALL },
+    { id: "PENDING", label: t("รอยืนยัน", "Pending"), count: counts.PENDING },
     {
       id: "ACCEPTED",
-      label: "Upcoming / Accepted",
+      label: t("ยืนยันแล้ว", "Upcoming / Accepted"),
       count: counts.ACCEPTED,
     },
-    { id: "COMPLETED", label: "Completed / เสร็จสิ้น", count: counts.COMPLETED },
+    { id: "COMPLETED", label: t("เสร็จสิ้น", "Completed"), count: counts.COMPLETED },
     {
       id: "CANCELLED_OR_NO_SHOW",
-      label: "Cancelled / No-Show",
+      label: t("ยกเลิก / ไม่มาตามนัด", "Cancelled / No-Show"),
       count: counts.CANCELLED_OR_NO_SHOW,
     },
   ];
@@ -374,26 +402,29 @@ export default function SessionsPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:flex-row sm:items-center">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
-            <Calendar className="h-3.5 w-3.5" />
-            {BRAND_NAME} Schedule
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+            <Calendar className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+            {t(`ตารางนัดหมาย ${BRAND_NAME}`, `${BRAND_NAME} Schedule`)}
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-            My Sessions &amp; Calendar / ตารางนัดหมายของฉัน
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            {t("ตารางนัดหมายของฉัน", "My Sessions & Calendar")}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            จัดการนัดหมายเรียนรู้ร่วมกัน ยืนยันการเช็คอิน แชทนัดหมาย และประเมินผลหลังเรียน
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            {t(
+              "จัดการนัดหมายเรียนรู้ร่วมกัน ยืนยันการเช็คอิน แชทนัดหมาย และประเมินผลหลังเรียน",
+              "Manage peer learning appointments, confirm check-ins, coordinate in chat, and submit post-session reviews."
+            )}
           </p>
         </div>
 
         <Link
           href="/match"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-900"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
         >
           <Sparkles className="h-4 w-4" />
-          Find &amp; Book Mentor
+          {t("ค้นหาและนัดหมายติวเตอร์", "Find & Book Mentor")}
         </Link>
       </div>
 
@@ -401,8 +432,16 @@ export default function SessionsPage() {
       <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 sm:text-sm">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
         <div>
-          <span className="font-semibold">Learning-Only Integrity Pledge: </span>
-          {ACADEMIC_INTEGRITY_PLEDGE}
+          <span className="font-semibold">
+            {t(
+              "คำมั่นสัญญาความซื่อสัตย์ทางวิชาการ (Learning-Only): ",
+              "Learning-Only Integrity Pledge: "
+            )}
+          </span>
+          {t(
+            "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
+            ACADEMIC_INTEGRITY_PLEDGE
+          )}
         </div>
       </div>
 
@@ -422,13 +461,16 @@ export default function SessionsPage() {
         {/* Left Sidebar: Mini Calendar + Upcoming Schedule grouped by date/time */}
         <aside className="space-y-6 lg:col-span-4">
           {/* Mini Calendar */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900">
-                {calendarCursor.toLocaleDateString("en-US", {
-                  month: "long",
-                  year: "numeric",
-                })}
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                {calendarCursor.toLocaleDateString(
+                  lang === "th" ? "th-TH" : "en-US",
+                  {
+                    month: "long",
+                    year: "numeric",
+                  }
+                )}
               </h2>
               <div className="flex items-center gap-1">
                 <button
@@ -439,8 +481,8 @@ export default function SessionsPage() {
                         new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
                     )
                   }
-                  aria-label="Previous month"
-                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                  aria-label={t("เดือนก่อนหน้า", "Previous month")}
+                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -452,16 +494,16 @@ export default function SessionsPage() {
                         new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
                     )
                   }
-                  aria-label="Next month"
-                  className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                  aria-label={t("เดือนถัดไป", "Next month")}
+                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              {WEEKDAY_HEADERS.map((wd) => (
+            <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+              {weekdayHeaders.map((wd) => (
                 <div key={wd} className="py-1">
                   {wd}
                 </div>
@@ -494,12 +536,12 @@ export default function SessionsPage() {
                     }
                     className={`relative flex h-9 flex-col items-center justify-center rounded-lg text-xs font-medium transition ${
                       isSelected
-                        ? "bg-[#1e3a8a] text-white"
+                        ? "bg-[var(--accent-primary)] text-white"
                         : isToday
-                          ? "border border-blue-300 bg-blue-50 text-blue-900"
+                          ? "border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
                           : hasAny
-                            ? "bg-slate-50 text-slate-900 hover:bg-slate-100"
-                            : "text-slate-600 hover:bg-slate-50"
+                            ? "bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                     }`}
                   >
                     <span>{cell.dayNumber}</span>
@@ -508,21 +550,23 @@ export default function SessionsPage() {
                         {hasAccepted && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isSelected ? "bg-teal-300" : "bg-teal-600"
+                              isSelected ? "bg-teal-300" : "bg-teal-500"
                             }`}
                           />
                         )}
                         {hasPending && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isSelected ? "bg-amber-300" : "bg-amber-500"
+                              isSelected ? "bg-amber-300" : "bg-amber-400"
                             }`}
                           />
                         )}
                         {!hasAccepted && !hasPending && (
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              isSelected ? "bg-slate-200" : "bg-slate-400"
+                              isSelected
+                                ? "bg-white/80"
+                                : "bg-[var(--text-muted)]"
                             }`}
                           />
                         )}
@@ -534,39 +578,48 @@ export default function SessionsPage() {
             </div>
 
             {selectedDateKey && (
-              <div className="mt-3 flex items-center justify-between rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900">
-                <span>Filtered: {formatDateHeader(selectedDateKey)}</span>
+              <div className="mt-3 flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--text-primary)]">
+                <span>
+                  {t("กรองวันที่:", "Filtered:")}{" "}
+                  {formatDateHeader(selectedDateKey, lang)}
+                </span>
                 <button
                   type="button"
                   onClick={() => setSelectedDateKey(null)}
-                  className="font-semibold underline hover:text-blue-700"
+                  className="font-semibold text-[var(--accent-secondary)] underline hover:text-[var(--accent-primary-hover)]"
                 >
-                  Clear
+                  {t("ล้างตัวกรอง", "Clear")}
                 </button>
               </div>
             )}
           </section>
 
           {/* Upcoming Schedule grouped by date/time */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <Clock className="h-4 w-4 text-teal-700" />
-              Upcoming Schedule
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
+              <Clock className="h-4 w-4 text-teal-600" />
+              {t("ตารางนัดหมายที่กำลังจะถึง", "Upcoming Schedule")}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Pending &amp; accepted sessions grouped by date
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              {t(
+                "นัดหมายที่รอยืนยันและยืนยันแล้ว แยกตามวันเวลา",
+                "Pending & accepted sessions grouped by date"
+              )}
             </p>
 
             {groupedSchedule.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
-                No upcoming pending or accepted sessions.
+              <p className="mt-4 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
+                {t(
+                  "ยังไม่มีนัดหมายที่รอยืนยันหรือกำลังจะถึง",
+                  "No upcoming pending or accepted sessions."
+                )}
               </p>
             ) : (
               <div className="mt-4 space-y-4">
                 {groupedSchedule.map(([dateKey, items]) => (
                   <div key={dateKey}>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      {formatDateHeader(dateKey)}
+                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                      {formatDateHeader(dateKey, lang)}
                     </div>
                     <div className="mt-1.5 space-y-2">
                       {items.map((item) => {
@@ -579,10 +632,10 @@ export default function SessionsPage() {
                           <Link
                             key={item.id}
                             href={`/sessions/${item.id}`}
-                            className="block rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-300 hover:bg-blue-50/40"
+                            className="block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 transition hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)]"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-slate-900">
+                              <span className="text-xs font-semibold text-[var(--text-primary)]">
                                 {formatTimeRange(
                                   item.scheduledStart,
                                   item.durationMin
@@ -591,18 +644,24 @@ export default function SessionsPage() {
                               <span
                                 className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusInfo.className}`}
                               >
-                                {statusInfo.label}
+                                {lang === "th"
+                                  ? statusInfo.labelTh
+                                  : statusInfo.label}
                               </span>
                             </div>
-                            <div className="mt-1 text-xs font-medium text-blue-900">
-                              {item.skillTag.name}
+                            <div className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
+                              {lang === "th" && item.skillTag.nameTh
+                                ? `${item.skillTag.nameTh} (${item.skillTag.name})`
+                                : item.skillTag.name}
                             </div>
-                            <div className="mt-0.5 flex items-center justify-between text-[11px] text-slate-600">
+                            <div className="mt-0.5 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
                               <span className="truncate">
-                                with {partner.displayName}
+                                {t("กับ", "with")} {partner.displayName}
                               </span>
-                              <span className="ml-2 shrink-0 font-medium text-slate-500">
-                                {item.mode}
+                              <span className="ml-2 shrink-0 font-medium text-[var(--text-muted)]">
+                                {item.mode === "ONLINE"
+                                  ? t("ออนไลน์", "ONLINE")
+                                  : t("ออนไซต์", "ONSITE")}
                               </span>
                             </div>
                           </Link>
@@ -619,7 +678,7 @@ export default function SessionsPage() {
         {/* Right Main Column: Status Filter Tabs + Session Cards */}
         <section className="space-y-4 lg:col-span-8">
           {/* Tabs */}
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--card-shadow)]">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -629,8 +688,8 @@ export default function SessionsPage() {
                   onClick={() => setActiveTab(tab.id)}
                   className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                     active
-                      ? "bg-[#1e3a8a] text-white shadow-xs"
-                      : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                      ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                      : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -638,7 +697,7 @@ export default function SessionsPage() {
                     className={`rounded-full px-2 py-0.5 text-[11px] ${
                       active
                         ? "bg-white/20 text-white"
-                        : "bg-slate-200 text-slate-700"
+                        : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                     }`}
                   >
                     {tab.count}
@@ -650,31 +709,37 @@ export default function SessionsPage() {
 
           {/* Session List */}
           {filteredSessions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
-              <Users className="mx-auto h-10 w-10 text-slate-400" />
-              <h3 className="mt-3 text-base font-semibold text-slate-900">
-                No sessions match this filter
+            <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center shadow-[var(--card-shadow)]">
+              <Users className="mx-auto h-10 w-10 text-[var(--text-muted)]" />
+              <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+                {t("ไม่พบนัดหมายที่ตรงกับตัวกรอง", "No sessions match this filter")}
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
                 {selectedDateKey
-                  ? "Try clearing the selected calendar date or switch status tabs."
-                  : "Browse verified CS mentors and book your first peer learning session."}
+                  ? t(
+                      "ลองล้างตัวกรองวันที่บนปฏิทิน หรือสลับแท็บสถานะด้านบน",
+                      "Try clearing the selected calendar date or switch status tabs."
+                    )
+                  : t(
+                      "ค้นหาติวเตอร์ที่ผ่านการยืนยันทักษะและนัดหมายเรียนครั้งแรกได้เลย",
+                      "Browse verified CS mentors and book your first peer learning session."
+                    )}
               </p>
               <div className="mt-5 flex justify-center gap-3">
                 {selectedDateKey && (
                   <button
                     type="button"
                     onClick={() => setSelectedDateKey(null)}
-                    className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                   >
-                    Clear Date Filter
+                    {t("ล้างตัวกรองวันที่", "Clear Date Filter")}
                   </button>
                 )}
                 <Link
                   href="/match"
-                  className="rounded-xl bg-[#1e3a8a] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-900"
+                  className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
                 >
-                  Browse Mentors
+                  {t("ค้นหาติวเตอร์", "Browse Mentors")}
                 </Link>
               </div>
             </div>
@@ -699,7 +764,7 @@ export default function SessionsPage() {
                 return (
                   <article
                     key={session.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300"
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] transition hover:border-[var(--border-strong)]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1">
@@ -707,7 +772,9 @@ export default function SessionsPage() {
                           <span
                             className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.className}`}
                           >
-                            {statusMeta.label} · {statusMeta.labelTh}
+                            {lang === "th"
+                              ? statusMeta.labelTh
+                              : statusMeta.label}
                           </span>
 
                           <span
@@ -718,79 +785,93 @@ export default function SessionsPage() {
                             }`}
                           >
                             {session.myRole === "MENTOR"
-                              ? "Role: Mentor (พี่เลี้ยง)"
-                              : "Role: Learner (ผู้เรียน)"}
+                              ? t("บทบาท: พี่เลี้ยง (Mentor)", "Role: Mentor")
+                              : t("บทบาท: ผู้เรียน (Learner)", "Role: Learner")}
                           </span>
 
-                          <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
                             {session.mode === "ONLINE" ? (
-                              <Video className="h-3.5 w-3.5 text-blue-700" />
+                              <Video className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                             ) : (
-                              <MapPin className="h-3.5 w-3.5 text-teal-700" />
+                              <MapPin className="h-3.5 w-3.5 text-teal-600" />
                             )}
-                            {session.mode}
+                            {session.mode === "ONLINE"
+                              ? t("ออนไลน์ (Online)", "ONLINE")
+                              : t("ออนไซต์ (On-Site)", "ONSITE")}
                           </span>
                         </div>
 
-                        <h3 className="pt-1 text-lg font-bold text-slate-900">
-                          {session.skillTag.name}
+                        <h3 className="pt-1 text-lg font-bold text-[var(--text-primary)]">
+                          {lang === "th" && session.skillTag.nameTh
+                            ? session.skillTag.nameTh
+                            : session.skillTag.name}
                           {session.skillTag.nameTh && (
-                            <span className="ml-2 text-sm font-normal text-slate-500">
-                              ({session.skillTag.nameTh})
+                            <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">
+                              ({lang === "th"
+                                ? session.skillTag.name
+                                : session.skillTag.nameTh})
                             </span>
                           )}
                         </h3>
                       </div>
 
-                      <div className="text-right text-xs text-slate-600">
-                        <div className="font-semibold text-slate-900">
-                          {formatDateHeader(toDateKey(session.scheduledStart))}
+                      <div className="text-right text-xs text-[var(--text-secondary)]">
+                        <div className="font-semibold text-[var(--text-primary)]">
+                          {formatDateHeader(
+                            toDateKey(session.scheduledStart),
+                            lang
+                          )}
                         </div>
                         <div className="mt-0.5 flex items-center justify-end gap-1">
-                          <Clock className="h-3.5 w-3.5 text-slate-400" />
+                          <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                           {formatTimeRange(
                             session.scheduledStart,
                             session.durationMin
                           )}{" "}
-                          ({session.durationMin}m)
+                          ({session.durationMin} {t("นาที", "m")})
                         </div>
                       </div>
                     </div>
 
                     {/* Partner & Location Details */}
-                    <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3.5 text-xs sm:grid-cols-2">
+                    <div className="mt-4 grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-xs sm:grid-cols-2">
                       <div>
-                        <div className="font-medium text-slate-500">
+                        <div className="font-medium text-[var(--text-muted)]">
                           {session.myRole === "MENTOR"
-                            ? "Learner / ผู้ขอเรียน"
-                            : "Mentor / พี่เลี้ยง"}
+                            ? t("ผู้ขอเรียน (Learner)", "Learner")
+                            : t("พี่เลี้ยง (Mentor)", "Mentor")}
                         </div>
-                        <div className="mt-0.5 font-semibold text-slate-900">
+                        <div className="mt-0.5 font-semibold text-[var(--text-primary)]">
                           {partner.displayName}
                         </div>
-                        <div className="mt-0.5 text-slate-600">
-                          {partner.major} · Year {partner.yearLevel} · ★{" "}
-                          {partner.avgRating.toFixed(1)} (
-                          {Math.round(partner.punctualityScore)}% punctual)
+                        <div className="mt-0.5 text-[var(--text-secondary)]">
+                          {partner.major} · {t("ชั้นปีที่", "Year")}{" "}
+                          {partner.yearLevel} · ★ {partner.avgRating.toFixed(1)}{" "}
+                          ({Math.round(partner.punctualityScore)}%{" "}
+                          {t("ตรงต่อเวลา", "punctual")})
                         </div>
                       </div>
 
                       <div>
-                        <div className="font-medium text-slate-500">
+                        <div className="font-medium text-[var(--text-muted)]">
                           {session.mode === "ONLINE"
-                            ? "Meeting Link / ลิงก์ออนไลน์"
-                            : "Campus Spot / สถานที่นัดพบ"}
+                            ? t("ลิงก์ห้องเรียนออนไลน์", "Meeting Link")
+                            : t("สถานที่นัดพบบนวิทยาเขต", "Campus Spot")}
                         </div>
-                        <div className="mt-0.5 break-all font-medium text-slate-800">
-                          {session.locationOrLink || "To be confirmed in room"}
+                        <div className="mt-0.5 break-all font-medium text-[var(--text-primary)]">
+                          {session.locationOrLink ||
+                            t(
+                              "รอตกลงเพิ่มเติมในห้องแชท",
+                              "To be confirmed in room"
+                            )}
                         </div>
                       </div>
                     </div>
 
                     {session.topicNote && (
-                      <p className="mt-3 text-sm text-slate-700">
-                        <span className="font-semibold text-slate-800">
-                          Topic:{" "}
+                      <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {t("หัวข้อที่เรียน:", "Topic:")}{" "}
                         </span>
                         {session.topicNote}
                       </p>
@@ -800,41 +881,45 @@ export default function SessionsPage() {
                     <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
                       {session.status === "ACCEPTED" ||
                       session.status === "COMPLETED" ? (
-                        <div className="inline-flex items-center gap-2 text-slate-600">
-                          <UserCheck className="h-3.5 w-3.5 text-teal-700" />
+                        <div className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
+                          <UserCheck className="h-3.5 w-3.5 text-teal-600" />
                           <span>
-                            You:{" "}
+                            {t("คุณ:", "You:")}{" "}
                             <strong
                               className={
                                 myCheckedIn
-                                  ? "text-emerald-700"
-                                  : "text-slate-500"
+                                  ? "text-emerald-600"
+                                  : "text-[var(--text-muted)]"
                               }
                             >
-                              {myCheckedIn ? "Checked In ✓" : "Not yet"}
+                              {myCheckedIn
+                                ? t("เช็คอินแล้ว ✓", "Checked In ✓")
+                                : t("ยังไม่เช็คอิน", "Not yet")}
                             </strong>
                           </span>
                           <span>·</span>
                           <span>
-                            Partner:{" "}
+                            {t("คู่เรียน:", "Partner:")}{" "}
                             <strong
                               className={
                                 partnerCheckedIn
-                                  ? "text-emerald-700"
-                                  : "text-slate-500"
+                                  ? "text-emerald-600"
+                                  : "text-[var(--text-muted)]"
                               }
                             >
-                              {partnerCheckedIn ? "Checked In ✓" : "Not yet"}
+                              {partnerCheckedIn
+                                ? t("เช็คอินแล้ว ✓", "Checked In ✓")
+                                : t("ยังไม่เช็คอิน", "Not yet")}
                             </strong>
                           </span>
                         </div>
                       ) : null}
 
                       {session.latestMessage && (
-                        <div className="inline-flex max-w-full items-center gap-1.5 truncate text-slate-500">
-                          <MessageSquare className="h-3.5 w-3.5 shrink-0 text-blue-700" />
+                        <div className="inline-flex max-w-full items-center gap-1.5 truncate text-[var(--text-muted)]">
+                          <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[var(--accent-secondary)]" />
                           <span className="truncate">
-                            <strong>
+                            <strong className="text-[var(--text-secondary)]">
                               {session.latestMessage.sender.displayName}:
                             </strong>{" "}
                             {session.latestMessage.content}
@@ -844,7 +929,7 @@ export default function SessionsPage() {
                     </div>
 
                     {/* Action Footer */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
                       <div className="flex flex-wrap items-center gap-2">
                         {session.status === "PENDING" &&
                           session.myRole === "MENTOR" && (
@@ -854,10 +939,12 @@ export default function SessionsPage() {
                               onClick={() =>
                                 void handleQuickAction(session.id, "ACCEPT")
                               }
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-800 disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-500 disabled:opacity-50"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
-                              {isBusy ? "Updating..." : "Accept Session"}
+                              {isBusy
+                                ? t("กำลังอัปเดต...", "Updating...")
+                                : t("ตอบรับนัดหมาย", "Accept Session")}
                             </button>
                           )}
 
@@ -869,10 +956,10 @@ export default function SessionsPage() {
                             onClick={() =>
                               void handleQuickAction(session.id, "CANCEL")
                             }
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                           >
-                            <XCircle className="h-3.5 w-3.5 text-rose-600" />
-                            Cancel
+                            <XCircle className="h-3.5 w-3.5 text-rose-500" />
+                            {t("ยกเลิกนัดหมาย", "Cancel")}
                           </button>
                         )}
 
@@ -886,17 +973,17 @@ export default function SessionsPage() {
                           >
                             <Star className="h-3.5 w-3.5" />
                             {session.hasReviewed
-                              ? "Review Submitted"
-                              : "Ready for Review"}
+                              ? t("ส่งรีวิวแล้ว", "Review Submitted")
+                              : t("พร้อมให้คะแนนรีวิว", "Ready for Review")}
                           </span>
                         )}
                       </div>
 
                       <Link
                         href={`/sessions/${session.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#1e3a8a] px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-900"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
                       >
-                        Open Room &amp; Chat
+                        {t("เข้าห้องนัดหมาย & แชท", "Open Room & Chat")}
                         <ExternalLink className="h-3.5 w-3.5" />
                       </Link>
                     </div>

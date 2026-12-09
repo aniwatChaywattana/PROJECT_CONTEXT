@@ -21,19 +21,18 @@ import {
   Sparkles,
   Star,
   Tag,
-  ThumbsUp,
   UserCheck,
   Users,
   Video,
   X,
 } from "lucide-react";
+import { usePreferences } from "@/components/PreferencesProvider";
 import {
   ACADEMIC_INTEGRITY_PLEDGE,
   AVAILABILITY_SLOTS,
   BRAND_NAME,
   ONSITE_CAMPUS_SPOTS,
   SESSION_DURATION_OPTIONS,
-  SKILL_REQUEST_ADMIN_THRESHOLD,
   getAvailabilityLabel,
   parseJsonArray,
 } from "@/lib/skills";
@@ -91,19 +90,7 @@ interface DynamicCategoryOption {
 
 interface SkillRequestItem {
   id: string;
-  normalizedSlug: string;
-  displayName: string;
-  nameTh: string | null;
-  categoryId: string;
-  description: string;
-  requestCount: number;
   status: "PENDING" | "APPROVED" | "MERGED" | "REJECTED";
-  hasVoted?: boolean;
-  category?: {
-    id: string;
-    name: string;
-    nameTh: string | null;
-  };
 }
 
 interface MentorResult {
@@ -188,31 +175,38 @@ function getDefaultEveningDateTimeLocal(): string {
 
 function getScoreBadgeStyle(score: number): string {
   if (score >= 85) {
-    return "border-teal-300 bg-teal-50 text-teal-900";
+    return "border-emerald-400/40 bg-emerald-500/15 text-emerald-500";
   }
   if (score >= 65) {
-    return "border-blue-300 bg-blue-50 text-blue-900";
+    return "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-secondary)]";
   }
-  return "border-slate-300 bg-slate-100 text-slate-800";
+  return "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]";
 }
 
 function getTrustTierStyle(trustTier: SkillTrustTierEvaluation): string {
   if (trustTier.tier === "PEER_PROVEN") {
-    return "border-emerald-300 bg-emerald-50 text-emerald-900";
+    return "border-emerald-400/40 bg-emerald-500/15 text-emerald-500";
   }
   if (trustTier.tier === "QUIZ_VERIFIED") {
-    return "border-teal-200 bg-teal-50 text-teal-800";
+    return "border-teal-400/35 bg-teal-500/15 text-teal-500";
   }
   if (trustTier.label === "Portfolio-Declared") {
-    return "border-blue-200 bg-blue-50 text-blue-800";
+    return "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-secondary)]";
   }
-  return "border-slate-200 bg-slate-50 text-slate-700";
+  return "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]";
+}
+
+function getSlotLocalizedLabel(slotId: string, lang: "th" | "en"): string {
+  const slot = AVAILABILITY_SLOTS.find((s) => s.id === slotId);
+  if (!slot) return getAvailabilityLabel(slotId);
+  return lang === "en" ? slot.label : slot.labelTh;
 }
 
 function MatchDirectoryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialSkill = searchParams.get("skill") || "";
+  const { lang, t } = usePreferences();
 
   const [currentUser, setCurrentUser] = useState<CurrentUserSummary | null>(null);
   const [skillFilter, setSkillFilter] = useState<string>(initialSkill);
@@ -226,26 +220,11 @@ function MatchDirectoryContent() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Dynamic skills & demand-triggered skill request modal state
+  // Dynamic skills & pending requests count
   const [skillCategories, setSkillCategories] = useState<DynamicCategoryOption[]>([]);
   const [skillsLoading, setSkillsLoading] = useState<boolean>(true);
   const [skillsError, setSkillsError] = useState<string | null>(null);
-  const [skillRequestModalOpen, setSkillRequestModalOpen] = useState<boolean>(false);
   const [skillRequests, setSkillRequests] = useState<SkillRequestItem[]>([]);
-  const [demandThreshold, setDemandThreshold] = useState<number>(
-    SKILL_REQUEST_ADMIN_THRESHOLD
-  );
-  const [requestsLoading, setRequestsLoading] = useState<boolean>(false);
-  const [reqDisplayName, setReqDisplayName] = useState<string>("");
-  const [reqNameTh, setReqNameTh] = useState<string>("");
-  const [reqCategoryId, setReqCategoryId] = useState<string>("");
-  const [reqDescription, setReqDescription] = useState<string>("");
-  const [reqSubmitting, setReqSubmitting] = useState<boolean>(false);
-  const [reqFeedback, setReqFeedback] = useState<{
-    type: "success" | "info" | "error";
-    message: string;
-    matchedTag?: { id: string; slug: string; name: string; nameTh?: string | null };
-  } | null>(null);
 
   // Booking modal state
   const [bookingMentor, setBookingMentor] = useState<MentorResult | null>(null);
@@ -276,8 +255,7 @@ function MatchDirectoryContent() {
           };
           if (active) {
             setSkillsError(
-              errPayload.error ||
-                "ไม่สามารถโหลดรายการทักษะได้ กรุณาลองใหม่อีกครั้ง"
+              errPayload.error || "Unable to load standardized skill catalog."
             );
           }
           return;
@@ -285,19 +263,11 @@ function MatchDirectoryContent() {
         const payload = (await res.json()) as {
           categories?: DynamicCategoryOption[];
           skillRequests?: SkillRequestItem[];
-          demandThreshold?: number;
         };
         if (!active) return;
-        const cats = payload.categories ?? [];
-        setSkillCategories(cats);
-        if (cats.length > 0) {
-          setReqCategoryId((prev) => prev || cats[0].id);
-        }
+        setSkillCategories(payload.categories ?? []);
         if (Array.isArray(payload.skillRequests)) {
           setSkillRequests(payload.skillRequests);
-        }
-        if (typeof payload.demandThreshold === "number") {
-          setDemandThreshold(payload.demandThreshold);
         }
       } catch {
         if (active) {
@@ -312,146 +282,6 @@ function MatchDirectoryContent() {
       active = false;
     };
   }, []);
-
-  const loadSkillRequests = useCallback(async () => {
-    setRequestsLoading(true);
-    try {
-      const res = await fetch("/api/skills/requests", { cache: "no-store" });
-      if (!res.ok) {
-        const errPayload = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        setReqFeedback({
-          type: "error",
-          message:
-            errPayload.error || "ไม่สามารถโหลดรายการคำขอเพิ่มทักษะได้",
-        });
-        return;
-      }
-      const payload = (await res.json()) as {
-        skillRequests?: SkillRequestItem[];
-        requests?: SkillRequestItem[];
-        demandThreshold?: number;
-      };
-      setSkillRequests(payload.skillRequests ?? payload.requests ?? []);
-      if (typeof payload.demandThreshold === "number") {
-        setDemandThreshold(payload.demandThreshold);
-      }
-    } catch {
-      setReqFeedback({
-        type: "error",
-        message: "เกิดข้อผิดพลาดในการโหลดรายการคำขอเพิ่มทักษะ",
-      });
-    } finally {
-      setRequestsLoading(false);
-    }
-  }, []);
-
-  const openSkillRequestModal = () => {
-    setSkillRequestModalOpen(true);
-    setReqFeedback(null);
-    void loadSkillRequests();
-  };
-
-  const handleToggleSkillVote = async (requestId: string) => {
-    setReqFeedback(null);
-    try {
-      const res = await fetch("/api/skills/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ requestId, action: "TOGGLE_VOTE" }),
-      });
-      if (res.status === 401) {
-        setReqFeedback({
-          type: "error",
-          message: "กรุณาเข้าสู่ระบบก่อนกดโหวตคำขอเพิ่มทักษะครับ",
-        });
-        return;
-      }
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-      };
-      if (!res.ok) {
-        throw new Error(payload.error || "ไม่สามารถอัปเดตโหวตได้");
-      }
-      await loadSkillRequests();
-    } catch (err) {
-      setReqFeedback({
-        type: "error",
-        message: err instanceof Error ? err.message : "Vote failed.",
-      });
-    }
-  };
-
-  const handleSubmitSkillRequest = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!reqDisplayName.trim() || !reqCategoryId) return;
-    setReqSubmitting(true);
-    setReqFeedback(null);
-
-    try {
-      const res = await fetch("/api/skills/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          displayName: reqDisplayName.trim(),
-          nameTh: reqNameTh.trim() || undefined,
-          categoryId: reqCategoryId,
-          description: reqDescription.trim() || undefined,
-        }),
-      });
-      if (res.status === 401) {
-        setReqFeedback({
-          type: "error",
-          message: "กรุณาเข้าสู่ระบบก่อนเสนอเพิ่มทักษะใหม่ครับ",
-        });
-        return;
-      }
-      const payload = (await res.json().catch(() => ({}))) as {
-        error?: string;
-        matchedExistingTag?: {
-          id: string;
-          slug: string;
-          name: string;
-          nameTh?: string | null;
-        };
-        message?: string;
-        thresholdReached?: boolean;
-      };
-      if (!res.ok) {
-        throw new Error(payload.error || "ไม่สามารถส่งคำขอเพิ่มทักษะได้");
-      }
-
-      if (payload.matchedExistingTag) {
-        setReqFeedback({
-          type: "info",
-          message:
-            payload.message ||
-            "ทักษะนี้มีอยู่ในหมวดมาตรฐานแล้ว สามารถเลือกกรองได้ทันที",
-          matchedTag: payload.matchedExistingTag,
-        });
-        return;
-      }
-
-      setReqDisplayName("");
-      setReqNameTh("");
-      setReqDescription("");
-      setReqFeedback({
-        type: "success",
-        message: payload.thresholdReached
-          ? "บันทึกคำขอและโหวตแล้ว! ครบเกณฑ์ส่งต่อให้ Admin พิจารณาอนุมัติแล้ว"
-          : "บันทึกคำขอและ +1 โหวตเรียบร้อยแล้ว",
-      });
-      await loadSkillRequests();
-    } catch (err) {
-      setReqFeedback({
-        type: "error",
-        message: err instanceof Error ? err.message : "Submission failed.",
-      });
-    } finally {
-      setReqSubmitting(false);
-    }
-  };
 
   // Load current user once to hydrate profile availability slots
   useEffect(() => {
@@ -521,8 +351,8 @@ function MatchDirectoryContent() {
     void fetchMatches();
   }, [slotsInitialized, fetchMatches]);
 
-  const pendingSkillRequests = useMemo(
-    () => skillRequests.filter((r) => r.status === "PENDING"),
+  const pendingSkillRequestsCount = useMemo(
+    () => skillRequests.filter((r) => r.status === "PENDING").length,
     [skillRequests]
   );
 
@@ -595,21 +425,32 @@ function MatchDirectoryContent() {
 
     if (!learningPledgeAccepted) {
       setBookingError(
-        "กรุณาติ๊กยอมรับข้อตกลงการเรียนรู้ร่วมกัน (Learning-Only Pledge) ก่อนส่งคำขอนัดหมาย"
+        t(
+          "กรุณาติ๊กยอมรับข้อตกลงการเรียนรู้ร่วมกัน (Learning-Only Pledge) ก่อนส่งคำขอนัดหมาย",
+          "Please accept the Learning-Only Pledge before sending your session request."
+        )
       );
       return;
     }
 
     if (detectsHomeworkForHireText(bookingTopic)) {
       setBookingError(
-        "Academic Integrity Guard: หัวข้อการเรียนต้องเป็นการติว/แนะแนว ไม่ใช่การจ้างทำการบ้านหรือทำโปรเจกต์แทน"
+        t(
+          "Academic Integrity Guard: หัวข้อการเรียนต้องเป็นการติว/แนะแนว ไม่ใช่การจ้างทำการบ้านหรือทำโปรเจกต์แทน",
+          "Academic Integrity Guard: Session topics must be for mentoring and learning — never homework-for-hire."
+        )
       );
       return;
     }
 
     const parsedDate = new Date(bookingStart);
     if (!bookingStart || Number.isNaN(parsedDate.getTime())) {
-      setBookingError("กรุณาเลือกวันและเวลาที่ต้องการนัดหมายให้ถูกต้อง");
+      setBookingError(
+        t(
+          "กรุณาเลือกวันและเวลาที่ต้องการนัดหมายให้ถูกต้อง",
+          "Please select a valid date and time."
+        )
+      );
       return;
     }
 
@@ -639,7 +480,11 @@ function MatchDirectoryContent() {
 
       if (!res.ok || !payload.session) {
         throw new Error(
-          payload.error || "Unable to create mentoring session request."
+          payload.error ||
+            t(
+              "ไม่สามารถสร้างคำขอนัดหมายได้",
+              "Unable to create mentoring session request."
+            )
         );
       }
 
@@ -647,7 +492,9 @@ function MatchDirectoryContent() {
       router.push(`/sessions/${payload.session.id}`);
     } catch (err) {
       setBookingError(
-        err instanceof Error ? err.message : "Failed to submit request."
+        err instanceof Error
+          ? err.message
+          : t("ส่งคำขอนัดหมายไม่สำเร็จ", "Failed to submit request.")
       );
     } finally {
       setBookingSubmitting(false);
@@ -659,100 +506,124 @@ function MatchDirectoryContent() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header & Rule-Based Score Formula Legend */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-900">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-secondary)]">
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Deterministic Weighted Matching • Zero AI
+              <span>
+                {t(
+                  "ระบบจับคู่แบบถ่วงน้ำหนักโปร่งใส • Zero AI",
+                  "Deterministic Weighted Matching • Zero AI"
+                )}
+              </span>
             </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Find Your Peer Mentor • จับคู่ติวเตอร์แบบถ่วงน้ำหนัก (0–100)
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              {t(
+                "ค้นหาติวเตอร์ที่ใช่ • จับคู่แบบถ่วงน้ำหนัก (0–100)",
+                "Find Your Peer Mentor • Weighted Matching (0–100)"
+              )}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {BRAND_NAME} คำนวณคะแนนความเหมาะสมของติวเตอร์แบบโปร่งใส 100%
-              ตามเกณฑ์ 4 ด้านโดยไม่ใช้ AI เพื่อจับคู่เพื่อนรุ่นพี่/รุ่นน้องที่สอนตรงสกิล
-              เวลาว่างตรงกัน (ช่วงเย็น &ge; 19:00 น. และเสาร์-อาทิตย์)
-              และผ่านการยืนยันทักษะแล้ว
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              {BRAND_NAME}{" "}
+              {t(
+                "คำนวณคะแนนความเหมาะสมของติวเตอร์แบบโปร่งใส 100% ตามเกณฑ์ 4 ด้านโดยไม่ใช้ AI เพื่อจับคู่เพื่อนรุ่นพี่/รุ่นน้องที่สอนตรงสกิล เวลาว่างตรงกัน (ช่วงเย็น ≥ 19:00 น. และเสาร์-อาทิตย์) และผ่านการยืนยันทักษะแล้ว",
+                "scores mentors transparently using 4 deterministic criteria (zero AI) to match peers with the right skills, overlapping evening/weekend schedules, and verified mastery."
+              )}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:min-w-[440px]">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[11px] font-medium text-slate-500">
-                Skill &amp; Level
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+              <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                {t("ความตรงทักษะ", "Skill Fit")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-blue-900">
+              <div className="mt-0.5 text-base font-bold text-[var(--accent-secondary)]">
                 35 pts
               </div>
-              <div className="text-[10px] text-slate-500">ความตรงทักษะ</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[11px] font-medium text-slate-500">
-                Schedule &amp; Mode
+              <div className="text-[10px] text-[var(--text-muted)]">
+                {t("แท็ก & ระดับ", "Tag & Level")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-teal-700">
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+              <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                {t("เวลา & รูปแบบ", "Schedule & Mode")}
+              </div>
+              <div className="mt-0.5 text-base font-bold text-teal-500">
                 25 pts
               </div>
-              <div className="text-[10px] text-slate-500">เวลาว่างตรงกัน</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[11px] font-medium text-slate-500">
-                Verified Quiz
+              <div className="text-[10px] text-[var(--text-muted)]">
+                {t("เวลาว่างตรงกัน", "Slot Overlap")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-emerald-700">
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+              <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                {t("แบบทดสอบยืนยัน", "Verified Quiz")}
+              </div>
+              <div className="mt-0.5 text-base font-bold text-emerald-500">
                 20 pts
               </div>
-              <div className="text-[10px] text-slate-500">ผ่านแบบทดสอบ</div>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="text-[11px] font-medium text-slate-500">
-                Rating &amp; Punctual
+              <div className="text-[10px] text-[var(--text-muted)]">
+                {t("ผ่าน ≥ 70%", "Passed ≥ 70%")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-amber-700">
+            </div>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+              <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                {t("รีวิว & ตรงเวลา", "Rating & Punctuality")}
+              </div>
+              <div className="mt-0.5 text-base font-bold text-amber-500">
                 20 pts
               </div>
-              <div className="text-[10px] text-slate-500">รีวิว &amp; ตรงเวลา</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                {t("คะแนนจากเพื่อน", "Peer Reviews")}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Filter Panel */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Filter className="h-4 w-4 text-blue-900" />
-            ตัวกรองการจับคู่ (Matching Criteria)
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
+            <Filter className="h-4 w-4 text-[var(--accent-secondary)]" />
+            <span>{t("ตัวกรองการจับคู่", "Matching Criteria")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-[var(--text-muted)]">
               {data
-                ? `พบติวเตอร์ที่ตรงเงื่อนไข ${data.totalCandidates} คน`
-                : "กำลังค้นหา..."}
+                ? t(
+                    `พบติวเตอร์ที่ตรงเงื่อนไข ${data.totalCandidates} คน`,
+                    `Found ${data.totalCandidates} matching mentors`
+                  )
+                : t("กำลังค้นหา...", "Searching...")}
             </div>
-            <button
-              type="button"
-              onClick={openSkillRequestModal}
-              className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-900 shadow-xs transition hover:border-amber-400 hover:bg-amber-100"
+            <Link
+              href="/request-skill"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs transition hover:bg-[var(--accent-soft-hover)]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-              <span>ไม่พบทักษะที่อยากเรียน? เสนอ/โหวตทักษะใหม่</span>
-              {pendingSkillRequests.length > 0 && (
-                <span className="rounded-full bg-amber-200 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
-                  {pendingSkillRequests.length}
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                {t(
+                  "ไม่พบทักษะที่อยากเรียน? เสนอ/โหวตทักษะใหม่",
+                  "Missing a skill? Request / Vote"
+                )}
+              </span>
+              {pendingSkillRequestsCount > 0 && (
+                <span className="rounded-full bg-[var(--accent-primary)] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  {pendingSkillRequestsCount}
                 </span>
               )}
-            </button>
+            </Link>
           </div>
         </div>
 
         {skillsError && (
           <div
             role="alert"
-            className="mt-3 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-500"
           >
-            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600" />
+            <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{skillsError}</span>
           </div>
         )}
@@ -762,54 +633,64 @@ function MatchDirectoryContent() {
           <div>
             <label
               htmlFor="skill-filter"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-[var(--text-secondary)]"
             >
-              ทักษะที่ต้องการเรียน (Skill Tag)
+              {t("ทักษะที่ต้องการเรียน", "Target Skill Tag")}
             </label>
             <select
               id="skill-filter"
               value={skillFilter}
               onChange={(e) => setSkillFilter(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-800 focus:outline-none sm:text-sm"
+              className="mt-1.5 w-full rounded-xl border px-3 py-2.5 text-xs font-medium sm:text-sm"
             >
               <option value="">
                 {skillsLoading
-                  ? "กำลังโหลดรายการทักษะ..."
-                  : "All Standardized Skills (ทุกทักษะ)"}
+                  ? t("กำลังโหลดรายการทักษะ...", "Loading skills...")
+                  : t("ทุกทักษะมาตรฐาน", "All Standardized Skills")}
               </option>
               {skillCategories.map((cat) => (
                 <optgroup
                   key={cat.id}
-                  label={`${cat.name}${cat.nameTh ? ` (${cat.nameTh})` : ""}`}
+                  label={
+                    lang === "en"
+                      ? cat.name
+                      : `${cat.nameTh ?? cat.name} (${cat.name})`
+                  }
                 >
                   {cat.skills.map((tag) => (
                     <option key={tag.slug} value={tag.slug}>
                       {tag.name}
                       {tag.nameTh ? ` — ${tag.nameTh}` : ""}
-                      {!tag.isCore ? " [Peer Tag]" : ""}
+                      {!tag.isCore
+                        ? t(" [แท็กชุมชน]", " [Peer Tag]")
+                        : ""}
                     </option>
                   ))}
                 </optgroup>
               ))}
             </select>
             <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
-              <button
-                type="button"
-                onClick={openSkillRequestModal}
-                className="inline-flex items-center gap-1 font-semibold text-blue-900 hover:underline"
+              <Link
+                href="/request-skill"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent-secondary)] hover:underline"
               >
                 <Plus className="h-3 w-3" />
-                ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะ
-              </button>
+                <span>
+                  {t(
+                    "ไม่พบทักษะที่ต้องการ? เสนอ/โหวตเพิ่มทักษะ",
+                    "Can't find a skill? Request / Vote"
+                  )}
+                </span>
+              </Link>
             </div>
           </div>
 
           {/* Preferred Mode */}
           <div>
-            <span className="block text-xs font-semibold text-slate-700">
-              รูปแบบการติวที่สะดวก (Mode)
+            <span className="block text-xs font-semibold text-[var(--text-secondary)]">
+              {t("รูปแบบการติวที่สะดวก", "Preferred Mode")}
             </span>
-            <div className="mt-1.5 grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            <div className="mt-1.5 grid grid-cols-3 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
               {(["BOTH", "ONLINE", "ONSITE"] as const).map((mode) => (
                 <button
                   key={mode}
@@ -817,11 +698,11 @@ function MatchDirectoryContent() {
                   onClick={() => setModeFilter(mode)}
                   className={`rounded-lg py-2 text-xs font-semibold transition ${
                     modeFilter === mode
-                      ? "bg-blue-900 text-white shadow-xs"
-                      : "text-slate-600 hover:bg-white"
+                      ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {mode === "BOTH" ? "All / Both" : mode}
+                  {mode === "BOTH" ? t("ทั้งหมด", "All / Both") : mode}
                 </button>
               ))}
             </div>
@@ -831,76 +712,96 @@ function MatchDirectoryContent() {
           <div>
             <label
               htmlFor="level-filter"
-              className="block text-xs font-semibold text-slate-700"
+              className="block text-xs font-semibold text-[var(--text-secondary)]"
             >
-              ระดับความเชี่ยวชาญที่ต้องการ (Desired Level)
+              {t("ระดับความเชี่ยวชาญที่ต้องการ", "Desired Proficiency Level")}
             </label>
             <select
               id="level-filter"
               value={desiredLevel}
               onChange={(e) => setDesiredLevel(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-medium text-slate-800 focus:border-blue-800 focus:outline-none sm:text-sm"
+              className="mt-1.5 w-full rounded-xl border px-3 py-2.5 text-xs font-medium sm:text-sm"
             >
-              <option value="BEGINNER">Beginner (พื้นฐาน)</option>
-              <option value="INTERMEDIATE">Intermediate (ปานกลาง)</option>
-              <option value="ADVANCED">Advanced (เชิงลึก)</option>
+              <option value="BEGINNER">
+                {t("Beginner (พื้นฐาน)", "Beginner")}
+              </option>
+              <option value="INTERMEDIATE">
+                {t("Intermediate (ปานกลาง)", "Intermediate")}
+              </option>
+              <option value="ADVANCED">
+                {t("Advanced (เชิงลึก)", "Advanced")}
+              </option>
             </select>
           </div>
 
           {/* Verified Only */}
           <div className="flex flex-col justify-end">
-            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition hover:border-teal-300">
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2.5 transition hover:border-[var(--border-strong)]">
               <div>
-                <div className="text-xs font-semibold text-slate-900">
-                  Verified Quiz Only
+                <div className="text-xs font-semibold text-[var(--text-primary)]">
+                  {t("เฉพาะผู้ผ่านแบบทดสอบ", "Verified Quiz Only")}
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  เฉพาะผู้ที่สอบผ่าน &ge; 70%
+                <div className="text-[11px] text-[var(--text-muted)]">
+                  {t("เฉพาะผู้ที่สอบผ่าน ≥ 70%", "Quiz score ≥ 70% only")}
                 </div>
               </div>
               <input
                 type="checkbox"
                 checked={verifiedOnly}
                 onChange={(e) => setVerifiedOnly(e.target.checked)}
-                className="h-4 w-4 rounded accent-teal-700"
+                className="h-4 w-4 rounded"
               />
             </label>
           </div>
         </div>
 
         {/* Availability Slots Multi-Toggle */}
-        <div className="mt-5 border-t border-slate-100 pt-4">
+        <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-              <Clock className="h-3.5 w-3.5 text-teal-700" />
-              ช่วงเวลาที่สะดวกเรียน (เลือกได้หลายช่วงเพื่อคำนวณ Schedule Overlap)
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+              <Clock className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+              <span>
+                {t(
+                  "ช่วงเวลาที่สะดวกเรียน (เลือกได้หลายช่วงเพื่อคำนวณ Schedule Overlap)",
+                  "Preferred Learning Slots (select multiple to compute Schedule Overlap)"
+                )}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               {currentUser && (
                 <button
                   type="button"
                   onClick={applyProfileSlots}
-                  className="text-xs font-semibold text-blue-900 hover:underline"
+                  className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
                 >
-                  ใช้เวลาว่างจากโปรไฟล์ของฉัน
+                  {t(
+                    "ใช้เวลาว่างจากโปรไฟล์ของฉัน",
+                    "Use My Profile Slots"
+                  )}
                 </button>
               )}
               {selectedSlots.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setSelectedSlots([])}
-                  className="text-xs font-medium text-slate-500 hover:text-slate-800"
+                  className="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
-                  ล้างทั้งหมด ({selectedSlots.length})
+                  {t(
+                    `ล้างทั้งหมด (${selectedSlots.length})`,
+                    `Clear (${selectedSlots.length})`
+                  )}
                 </button>
               )}
             </div>
           </div>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Weekday Evenings (&ge; 19:00 น.)
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {t(
+                  "วันธรรมดา ช่วงค่ำ (≥ 19:00 น.)",
+                  "Weekday Evenings (≥ 19:00)"
+                )}
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {weekdayEveningSlots.map((slot) => {
@@ -912,20 +813,20 @@ function MatchDirectoryContent() {
                       onClick={() => toggleSlot(slot.id)}
                       className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                         active
-                          ? "bg-teal-700 text-white shadow-xs"
-                          : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                          ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      {slot.dayLabel} {slot.timeRange}
+                      {t(slot.labelTh, `${slot.dayLabel} ${slot.timeRange}`)}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Weekends (เสาร์ - อาทิตย์)
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {t("วันเสาร์–อาทิตย์", "Weekends")}
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {weekendSlots.map((slot) => {
@@ -937,11 +838,11 @@ function MatchDirectoryContent() {
                       onClick={() => toggleSlot(slot.id)}
                       className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
                         active
-                          ? "bg-teal-700 text-white shadow-xs"
-                          : "border border-slate-200 bg-white text-slate-700 hover:border-teal-300"
+                          ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      {slot.dayLabel} {slot.timeRange}
+                      {t(slot.labelTh, `${slot.dayLabel} ${slot.timeRange}`)}
                     </button>
                   );
                 })}
@@ -957,27 +858,32 @@ function MatchDirectoryContent() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-60 animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
+              className="h-60 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
             />
           ))}
         </div>
       )}
 
       {error && !loading && (
-        <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+        <div className="mt-6 rounded-2xl border border-rose-400/35 bg-rose-500/10 p-6 text-sm text-rose-500">
           {error}
         </div>
       )}
 
       {!loading && !error && data && data.mentors.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <Users className="mx-auto h-10 w-10 text-slate-300" />
-          <h2 className="mt-3 text-base font-bold text-slate-900">
-            ไม่พบติวเตอร์ที่ตรงกับตัวกรองนี้
+        <div className="mt-6 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center">
+          <Users className="mx-auto h-10 w-10 text-[var(--accent-secondary)] opacity-75" />
+          <h2 className="mt-3 text-base font-bold text-[var(--text-primary)]">
+            {t(
+              "ไม่พบติวเตอร์ที่ตรงกับตัวกรองนี้",
+              "No Mentors Match These Filters"
+            )}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            ลองปิดตัวกรอง &ldquo;Verified Quiz Only&rdquo; หรือเลือก &ldquo;All
-            Standardized Skills&rdquo; เพื่อดูติวเตอร์ทั้งหมด หรือเสนอเพิ่มทักษะใหม่
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
+            {t(
+              'ลองปิดตัวกรอง "เฉพาะผู้ผ่านแบบทดสอบ" หรือเลือก "ทุกทักษะมาตรฐาน" เพื่อดูติวเตอร์ทั้งหมด หรือเสนอเพิ่มทักษะใหม่',
+              'Try turning off "Verified Quiz Only", selecting "All Standardized Skills", or proposing a new skill tag.'
+            )}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
             <button
@@ -987,23 +893,24 @@ function MatchDirectoryContent() {
                 setVerifiedOnly(false);
                 setModeFilter("BOTH");
               }}
-              className="rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+              className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
             >
-              รีเซ็ตตัวกรอง
-            </button>
-            <button
-              type="button"
-              onClick={openSkillRequestModal}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              เสนอ / โหวตเพิ่มทักษะใหม่
+              {t("รีเซ็ตตัวกรอง", "Reset Filters")}
             </button>
             <Link
-              href="/profile"
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              href="/request-skill"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft-hover)]"
             >
-              ตั้งค่าความสนใจในโปรไฟล์
+              <Plus className="h-3.5 w-3.5" />
+              <span>
+                {t("เสนอ / โหวตเพิ่มทักษะใหม่", "Request / Vote New Skill")}
+              </span>
+            </Link>
+            <Link
+              href="/profile"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              {t("ตั้งค่าความสนใจในโปรไฟล์", "Update Profile Preferences")}
             </Link>
           </div>
         </div>
@@ -1019,29 +926,29 @@ function MatchDirectoryContent() {
             return (
               <article
                 key={mentor.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 sm:p-6"
+                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm transition hover:border-[var(--border-strong)] sm:p-6"
               >
                 {/* Top Row: Mentor Identity + Total Match Score */}
-                <div className="flex flex-col gap-4 border-b border-slate-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">
-                        #{rankIndex + 1} Match
+                      <span className="rounded-md bg-[var(--accent-primary)] px-2 py-0.5 text-[11px] font-bold text-white">
+                        #{rankIndex + 1} {t("อันดับ", "Match")}
                       </span>
-                      <h2 className="text-lg font-bold text-slate-900">
+                      <h2 className="text-lg font-bold text-[var(--text-primary)]">
                         {mentor.displayName}
                       </h2>
                       {mentor.emailVerified && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-800">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-secondary)]">
                           <UserCheck className="h-3 w-3" />
-                          RMUTP Verified
+                          {t("ยืนยัน RMUTP แล้ว", "RMUTP Verified")}
                         </span>
                       )}
                       <span
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getTrustTierStyle(
                           mentor.trustTier
                         )}`}
-                        title={mentor.trustTier.labelTh}
+                        title={t(mentor.trustTier.label, mentor.trustTier.labelTh)}
                       >
                         {mentor.trustTier.tier === "PEER_PROVEN" ? (
                           <ShieldCheck className="h-3 w-3" />
@@ -1050,48 +957,67 @@ function MatchDirectoryContent() {
                         ) : (
                           <FolderGit2 className="h-3 w-3" />
                         )}
-                        {mentor.trustTier.label}
+                        {t(mentor.trustTier.labelTh, mentor.trustTier.label)}
                       </span>
                       {mentor.isFlagged && (
                         <span
-                          className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700"
-                          title={mentor.flagReason || "Account flagged for review"}
+                          className="inline-flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-2 py-0.5 text-[11px] font-semibold text-rose-500"
+                          title={
+                            mentor.flagReason ||
+                            t(
+                              "บัญชีอยู่ระหว่างตรวจสอบ",
+                              "Account flagged for review"
+                            )
+                          }
                         >
                           <AlertTriangle className="h-3 w-3" />
-                          Safety Flag Notice
+                          {t("แจ้งเตือนความปลอดภัย", "Safety Flag Notice")}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--text-secondary)]">
                       <span>
-                        {mentor.major} • Year {mentor.yearLevel}
+                        {mentor.major} •{" "}
+                        {t(
+                          `ชั้นปีที่ ${mentor.yearLevel}`,
+                          `Year ${mentor.yearLevel}`
+                        )}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-amber-700">
+                      <span className="inline-flex items-center gap-1 font-semibold text-amber-500">
                         <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                         {mentor.reviewCount > 0
-                          ? `${mentor.avgRating.toFixed(1)} (${mentor.reviewCount} reviews)`
-                          : "New Mentor (Default 3.5)"}
+                          ? `${mentor.avgRating.toFixed(1)} (${mentor.reviewCount} ${t(
+                              "รีวิว",
+                              "reviews"
+                            )})`
+                          : t(
+                              "ติวเตอร์ใหม่ (ค่าเริ่มต้น 3.5)",
+                              "New Mentor (Default 3.5)"
+                            )}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-medium text-teal-800">
+                      <span className="inline-flex items-center gap-1 font-medium text-teal-500">
                         <Clock className="h-3.5 w-3.5" />
-                        {Math.round(mentor.punctualityScore)}% ตรงเวลา
+                        {Math.round(mentor.punctualityScore)}%{" "}
+                        {t("ตรงเวลา", "Punctuality")}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         {mentor.preferredMode === "ONLINE" ? (
-                          <Video className="h-3.5 w-3.5 text-blue-700" />
+                          <Video className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                         ) : mentor.preferredMode === "ONSITE" ? (
-                          <MapPin className="h-3.5 w-3.5 text-teal-700" />
+                          <MapPin className="h-3.5 w-3.5 text-teal-500" />
                         ) : (
-                          <Monitor className="h-3.5 w-3.5 text-slate-600" />
+                          <Monitor className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                         )}
-                        Mode: <strong>{mentor.preferredMode}</strong> (
-                        {mentor.sessionDurationPref} min)
+                        {t("รูปแบบ:", "Mode:")}{" "}
+                        <strong>{mentor.preferredMode}</strong> (
+                        {mentor.sessionDurationPref}{" "}
+                        {t("นาที", "min")})
                       </span>
                     </div>
 
                     {mentor.bio && (
-                      <p className="max-w-3xl text-xs leading-relaxed text-slate-600">
+                      <p className="max-w-3xl text-xs leading-relaxed text-[var(--text-secondary)]">
                         {mentor.bio}
                       </p>
                     )}
@@ -1105,7 +1031,7 @@ function MatchDirectoryContent() {
                       )}`}
                     >
                       <div className="text-[10px] font-bold uppercase tracking-wider opacity-80">
-                        Total Match Score
+                        {t("คะแนนความเหมาะสม", "Total Match Score")}
                       </div>
                       <div className="text-2xl font-extrabold leading-tight">
                         {matchScore.totalScore}
@@ -1118,10 +1044,12 @@ function MatchDirectoryContent() {
                     <button
                       type="button"
                       onClick={() => openBookingModal(mentor)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-800"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--accent-primary-hover)]"
                     >
                       <Calendar className="h-3.5 w-3.5" />
-                      Request Mentoring Session
+                      <span>
+                        {t("ขอนัดหมายติว", "Request Mentoring Session")}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -1129,35 +1057,49 @@ function MatchDirectoryContent() {
                 {/* Middle Grid: Rule Breakdown + Matched Skill & Schedule */}
                 <div className="mt-4 grid gap-5 lg:grid-cols-12">
                   {/* 4 Rule-Based Weight Breakdown */}
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 lg:col-span-5">
-                    <div className="flex items-center justify-between text-xs font-bold text-slate-800">
-                      <span>Rule-Based Score Breakdown</span>
-                      <span className="text-[11px] font-normal text-slate-500">
-                        Weighted 100 pts
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 lg:col-span-5">
+                    <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
+                      <span>
+                        {t(
+                          "รายละเอียดคะแนน 4 ด้าน",
+                          "Rule-Based Score Breakdown"
+                        )}
+                      </span>
+                      <span className="text-[11px] font-normal text-[var(--text-muted)]">
+                        {t("เต็ม 100 คะแนน", "Weighted 100 pts")}
                       </span>
                     </div>
                     <div className="mt-3 space-y-2.5 text-xs">
                       {[
                         {
-                          label: "Skill Fit",
+                          label: t("ความตรงทักษะ (Skill Fit)", "Skill Fit"),
                           value: breakdown.skillFit,
                           max: 35,
-                          barColor: "bg-blue-900",
+                          barColor: "bg-violet-600",
                         },
                         {
-                          label: "Schedule & Mode",
+                          label: t(
+                            "เวลาว่างและรูปแบบ (Schedule & Mode)",
+                            "Schedule & Mode"
+                          ),
                           value: breakdown.scheduleFit,
                           max: 25,
-                          barColor: "bg-teal-700",
+                          barColor: "bg-teal-500",
                         },
                         {
-                          label: "Verified Quiz",
+                          label: t(
+                            "แบบทดสอบยืนยัน (Verified Quiz)",
+                            "Verified Quiz"
+                          ),
                           value: breakdown.verificationBonus,
                           max: 20,
-                          barColor: "bg-emerald-600",
+                          barColor: "bg-emerald-500",
                         },
                         {
-                          label: "Rating & Punctuality",
+                          label: t(
+                            "รีวิวและความตรงเวลา (Rating & Punctuality)",
+                            "Rating & Punctuality"
+                          ),
                           value: breakdown.reputationScore,
                           max: 20,
                           barColor: "bg-amber-500",
@@ -1170,14 +1112,14 @@ function MatchDirectoryContent() {
                         return (
                           <div key={metric.label}>
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-medium text-slate-700">
+                              <span className="font-medium text-[var(--text-secondary)]">
                                 {metric.label}
                               </span>
-                              <span className="font-bold text-slate-900">
+                              <span className="font-bold text-[var(--text-primary)]">
                                 {metric.value} / {metric.max}
                               </span>
                             </div>
-                            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                               <div
                                 className={`h-full rounded-full ${metric.barColor}`}
                                 style={{ width: `${pct}%` }}
@@ -1191,17 +1133,20 @@ function MatchDirectoryContent() {
 
                   {/* Skill Verification & Availability */}
                   <div className="space-y-3 lg:col-span-7">
-                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            Matched Teach Skill
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                            {t("ทักษะที่สอนที่ตรงกัน", "Matched Teach Skill")}
                           </span>
                           <div className="mt-0.5 flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-bold text-slate-900">
+                            <span className="text-sm font-bold text-[var(--text-primary)]">
                               {userSkill.skillTag.name}
+                              {lang === "th" && userSkill.skillTag.nameTh
+                                ? ` (${userSkill.skillTag.nameTh})`
+                                : ""}
                             </span>
-                            <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
                               {userSkill.level}
                             </span>
                           </div>
@@ -1212,7 +1157,6 @@ function MatchDirectoryContent() {
                             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${getTrustTierStyle(
                               mentor.trustTier
                             )}`}
-                            title={mentor.trustTier.labelTh}
                           >
                             {mentor.trustTier.tier === "PEER_PROVEN" ? (
                               <ShieldCheck className="h-3.5 w-3.5" />
@@ -1221,33 +1165,39 @@ function MatchDirectoryContent() {
                             ) : (
                               <FolderGit2 className="h-3.5 w-3.5" />
                             )}
-                            <span>{mentor.trustTier.label}</span>
+                            <span>
+                              {t(
+                                mentor.trustTier.labelTh,
+                                mentor.trustTier.label
+                              )}
+                            </span>
                             {mentor.trustTier.tier === "PEER_PROVEN" && (
-                              <span className="opacity-80">
-                                • {mentor.completedSkillSessions} sessions
+                              <span className="opacity-85">
+                                • {mentor.completedSkillSessions}{" "}
+                                {t("เซสชัน", "sessions")}
                               </span>
                             )}
                             {mentor.trustTier.tier === "QUIZ_VERIFIED" &&
                               userSkill.verifiedScore !== null && (
-                                <span className="opacity-80">
+                                <span className="opacity-85">
                                   • {userSkill.verifiedScore}%
                                 </span>
                               )}
                           </span>
-                          <span className="text-[11px] text-slate-500">
-                            {mentor.trustTier.labelTh}
-                            {mentor.trustTier.tier === "PEER_PROVEN" &&
-                              userSkill.isVerified &&
-                              userSkill.verifiedScore !== null &&
-                              ` • Quiz ${userSkill.verifiedScore}%`}
-                          </span>
+                          {mentor.trustTier.tier === "PEER_PROVEN" &&
+                            userSkill.isVerified &&
+                            userSkill.verifiedScore !== null && (
+                              <span className="text-[11px] text-[var(--text-muted)]">
+                                {t("คะแนนควิซ", "Quiz")} {userSkill.verifiedScore}%
+                              </span>
+                            )}
                         </div>
                       </div>
 
                       {userSkill.portfolioNote && (
-                        <div className="mt-2.5 border-t border-slate-100 pt-2.5">
-                          <div className="text-[11px] font-semibold text-slate-500">
-                            หัวข้อย่อยที่สอน (Sub-topics):
+                        <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-2.5">
+                          <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                            {t("หัวข้อย่อยที่สอน (Sub-topics):", "Sub-topics:")}
                           </div>
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
                             {userSkill.portfolioNote
@@ -1257,9 +1207,9 @@ function MatchDirectoryContent() {
                               .map((topic, idx) => (
                                 <span
                                   key={`${topic}-${idx}`}
-                                  className="inline-flex items-center gap-1 rounded-md border border-blue-100 bg-blue-50/70 px-2 py-0.5 text-[11px] font-medium text-blue-900"
+                                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-secondary)]"
                                 >
-                                  <Tag className="h-2.5 w-2.5 text-blue-700" />
+                                  <Tag className="h-2.5 w-2.5" />
                                   {topic}
                                 </span>
                               ))}
@@ -1268,9 +1218,9 @@ function MatchDirectoryContent() {
                       )}
 
                       {mentor.teachSkills.length > 1 && (
-                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
-                          <span className="text-[11px] text-slate-500">
-                            All TEACH skills:
+                        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
+                          <span className="text-[11px] text-[var(--text-muted)]">
+                            {t("ทักษะที่สอนทั้งหมด:", "All TEACH skills:")}
                           </span>
                           {mentor.teachSkills.map((ts) => {
                             const isPrimary =
@@ -1298,12 +1248,12 @@ function MatchDirectoryContent() {
                                 });
                             const shortTierLabel =
                               skillTrust.tier === "PEER_PROVEN"
-                                ? "Peer-Proven"
+                                ? t("ยืนยันจากเพื่อน", "Peer-Proven")
                                 : skillTrust.tier === "QUIZ_VERIFIED"
-                                  ? "Quiz-Verified"
+                                  ? t("ผ่านควิซ", "Quiz-Verified")
                                   : skillTrust.label === "Portfolio-Declared"
-                                    ? "Portfolio"
-                                    : "Self-Declared";
+                                    ? t("แนบพอร์ต", "Portfolio")
+                                    : t("ระบุเอง", "Self-Declared");
 
                             return (
                               <span
@@ -1311,7 +1261,7 @@ function MatchDirectoryContent() {
                                 className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${getTrustTierStyle(
                                   skillTrust
                                 )}`}
-                                title={skillTrust.labelTh}
+                                title={t(skillTrust.labelTh, skillTrust.label)}
                               >
                                 {skillTrust.tier === "PEER_PROVEN" ? (
                                   <ShieldCheck className="h-3 w-3" />
@@ -1333,28 +1283,37 @@ function MatchDirectoryContent() {
                     </div>
 
                     {/* Overlapping Slots & Mode Compatibility */}
-                    <div className="rounded-xl border border-slate-200 bg-white p-4">
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-slate-800">
-                          Availability Slots &amp; Mode Compatibility
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {t(
+                            "เวลาว่างและความสอดคล้องของรูปแบบ",
+                            "Availability Slots & Mode Compatibility"
+                          )}
                         </span>
                         <span
                           className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                             isModeCompatible
-                              ? "bg-teal-50 text-teal-800"
-                              : "bg-amber-50 text-amber-800"
+                              ? "bg-teal-500/15 text-teal-500"
+                              : "bg-amber-500/15 text-amber-500"
                           }`}
                         >
                           {isModeCompatible
-                            ? `Mode Compatible (${mentor.preferredMode})`
-                            : `Mode Differs (${mentor.preferredMode})`}
+                            ? t(
+                                `รูปแบบตรงกัน (${mentor.preferredMode})`,
+                                `Mode Compatible (${mentor.preferredMode})`
+                              )
+                            : t(
+                                `รูปแบบต่างกัน (${mentor.preferredMode})`,
+                                `Mode Differs (${mentor.preferredMode})`
+                              )}
                         </span>
                       </div>
 
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {mentor.availableSlots.length === 0 ? (
-                          <span className="text-xs text-slate-400">
-                            No slots specified
+                          <span className="text-xs text-[var(--text-muted)]">
+                            {t("ยังไม่ระบุช่วงเวลาว่าง", "No slots specified")}
                           </span>
                         ) : (
                           mentor.availableSlots.map((slotId) => {
@@ -1364,14 +1323,14 @@ function MatchDirectoryContent() {
                                 key={slotId}
                                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${
                                   isOverlap
-                                    ? "border border-teal-300 bg-teal-50 font-semibold text-teal-900"
-                                    : "border border-slate-200 bg-slate-50 text-slate-600"
+                                    ? "border border-teal-400/40 bg-teal-500/15 font-semibold text-teal-500"
+                                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                                 }`}
                               >
                                 {isOverlap && (
-                                  <CheckCircle2 className="h-3 w-3 text-teal-700" />
+                                  <CheckCircle2 className="h-3 w-3" />
                                 )}
-                                {getAvailabilityLabel(slotId)}
+                                {getSlotLocalizedLabel(slotId, lang)}
                               </span>
                             );
                           })
@@ -1385,24 +1344,26 @@ function MatchDirectoryContent() {
                 {(mentor.portfolioUrl ||
                   mentor.portfolioItems.length > 0 ||
                   mentor.recentReviews.length > 0) && (
-                  <div className="mt-4 grid gap-4 border-t border-slate-100 pt-4 lg:grid-cols-2">
+                  <div className="mt-4 grid gap-4 border-t border-[var(--border-subtle)] pt-4 lg:grid-cols-2">
                     {/* Portfolio Preview */}
                     {(mentor.portfolioUrl ||
                       mentor.portfolioItems.length > 0) && (
-                      <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
+                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
                         <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                            <FolderGit2 className="h-3.5 w-3.5 text-blue-900" />
-                            Portfolio &amp; Projects
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+                            <FolderGit2 className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                            <span>
+                              {t("ผลงานและโปรเจกต์", "Portfolio & Projects")}
+                            </span>
                           </span>
                           {mentor.portfolioUrl && (
                             <a
                               href={mentor.portfolioUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-900 hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-secondary)] hover:underline"
                             >
-                              Main Portfolio
+                              <span>{t("พอร์ตโฟลิโอหลัก", "Main Portfolio")}</span>
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
@@ -1412,10 +1373,10 @@ function MatchDirectoryContent() {
                             {mentor.portfolioItems.slice(0, 2).map((item, i) => (
                               <div
                                 key={`${item.title}-${i}`}
-                                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="font-semibold text-slate-900">
+                                  <span className="font-semibold text-[var(--text-primary)]">
                                     {item.title}
                                   </span>
                                   {item.url && (
@@ -1423,15 +1384,15 @@ function MatchDirectoryContent() {
                                       href={item.url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-0.5 text-[11px] font-medium text-blue-800 hover:underline"
+                                      className="inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--accent-secondary)] hover:underline"
                                     >
-                                      Link
+                                      {t("ลิงก์", "Link")}
                                       <ExternalLink className="h-2.5 w-2.5" />
                                     </a>
                                   )}
                                 </div>
                                 {item.description && (
-                                  <p className="mt-0.5 text-[11px] text-slate-500">
+                                  <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                                     {item.description}
                                   </p>
                                 )}
@@ -1444,27 +1405,33 @@ function MatchDirectoryContent() {
 
                     {/* Recent Reviews */}
                     {mentor.recentReviews.length > 0 && (
-                      <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                          <BookOpen className="h-3.5 w-3.5 text-amber-600" />
-                          Recent Peer Reviews ({mentor.recentReviews.length})
+                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
+                          <BookOpen className="h-3.5 w-3.5 text-amber-500" />
+                          <span>
+                            {t(
+                              `รีวิวจากเพื่อนล่าสุด (${mentor.recentReviews.length})`,
+                              `Recent Peer Reviews (${mentor.recentReviews.length})`
+                            )}
+                          </span>
                         </div>
                         <div className="mt-2 space-y-1.5">
                           {mentor.recentReviews.map((rev) => (
                             <div
                               key={rev.id}
-                              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-semibold text-slate-900">
+                                <span className="font-semibold text-[var(--text-primary)]">
                                   {rev.reviewer.displayName}
                                 </span>
-                                <span className="text-[11px] font-semibold text-amber-700">
-                                  ★ {rev.rating}/5 • ตรงเวลา {rev.punctualityRating}/5
+                                <span className="text-[11px] font-semibold text-amber-500">
+                                  ★ {rev.rating}/5 • {t("ตรงเวลา", "Punctuality")}{" "}
+                                  {rev.punctualityRating}/5
                                 </span>
                               </div>
                               {rev.comment && (
-                                <p className="mt-0.5 text-[11px] text-slate-600">
+                                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
                                   &ldquo;{rev.comment}&rdquo;
                                 </p>
                               )}
@@ -1481,305 +1448,75 @@ function MatchDirectoryContent() {
         </section>
       )}
 
-      {/* Demand-Triggered Skill Request Modal */}
-      {skillRequestModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="skill-request-modal-title"
-        >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-blue-900">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Demand-Triggered Skill Expansion
-                </span>
-                <h2
-                  id="skill-request-modal-title"
-                  className="mt-0.5 text-lg font-bold text-slate-900"
-                >
-                  เสนอหรือโหวตเพิ่มทักษะใหม่
-                </h2>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  เมื่อคำขอใดได้รับครบ {demandThreshold} โหวต
-                  ระบบจะส่งต่อให้แอดมินอนุมัติเป็นแท็กแลกเปลี่ยนทันที
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSkillRequestModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close skill request modal"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {reqFeedback && (
-              <div
-                className={`mt-4 rounded-xl border p-3 text-xs ${
-                  reqFeedback.type === "error"
-                    ? "border-rose-200 bg-rose-50 text-rose-800"
-                    : reqFeedback.type === "info"
-                      ? "border-blue-200 bg-blue-50 text-blue-900"
-                      : "border-teal-200 bg-teal-50 text-teal-900"
-                }`}
-              >
-                <p className="font-medium">{reqFeedback.message}</p>
-                {reqFeedback.matchedTag && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSkillFilter(reqFeedback.matchedTag!.slug);
-                      setSkillRequestModalOpen(false);
-                    }}
-                    className="mt-2 inline-flex items-center gap-1 rounded-lg bg-blue-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-blue-800"
-                  >
-                    เลือกกรองทักษะ {reqFeedback.matchedTag.name} ทันที
-                  </button>
-                )}
-                {reqFeedback.type === "error" && !currentUser && (
-                  <div className="mt-2">
-                    <Link
-                      href="/login"
-                      className="inline-flex rounded-lg bg-blue-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-blue-800"
-                    >
-                      เข้าสู่ระบบ
-                    </Link>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Existing Pending Requests */}
-            <div className="mt-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-slate-800">
-                  คำขอทักษะที่กำลังเปิดโหวต ({pendingSkillRequests.length})
-                </h3>
-                <Link
-                  href="/profile"
-                  className="text-[11px] font-semibold text-blue-900 hover:underline"
-                >
-                  จัดการทักษะในโปรไฟล์ &rarr;
-                </Link>
-              </div>
-              {requestsLoading ? (
-                <div className="mt-2 h-20 animate-pulse rounded-xl bg-slate-100" />
-              ) : pendingSkillRequests.length === 0 ? (
-                <p className="mt-2 rounded-xl border border-dashed border-slate-200 p-3 text-center text-xs text-slate-500">
-                  ยังไม่มีคำขอที่รออนุมัติในขณะนี้
-                </p>
-              ) : (
-                <div className="mt-2 max-h-48 space-y-2 overflow-y-auto pr-1">
-                  {pendingSkillRequests.map((req) => (
-                      <div
-                        key={req.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs font-bold text-slate-900">
-                              {req.displayName}
-                            </span>
-                            {req.nameTh && (
-                              <span className="text-[11px] text-slate-500">
-                                ({req.nameTh})
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-slate-500">
-                            {req.requestCount} / {demandThreshold} โหวต
-                            {req.requestCount >= demandThreshold
-                              ? " • พร้อมให้ Admin อนุมัติ"
-                              : ""}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleSkillVote(req.id)}
-                          className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                            req.hasVoted
-                              ? "bg-teal-700 text-white hover:bg-teal-600"
-                              : "border border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-900"
-                          }`}
-                        >
-                          <ThumbsUp className="h-3 w-3" />
-                          {req.hasVoted ? "โหวตแล้ว" : "+1 Vote"}
-                        </button>
-                      </div>
-                    ))}
-                </div>
-              )}
-            </div>
-
-            {/* Propose New Skill Form */}
-            <form
-              onSubmit={handleSubmitSkillRequest}
-              className="mt-5 space-y-3 border-t border-slate-100 pt-4"
-            >
-              <h3 className="text-xs font-bold text-slate-800">
-                เสนอทักษะใหม่ (ระบบจะเช็คคำซ้ำกับทักษะมาตรฐานให้อัตโนมัติ)
-              </h3>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="req-skill-name"
-                    className="block text-[11px] font-semibold text-slate-700"
-                  >
-                    ชื่อทักษะ (ภาษาอังกฤษ) *
-                  </label>
-                  <input
-                    id="req-skill-name"
-                    type="text"
-                    required
-                    value={reqDisplayName}
-                    onChange={(e) => setReqDisplayName(e.target.value)}
-                    placeholder="เช่น Cybersecurity, Docker, Unity"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="req-skill-name-th"
-                    className="block text-[11px] font-semibold text-slate-700"
-                  >
-                    ชื่อภาษาไทย (ไม่บังคับ)
-                  </label>
-                  <input
-                    id="req-skill-name-th"
-                    type="text"
-                    value={reqNameTh}
-                    onChange={(e) => setReqNameTh(e.target.value)}
-                    placeholder="เช่น ความปลอดภัยไซเบอร์"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="req-skill-cat"
-                  className="block text-[11px] font-semibold text-slate-700"
-                >
-                  หมวดหมู่ที่เกี่ยวข้อง *
-                </label>
-                <select
-                  id="req-skill-cat"
-                  value={reqCategoryId}
-                  onChange={(e) => setReqCategoryId(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
-                >
-                  {skillCategories.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.name}
-                      {cat.nameTh ? ` (${cat.nameTh})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="req-skill-desc"
-                  className="block text-[11px] font-semibold text-slate-700"
-                >
-                  คำอธิบายสั้น ๆ (ไม่บังคับ)
-                </label>
-                <input
-                  id="req-skill-desc"
-                  type="text"
-                  value={reqDescription}
-                  onChange={(e) => setReqDescription(e.target.value)}
-                  placeholder="ขอบเขตหัวข้อที่อยากให้มีการแลกเปลี่ยนเรียนรู้"
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-blue-800 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setSkillRequestModalOpen(false)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  ปิด
-                </button>
-                <button
-                  type="submit"
-                  disabled={reqSubmitting}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {reqSubmitting ? "กำลังส่ง..." : "ส่งคำขอเพิ่มทักษะ"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
       {/* Request Mentoring Session Modal */}
       {bookingMentor && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="booking-modal-title"
         >
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-secondary)]">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Request Mentoring Session
+                  {t("ขอนัดหมายติว", "Request Mentoring Session")}
                 </span>
                 <h2
                   id="booking-modal-title"
-                  className="mt-0.5 text-lg font-bold text-slate-900"
+                  className="mt-0.5 text-lg font-bold text-[var(--text-primary)]"
                 >
-                  นัดหมายติวกับ {bookingMentor.displayName}
+                  {t(
+                    `นัดหมายติวกับ ${bookingMentor.displayName}`,
+                    `Schedule Session with ${bookingMentor.displayName}`
+                  )}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setBookingMentor(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                aria-label={t("ปิดหน้าต่าง", "Close modal")}
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {!currentUser ? (
-              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-center">
-                <p className="text-sm font-semibold text-amber-900">
-                  กรุณาเข้าสู่ระบบด้วยบัญชี RMUTP ก่อนส่งคำขอนัดหมาย
+              <div className="mt-5 rounded-xl border border-amber-400/35 bg-amber-500/10 p-5 text-center">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
+                  {t(
+                    "กรุณาเข้าสู่ระบบด้วยบัญชี RMUTP ก่อนส่งคำขอนัดหมาย",
+                    "Please log in with your RMUTP account before requesting a session"
+                  )}
                 </p>
-                <p className="mt-1 text-xs text-amber-800">
-                  เพื่อความปลอดภัยทางวิชาการและติดตามห้องแชทกับติวเตอร์
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                  {t(
+                    "เพื่อความปลอดภัยทางวิชาการและติดตามห้องแชทกับติวเตอร์",
+                    "Required for academic safety and real-time session chat."
+                  )}
                 </p>
                 <div className="mt-4 flex justify-center gap-2">
                   <Link
                     href="/login"
-                    className="rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                    className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
                   >
-                    เข้าสู่ระบบ
+                    {t("เข้าสู่ระบบ", "Log In")}
                   </Link>
                   <button
                     type="button"
                     onClick={() => setBookingMentor(null)}
-                    className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)]"
                   >
-                    ปิด
+                    {t("ปิด", "Close")}
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmitBooking} className="mt-4 space-y-4">
                 {bookingError && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-800">
+                  <div className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-500">
                     {bookingError}
                   </div>
                 )}
@@ -1787,20 +1524,23 @@ function MatchDirectoryContent() {
                 <div>
                   <label
                     htmlFor="booking-skill"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[var(--text-secondary)]"
                   >
-                    ทักษะที่ต้องการเรียน (Skill Tag)
+                    {t("ทักษะที่ต้องการเรียน", "Skill Tag")}
                   </label>
                   <select
                     id="booking-skill"
                     value={bookingSkillTagId}
                     onChange={(e) => setBookingSkillTagId(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                   >
                     {bookingMentor.teachSkills.map((ts) => (
                       <option key={ts.skillTagId} value={ts.skillTagId}>
                         {ts.skillTag.name} ({ts.level}
-                        {ts.isVerified ? " • Verified" : ""})
+                        {ts.isVerified
+                          ? t(" • ยืนยันแล้ว", " • Verified")
+                          : ""}
+                        )
                       </option>
                     ))}
                   </select>
@@ -1808,10 +1548,10 @@ function MatchDirectoryContent() {
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
-                    <span className="block text-xs font-semibold text-slate-700">
-                      รูปแบบ (Session Mode)
+                    <span className="block text-xs font-semibold text-[var(--text-secondary)]">
+                      {t("รูปแบบการติว", "Session Mode")}
                     </span>
-                    <div className="mt-1 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                    <div className="mt-1 grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
                       {(["ONLINE", "ONSITE"] as const).map((m) => (
                         <button
                           key={m}
@@ -1819,8 +1559,8 @@ function MatchDirectoryContent() {
                           onClick={() => handleModeSwitchInModal(m)}
                           className={`rounded-lg py-1.5 text-xs font-semibold transition ${
                             bookingMode === m
-                              ? "bg-blue-900 text-white"
-                              : "text-slate-600 hover:bg-white"
+                              ? "bg-[var(--accent-primary)] text-white"
+                              : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]"
                           }`}
                         >
                           {m}
@@ -1832,9 +1572,9 @@ function MatchDirectoryContent() {
                   <div>
                     <label
                       htmlFor="booking-duration"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-[var(--text-secondary)]"
                     >
-                      ระยะเวลา (Duration)
+                      {t("ระยะเวลา", "Duration")}
                     </label>
                     <select
                       id="booking-duration"
@@ -1842,11 +1582,11 @@ function MatchDirectoryContent() {
                       onChange={(e) =>
                         setBookingDuration(Number(e.target.value))
                       }
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                     >
                       {SESSION_DURATION_OPTIONS.map((opt) => (
                         <option key={opt.minutes} value={opt.minutes}>
-                          {opt.label}
+                          {t(opt.labelTh, opt.label)}
                         </option>
                       ))}
                     </select>
@@ -1856,9 +1596,12 @@ function MatchDirectoryContent() {
                 <div>
                   <label
                     htmlFor="booking-start"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[var(--text-secondary)]"
                   >
-                    วันและเวลาที่ต้องการนัดหมาย (แนะนำช่วงเย็น &ge; 19:00 หรือวันหยุด)
+                    {t(
+                      "วันและเวลาที่ต้องการนัดหมาย (แนะนำช่วงเย็น ≥ 19:00 หรือวันหยุด)",
+                      "Preferred Date & Time (evenings ≥ 19:00 or weekends recommended)"
+                    )}
                   </label>
                   <input
                     id="booking-start"
@@ -1866,13 +1609,13 @@ function MatchDirectoryContent() {
                     required
                     value={bookingStart}
                     onChange={(e) => setBookingStart(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                   />
                   {bookingMentor.availableSlots.length > 0 && (
-                    <p className="mt-1 text-[11px] text-slate-500">
-                      ช่วงเวลาที่ติวเตอร์สะดวก:{" "}
+                    <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                      {t("ช่วงเวลาที่ติวเตอร์สะดวก: ", "Mentor available slots: ")}
                       {bookingMentor.availableSlots
-                        .map(getAvailabilityLabel)
+                        .map((slotId) => getSlotLocalizedLabel(slotId, lang))
                         .join(", ")}
                     </p>
                   )}
@@ -1881,11 +1624,17 @@ function MatchDirectoryContent() {
                 <div>
                   <label
                     htmlFor="booking-location"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[var(--text-secondary)]"
                   >
                     {bookingMode === "ONLINE"
-                      ? "ลิงก์ห้องเรียนออนไลน์ (Google Meet / Discord / MS Teams)"
-                      : "สถานที่นัดหมายในมหาวิทยาลัย (Campus Spot)"}
+                      ? t(
+                          "ลิงก์ห้องเรียนออนไลน์ (Google Meet / Discord / MS Teams)",
+                          "Online Meeting Link (Google Meet / Discord / MS Teams)"
+                        )
+                      : t(
+                          "สถานที่นัดหมายในมหาวิทยาลัย (Campus Spot)",
+                          "On-Campus Meeting Spot"
+                        )}
                   </label>
                   <input
                     id="booking-location"
@@ -1898,7 +1647,7 @@ function MatchDirectoryContent() {
                         ? "https://meet.google.com/..."
                         : ONSITE_CAMPUS_SPOTS[0]
                     }
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                   />
                   {bookingMode === "ONSITE" && (
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1907,7 +1656,7 @@ function MatchDirectoryContent() {
                           key={spot}
                           type="button"
                           onClick={() => setBookingLocation(spot)}
-                          className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-700 hover:border-teal-300 hover:bg-teal-50"
+                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                         >
                           {spot}
                         </button>
@@ -1919,9 +1668,12 @@ function MatchDirectoryContent() {
                 <div>
                   <label
                     htmlFor="booking-topic"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-[var(--text-secondary)]"
                   >
-                    หัวข้อหรือเป้าหมายที่อยากเรียนรู้ (Learning Topic)
+                    {t(
+                      "หัวข้อหรือเป้าหมายที่อยากเรียนรู้",
+                      "Learning Topic & Goals"
+                    )}
                   </label>
                   <textarea
                     id="booking-topic"
@@ -1929,32 +1681,46 @@ function MatchDirectoryContent() {
                     required
                     value={bookingTopic}
                     onChange={(e) => setBookingTopic(e.target.value)}
-                    placeholder="เช่น อยากให้ช่วยอธิบายแนวคิด Prisma relations, Figma Auto Layout หรือฝึกพูดแนะนำโปรเจกต์เป็นภาษาอังกฤษ"
-                    className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-800 focus:outline-none"
+                    placeholder={t(
+                      "เช่น อยากให้ช่วยอธิบายแนวคิด Prisma relations, Figma Auto Layout หรือฝึกพูดแนะนำโปรเจกต์เป็นภาษาอังกฤษ",
+                      "e.g. Understand Prisma relations, practice Figma Auto Layout, or rehearse an English project presentation"
+                    )}
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                   />
                   {homeworkWarningDetected && (
-                    <p className="mt-1 flex items-center gap-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">
+                    <p className="mt-1 flex items-center gap-1.5 rounded-lg bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-rose-500">
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                      ระบบตรวจพบคำที่เข้าข่ายรับจ้างทำการบ้าน/ทำข้อสอบแทน กรุณาปรับเป็นหัวข้อการเรียนรู้หรือคำแนะนำ
+                      <span>
+                        {t(
+                          "ระบบตรวจพบคำที่เข้าข่ายรับจ้างทำการบ้าน/ทำข้อสอบแทน กรุณาปรับเป็นหัวข้อการเรียนรู้หรือคำแนะนำ",
+                          "Homework-for-hire or exam-cheating phrasing detected. Please revise to focus on peer learning."
+                        )}
+                      </span>
                     </p>
                   )}
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5 text-xs text-[var(--text-secondary)]">
                   <input
                     type="checkbox"
                     checked={learningPledgeAccepted}
                     onChange={(e) =>
                       setLearningPledgeAccepted(e.target.checked)
                     }
-                    className="mt-0.5 h-4 w-4 rounded accent-blue-900"
+                    className="mt-0.5 h-4 w-4 rounded"
                   />
                   <span>
-                    <strong className="inline-flex items-center gap-1 font-semibold">
-                      <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
-                      ข้อตกลงความซื่อสัตย์ทางวิชาการ (Learning-Only Pledge):
+                    <strong className="inline-flex items-center gap-1 font-semibold text-[var(--text-primary)]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-amber-500" />
+                      {t(
+                        "ข้อตกลงความซื่อสัตย์ทางวิชาการ (Learning-Only Pledge):",
+                        "Learning-Only Pledge:"
+                      )}
                     </strong>{" "}
-                    {ACADEMIC_INTEGRITY_PLEDGE}
+                    {t(
+                      "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
+                      ACADEMIC_INTEGRITY_PLEDGE
+                    )}
                   </span>
                 </label>
 
@@ -1962,19 +1728,24 @@ function MatchDirectoryContent() {
                   <button
                     type="button"
                     onClick={() => setBookingMentor(null)}
-                    className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   >
-                    ยกเลิก
+                    {t("ยกเลิก", "Cancel")}
                   </button>
                   <button
                     type="submit"
                     disabled={bookingSubmitting || homeworkWarningDetected}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-900 px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Calendar className="h-3.5 w-3.5" />
-                    {bookingSubmitting
-                      ? "กำลังส่งคำขอนัดหมาย..."
-                      : "ส่งคำขอนัดหมายและเปิดแชท"}
+                    <span>
+                      {bookingSubmitting
+                        ? t("กำลังส่งคำขอนัดหมาย...", "Sending Request...")
+                        : t(
+                            "ส่งคำขอนัดหมายและเปิดแชท",
+                            "Send Request & Open Chat"
+                          )}
+                    </span>
                   </button>
                 </div>
               </form>
@@ -1991,7 +1762,7 @@ export default function MatchPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <div className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-white p-8" />
+          <div className="h-64 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8" />
         </div>
       }
     >
