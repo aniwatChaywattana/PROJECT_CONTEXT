@@ -23,7 +23,14 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { detectsHomeworkForHireText } from "@/lib/rules";
-import { SKILL_REQUEST_ADMIN_THRESHOLD } from "@/lib/skills";
+import {
+  SKILL_REQUEST_ADMIN_THRESHOLD,
+  fuzzyMatchRequests,
+  fuzzyMatchSkills,
+  type FuzzyMatchKind,
+  type FuzzySkillCandidate,
+  type FuzzySkillMatch,
+} from "@/lib/skills";
 
 interface SkillTagSummary {
   id: string;
@@ -77,6 +84,60 @@ interface MatchedExistingTag {
   nameTh: string | null;
 }
 
+interface ServerFuzzyRequestSuggestion {
+  id: string;
+  normalizedSlug: string;
+  displayName: string;
+  nameTh: string | null;
+  categoryId: string;
+  category: {
+    id: string;
+    slug: string;
+    name: string;
+    nameTh: string | null;
+  };
+  description: string;
+  requestCount: number;
+  status: "PENDING" | "APPROVED" | "MERGED" | "REJECTED";
+  hasVoted: boolean;
+  thresholdReached: boolean;
+  distance: number;
+  matchKind: FuzzyMatchKind;
+  matchedTerm: string;
+}
+
+const MATCH_KIND_PRIORITY: Record<FuzzyMatchKind, number> = {
+  EXACT: 0,
+  ALIAS: 1,
+  PREFIX: 2,
+  SUBSTRING: 3,
+  FUZZY: 4,
+};
+
+function formatFuzzyMatchBadge(
+  matchKind: FuzzyMatchKind,
+  distance: number,
+  matchedTerm: string,
+  t: (th: string, en: string) => string
+): string {
+  switch (matchKind) {
+    case "EXACT":
+      return t("ตรงชื่อเดิม", "Exact match");
+    case "ALIAS":
+      return t(`ตรงคำพ้อง • ${matchedTerm}`, `Alias • ${matchedTerm}`);
+    case "PREFIX":
+      return t(`ขึ้นต้นตรงกัน • ${matchedTerm}`, `Prefix • ${matchedTerm}`);
+    case "SUBSTRING":
+      return t(`คำคล้ายกัน • ${matchedTerm}`, `Similar • ${matchedTerm}`);
+    case "FUZZY":
+    default:
+      return t(
+        `ต่าง ${distance} ตัวอักษร • ${matchedTerm}`,
+        `${distance} ${distance === 1 ? "char" : "chars"} diff • ${matchedTerm}`
+      );
+  }
+}
+
 type BoardTab = "PENDING" | "RESOLVED";
 
 export default function RequestSkillPage() {
@@ -105,6 +166,11 @@ export default function RequestSkillPage() {
   const [matchedTagHint, setMatchedTagHint] = useState<{
     tag: MatchedExistingTag;
     message: string;
+  } | null>(null);
+  const [serverConfirmation, setServerConfirmation] = useState<{
+    message: string;
+    fuzzySkillSuggestions: FuzzySkillMatch[];
+    fuzzyRequestSuggestions: ServerFuzzyRequestSuggestion[];
   } | null>(null);
 
   // Voting board state
@@ -186,6 +252,16 @@ export default function RequestSkillPage() {
     void fetchAllData(false);
   }, [fetchAllData]);
 
+  // Prefill skill name from optional ?q= query param (e.g. arriving from /match)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const prefill = params.get("q")?.trim();
+    if (prefill) {
+      setDisplayName((prev) => prev || prefill.slice(0, 80));
+    }
+  }, []);
+
   const refreshRequestsOnly = useCallback(async () => {
     try {
       const res = await fetch("/api/skills/requests", { cache: "no-store" });
@@ -244,6 +320,120 @@ export default function RequestSkillPage() {
     return map;
   }, [categories]);
 
+  const allSkillCandidates = useMemo<FuzzySkillCandidate[]>(() => {
+    const candidates: FuzzySkillCandidate[] = [];
+    for (const cat of categories) {
+      for (const skill of cat.skills) {
+        candidates.push({
+          id: skill.id,
+          slug: skill.slug,
+          name: skill.name,
+          nameTh: skill.nameTh,
+          isCore: skill.isCore,
+          subtopics: skill.subtopicPresets,
+        });
+      }
+    }
+    return candidates;
+  }, [categories]);
+
+  const liveFuzzySkills = useMemo<FuzzySkillMatch[]>(() => {
+    const qEn = displayName.trim();
+    const qTh = nameTh.trim();
+    if (qEn.length < 2 && qTh.length < 2) return [];
+    if (allSkillCandidates.length === 0) return [];
+
+    const combined: FuzzySkillMatch[] = [
+      ...(qEn.length >= 2
+        ? fuzzyMatchSkills(qEn, allSkillCandidates, {
+            maxDistance: 2,
+            limit: 3,
+          })
+        : []),
+      ...(qTh.length >= 2
+        ? fuzzyMatchSkills(qTh, allSkillCandidates, {
+            maxDistance: 2,
+            limit: 3,
+          })
+        : []),
+    ];
+
+    const bestBySlug = new Map<string, FuzzySkillMatch>();
+    for (const match of combined) {
+      const existing = bestBySlug.get(match.slug);
+      if (
+        !existing ||
+        match.score > existing.score ||
+        (match.score === existing.score && match.distance < existing.distance)
+      ) {
+        bestBySlug.set(match.slug, match);
+      }
+    }
+
+    return Array.from(bestBySlug.values())
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          a.distance - b.distance ||
+          a.slug.localeCompare(b.slug)
+      )
+      .slice(0, 3);
+  }, [displayName, nameTh, allSkillCandidates]);
+
+  const liveFuzzyRequests = useMemo(() => {
+    const qEn = displayName.trim();
+    const qTh = nameTh.trim();
+    if (qEn.length < 2 && qTh.length < 2) return [];
+    if (pendingRequests.length === 0) return [];
+
+    const combined = [
+      ...(qEn.length >= 2
+        ? fuzzyMatchRequests(qEn, pendingRequests, {
+            maxDistance: 2,
+            limit: 3,
+          })
+        : []),
+      ...(qTh.length >= 2
+        ? fuzzyMatchRequests(qTh, pendingRequests, {
+            maxDistance: 2,
+            limit: 3,
+          })
+        : []),
+    ];
+
+    const bestById = new Map<string, (typeof combined)[number]>();
+    for (const match of combined) {
+      const existing = bestById.get(match.item.id);
+      if (
+        !existing ||
+        MATCH_KIND_PRIORITY[match.matchKind] <
+          MATCH_KIND_PRIORITY[existing.matchKind] ||
+        (match.matchKind === existing.matchKind &&
+          match.distance < existing.distance)
+      ) {
+        bestById.set(match.item.id, match);
+      }
+    }
+
+    return Array.from(bestById.values())
+      .sort(
+        (a, b) =>
+          MATCH_KIND_PRIORITY[a.matchKind] -
+            MATCH_KIND_PRIORITY[b.matchKind] ||
+          a.distance - b.distance ||
+          b.item.requestCount - a.item.requestCount
+      )
+      .slice(0, 3);
+  }, [displayName, nameTh, pendingRequests]);
+
+  const requestsById = useMemo(() => {
+    const map = new Map<string, SkillRequestItem>();
+    for (const req of requests) {
+      map.set(req.id, req);
+    }
+    return map;
+  }, [requests]);
+
   const homeworkIntegrityWarning = useMemo(
     () =>
       detectsHomeworkForHireText(
@@ -252,13 +442,13 @@ export default function RequestSkillPage() {
     [displayName, nameTh, description]
   );
 
-  const handleProposeSkill = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitSkillProposal = async (forceCreate = false) => {
     setSubmitting(true);
     setFormError(null);
     setFormSuccess(null);
     setRequiresAuthPrompt(false);
     setMatchedTagHint(null);
+    setServerConfirmation(null);
 
     try {
       const res = await fetch("/api/skills/requests", {
@@ -269,12 +459,16 @@ export default function RequestSkillPage() {
           nameTh: nameTh.trim() || undefined,
           categoryId,
           description: description.trim() || undefined,
+          ...(forceCreate ? { forceCreate: true } : {}),
         }),
       });
 
       const payload = (await res.json().catch(() => ({}))) as {
         error?: string;
         matchedExistingTag?: MatchedExistingTag;
+        requiresConfirmation?: boolean;
+        fuzzySkillSuggestions?: FuzzySkillMatch[];
+        fuzzyRequestSuggestions?: ServerFuzzyRequestSuggestion[];
         message?: string;
         request?: SkillRequestItem;
         thresholdReached?: boolean;
@@ -317,6 +511,20 @@ export default function RequestSkillPage() {
         return;
       }
 
+      if (payload.requiresConfirmation) {
+        setServerConfirmation({
+          message:
+            payload.message ||
+            t(
+              "พบทักษะหรือคำขอที่สะกดใกล้เคียงในระบบ (Levenshtein Fuzzy Match) คุณหมายถึงรายการด้านล่างนี้หรือไม่?",
+              "Close matches were found in the system (Levenshtein Fuzzy Match). Did you mean one of the items below?"
+            ),
+          fuzzySkillSuggestions: payload.fuzzySkillSuggestions ?? [],
+          fuzzyRequestSuggestions: payload.fuzzyRequestSuggestions ?? [],
+        });
+        return;
+      }
+
       const createdName = payload.request?.displayName || displayName.trim();
       setDisplayName("");
       setNameTh("");
@@ -345,6 +553,11 @@ export default function RequestSkillPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleProposeSkill = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitSkillProposal(false);
   };
 
   const handleToggleVote = async (requestId: string) => {
@@ -743,6 +956,168 @@ export default function RequestSkillPage() {
               </div>
             )}
 
+            {serverConfirmation && (
+              <div
+                role="alert"
+                className="rmutp-banner-pop mt-4 space-y-3 rounded-2xl border border-amber-400/45 bg-amber-500/10 p-4 text-xs shadow-sm"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-bold text-[var(--text-primary)]">
+                        {t(
+                          "คุณหมายถึงทักษะหรือคำขอเหล่านี้หรือไม่?",
+                          "Did you mean one of these existing skills or requests?"
+                        )}
+                      </span>
+                      <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500">
+                        {t("ตรวจพบคำใกล้เคียง", "Fuzzy Match Check")}
+                      </span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                      {t(
+                        serverConfirmation.message,
+                        "Rule-based Levenshtein fuzzy matching found close existing skills or pending requests. Review them below or confirm to submit as a distinct new skill."
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {serverConfirmation.fuzzySkillSuggestions.length > 0 && (
+                  <div className="space-y-2">
+                    {serverConfirmation.fuzzySkillSuggestions.map((m) => (
+                      <div
+                        key={`srv-skill-${m.slug}`}
+                        className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="font-bold text-[var(--text-primary)]">
+                            {t(
+                              `คุณหมายถึง ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""} หรือไม่?`,
+                              `Did you mean ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""}?`
+                            )}
+                          </div>
+                          <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-secondary)]">
+                            {formatFuzzyMatchBadge(
+                              m.matchKind,
+                              m.distance,
+                              m.matchedTerm,
+                              t
+                            )}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <Link
+                            href={`/match?skill=${encodeURIComponent(m.slug)}`}
+                            className="rmutp-btn-pop inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                          >
+                            <Search className="h-3 w-3" />
+                            <span>
+                              {t("ไปค้นหาผู้สอนเลย", "Find Mentors Now")}
+                            </span>
+                          </Link>
+                          <Link
+                            href="/profile#learn-skills-section"
+                            className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
+                          >
+                            <BookOpen className="h-3 w-3 text-[var(--accent-secondary)]" />
+                            <span>
+                              {t("เพิ่มเป็นหัวข้อย่อย", "Add as Sub-topic")}
+                            </span>
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {serverConfirmation.fuzzyRequestSuggestions.length > 0 && (
+                  <div className="space-y-2">
+                    {serverConfirmation.fuzzyRequestSuggestions.map((req) => {
+                      const liveReq = requestsById.get(req.id);
+                      const voteCount = liveReq
+                        ? liveReq.requestCount
+                        : req.requestCount;
+                      const hasVoted = liveReq
+                        ? liveReq.hasVoted
+                        : req.hasVoted;
+
+                      return (
+                        <div
+                          key={`srv-req-${req.id}`}
+                          className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <div className="font-bold text-[var(--text-primary)]">
+                              {t(
+                                `มีคำขอที่คล้ายกันอยู่แล้ว: ${req.displayName} (${voteCount}/${demandThreshold} โหวต)`,
+                                `Similar request already exists: ${req.displayName} (${voteCount}/${demandThreshold} votes)`
+                              )}
+                            </div>
+                            <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
+                              {formatFuzzyMatchBadge(
+                                req.matchKind,
+                                req.distance,
+                                req.matchedTerm,
+                                t
+                              )}
+                            </span>
+                          </div>
+                          {req.nameTh && (
+                            <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                              {req.nameTh}
+                            </div>
+                          )}
+                          <div className="mt-2">
+                            <button
+                              type="button"
+                              disabled={votingId === req.id}
+                              onClick={() => void handleToggleVote(req.id)}
+                              className={`rmutp-btn-pop inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold disabled:opacity-60 ${
+                                hasVoted
+                                  ? "bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)]"
+                                  : "border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-secondary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                              }`}
+                            >
+                              <ThumbsUp className="h-3 w-3" />
+                              <span>
+                                {hasVoted
+                                  ? t("โหวตคำขอนี้แล้ว", "Voted on This Request")
+                                  : t(
+                                      "+1 โหวตคำขอนี้แทน",
+                                      "+1 Vote This Request Instead"
+                                    )}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-400/30 pt-3">
+                  <button
+                    type="button"
+                    disabled={submitting || !categoryId}
+                    onClick={() => void submitSkillProposal(true)}
+                    className="rmutp-pill-pop inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Plus className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                    <span>
+                      {submitting
+                        ? t("กำลังบันทึกคำขอ...", "Submitting...")
+                        : t(
+                            "ยืนยันว่าไม่ใช่ทักษะเดิม — เสนอเป็นทักษะใหม่",
+                            "Confirm Not a Duplicate — Propose as New Skill"
+                          )}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             <form onSubmit={handleProposeSkill} className="mt-4 space-y-4">
               <div>
                 <label
@@ -761,13 +1136,152 @@ export default function RequestSkillPage() {
                   minLength={2}
                   maxLength={80}
                   value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
+                  onChange={(e) => {
+                    setDisplayName(e.target.value);
+                    if (serverConfirmation) setServerConfirmation(null);
+                    if (matchedTagHint) setMatchedTagHint(null);
+                  }}
                   placeholder={t(
                     "เช่น Cybersecurity, Docker & Kubernetes, Unity",
                     "e.g. Cybersecurity, Docker & Kubernetes, Unity"
                   )}
                   className="mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm"
                 />
+
+                {!serverConfirmation &&
+                  !matchedTagHint &&
+                  (liveFuzzySkills.length > 0 ||
+                    liveFuzzyRequests.length > 0) && (
+                    <div className="rmutp-banner-pop mt-2.5 space-y-2.5 rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] p-3.5 text-xs shadow-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
+                          <Sparkles className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                          <span>
+                            {t(
+                              "คุณหมายถึงรายการที่มีอยู่แล้วหรือไม่?",
+                              "Did you mean one of these?"
+                            )}
+                          </span>
+                        </div>
+                        <span className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-secondary)]">
+                          {t("Levenshtein Fuzzy", "Levenshtein Fuzzy")}
+                        </span>
+                      </div>
+
+                      {liveFuzzySkills.length > 0 && (
+                        <div className="space-y-2">
+                          {liveFuzzySkills.map((m) => (
+                            <div
+                              key={`live-skill-${m.slug}`}
+                              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <div className="font-semibold text-[var(--text-primary)]">
+                                  {t(
+                                    `คุณหมายถึง ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""} หรือไม่?`,
+                                    `Did you mean ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""}?`
+                                  )}
+                                </div>
+                                <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-secondary)]">
+                                  {formatFuzzyMatchBadge(
+                                    m.matchKind,
+                                    m.distance,
+                                    m.matchedTerm,
+                                    t
+                                  )}
+                                </span>
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                <Link
+                                  href={`/match?skill=${encodeURIComponent(
+                                    m.slug
+                                  )}`}
+                                  className="rmutp-btn-pop inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                                >
+                                  <Search className="h-3 w-3" />
+                                  <span>
+                                    {t("ไปค้นหาผู้สอนเลย", "Find Mentors Now")}
+                                  </span>
+                                </Link>
+                                <Link
+                                  href="/profile#learn-skills-section"
+                                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
+                                >
+                                  <BookOpen className="h-3 w-3 text-[var(--accent-secondary)]" />
+                                  <span>
+                                    {t(
+                                      "เพิ่มเป็นหัวข้อย่อย",
+                                      "Add as Sub-topic"
+                                    )}
+                                  </span>
+                                </Link>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {liveFuzzyRequests.length > 0 && (
+                        <div className="space-y-2">
+                          {liveFuzzyRequests.map((r) => (
+                            <div
+                              key={`live-req-${r.item.id}`}
+                              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                <div className="font-semibold text-[var(--text-primary)]">
+                                  {t(
+                                    `มีคำขอที่คล้ายกันอยู่แล้ว: ${r.item.displayName} (${r.item.requestCount}/${demandThreshold} โหวต)`,
+                                    `Similar request already exists: ${r.item.displayName} (${r.item.requestCount}/${demandThreshold} votes)`
+                                  )}
+                                </div>
+                                <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
+                                  {formatFuzzyMatchBadge(
+                                    r.matchKind,
+                                    r.distance,
+                                    r.matchedTerm,
+                                    t
+                                  )}
+                                </span>
+                              </div>
+                              {r.item.nameTh && (
+                                <div className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                                  {r.item.nameTh}
+                                </div>
+                              )}
+                              <div className="mt-2">
+                                <button
+                                  type="button"
+                                  disabled={votingId === r.item.id}
+                                  onClick={() =>
+                                    void handleToggleVote(r.item.id)
+                                  }
+                                  className={`rmutp-btn-pop inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:opacity-60 ${
+                                    r.item.hasVoted
+                                      ? "bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)]"
+                                      : "border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-secondary)] hover:bg-[var(--accent-primary)] hover:text-white"
+                                  }`}
+                                >
+                                  <ThumbsUp className="h-3 w-3" />
+                                  <span>
+                                    {r.item.hasVoted
+                                      ? t(
+                                          "โหวตคำขอนี้แล้ว",
+                                          "Voted on This Request"
+                                        )
+                                      : t(
+                                          "+1 โหวตคำขอนี้แทน",
+                                          "+1 Vote This Request Instead"
+                                        )}
+                                  </span>
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
               </div>
 
               <div>
@@ -785,7 +1299,11 @@ export default function RequestSkillPage() {
                   type="text"
                   maxLength={100}
                   value={nameTh}
-                  onChange={(e) => setNameTh(e.target.value)}
+                  onChange={(e) => {
+                    setNameTh(e.target.value);
+                    if (serverConfirmation) setServerConfirmation(null);
+                    if (matchedTagHint) setMatchedTagHint(null);
+                  }}
                   placeholder={t(
                     "เช่น ความปลอดภัยไซเบอร์เบื้องต้น",
                     "e.g. ความปลอดภัยไซเบอร์เบื้องต้น"

@@ -6,11 +6,26 @@ import { detectsHomeworkForHireText } from "@/lib/rules";
 import {
   SKILL_REQUEST_ADMIN_THRESHOLD,
   findMatchingCoreSkillSlug,
+  fuzzyMatchRequests,
+  fuzzyMatchSkills,
   normalizeSkillSlug,
+  type FuzzyMatchKind,
+  type FuzzySkillMatch,
 } from "@/lib/skills";
 
 const EXISTING_TAG_HINT_MESSAGE =
   "ทักษะนี้มีอยู่ในหมวดมาตรฐานแล้ว สามารถเลือกหมวดนี้และระบุเป็นหัวข้อย่อย (Sub-topic) ในโปรไฟล์ได้ทันทีโดยไม่ต้องรออนุมัติครับ";
+
+const FUZZY_CONFIRMATION_MESSAGE =
+  "พบทักษะหรือคำขอที่สะกดใกล้เคียงในระบบ (Levenshtein Fuzzy Match) คุณหมายถึงรายการด้านล่างนี้หรือไม่?";
+
+const MATCH_KIND_PRIORITY: Record<FuzzyMatchKind, number> = {
+  EXACT: 0,
+  ALIAS: 1,
+  PREFIX: 2,
+  SUBSTRING: 3,
+  FUZZY: 4,
+};
 
 export async function GET() {
   try {
@@ -221,6 +236,7 @@ export async function POST(request: NextRequest) {
       typeof body.description === "string"
         ? body.description.trim().slice(0, 400)
         : "";
+    const forceCreate = body.forceCreate === true;
 
     if (displayName.length < 2 || displayName.length > 80) {
       return NextResponse.json(
@@ -258,6 +274,7 @@ export async function POST(request: NextRequest) {
         slug: true,
         name: true,
         nameTh: true,
+        isCore: true,
       },
     });
 
@@ -285,6 +302,150 @@ export async function POST(request: NextRequest) {
         },
         { status: 200 }
       );
+    }
+
+    // Rule-Based Damerau-Levenshtein Fuzzy Duplicate / Typo Check (skipped when forceCreate === true)
+    if (!forceCreate) {
+      const skillCandidates = existingTags.map((tag) => ({
+        id: tag.id,
+        slug: tag.slug,
+        name: tag.name,
+        nameTh: tag.nameTh,
+        isCore: tag.isCore,
+      }));
+
+      const rawSkillMatches: FuzzySkillMatch[] = [
+        ...fuzzyMatchSkills(displayName, skillCandidates, {
+          maxDistance: 2,
+          limit: 3,
+        }),
+        ...(nameTh
+          ? fuzzyMatchSkills(nameTh, skillCandidates, {
+              maxDistance: 2,
+              limit: 3,
+            })
+          : []),
+      ];
+
+      const bestSkillBySlug = new Map<string, FuzzySkillMatch>();
+      for (const match of rawSkillMatches) {
+        const existing = bestSkillBySlug.get(match.slug);
+        if (
+          !existing ||
+          match.score > existing.score ||
+          (match.score === existing.score && match.distance < existing.distance)
+        ) {
+          bestSkillBySlug.set(match.slug, match);
+        }
+      }
+
+      const fuzzySkillSuggestions = Array.from(bestSkillBySlug.values())
+        .sort(
+          (a, b) =>
+            b.score - a.score ||
+            a.distance - b.distance ||
+            a.slug.localeCompare(b.slug)
+        )
+        .slice(0, 3);
+
+      const pendingRequests = await prisma.skillRequest.findMany({
+        where: { status: SkillRequestStatus.PENDING },
+        orderBy: [{ requestCount: "desc" }, { createdAt: "desc" }],
+        include: {
+          category: {
+            select: {
+              id: true,
+              slug: true,
+              name: true,
+              nameTh: true,
+            },
+          },
+        },
+      });
+
+      const rawRequestMatches = [
+        ...fuzzyMatchRequests(displayName, pendingRequests, {
+          maxDistance: 2,
+          limit: 3,
+        }),
+        ...(nameTh
+          ? fuzzyMatchRequests(nameTh, pendingRequests, {
+              maxDistance: 2,
+              limit: 3,
+            })
+          : []),
+      ];
+
+      const bestRequestById = new Map<
+        string,
+        (typeof rawRequestMatches)[number]
+      >();
+      for (const match of rawRequestMatches) {
+        const existing = bestRequestById.get(match.item.id);
+        if (
+          !existing ||
+          MATCH_KIND_PRIORITY[match.matchKind] <
+            MATCH_KIND_PRIORITY[existing.matchKind] ||
+          (match.matchKind === existing.matchKind &&
+            match.distance < existing.distance)
+        ) {
+          bestRequestById.set(match.item.id, match);
+        }
+      }
+
+      const topRequestMatches = Array.from(bestRequestById.values())
+        .sort(
+          (a, b) =>
+            MATCH_KIND_PRIORITY[a.matchKind] -
+              MATCH_KIND_PRIORITY[b.matchKind] ||
+            a.distance - b.distance ||
+            b.item.requestCount - a.item.requestCount
+        )
+        .slice(0, 3);
+
+      let votedMatchedRequestIds = new Set<string>();
+      if (topRequestMatches.length > 0) {
+        const votes = await prisma.skillRequestVote.findMany({
+          where: {
+            userId: currentUser.id,
+            requestId: { in: topRequestMatches.map((m) => m.item.id) },
+          },
+          select: { requestId: true },
+        });
+        votedMatchedRequestIds = new Set(votes.map((v) => v.requestId));
+      }
+
+      const fuzzyRequestSuggestions = topRequestMatches.map((m) => ({
+        id: m.item.id,
+        normalizedSlug: m.item.normalizedSlug,
+        displayName: m.item.displayName,
+        nameTh: m.item.nameTh,
+        categoryId: m.item.categoryId,
+        category: m.item.category,
+        description: m.item.description,
+        requestCount: m.item.requestCount,
+        status: m.item.status,
+        hasVoted: votedMatchedRequestIds.has(m.item.id),
+        thresholdReached: m.item.requestCount >= SKILL_REQUEST_ADMIN_THRESHOLD,
+        distance: m.distance,
+        matchKind: m.matchKind,
+        matchedTerm: m.matchedTerm,
+      }));
+
+      if (
+        fuzzySkillSuggestions.length > 0 ||
+        fuzzyRequestSuggestions.length > 0
+      ) {
+        return NextResponse.json(
+          {
+            requiresConfirmation: true,
+            fuzzySkillSuggestions,
+            fuzzyRequestSuggestions,
+            message: FUZZY_CONFIRMATION_MESSAGE,
+          },
+          { status: 200 }
+        );
+      }
     }
 
     if (!categoryId) {
