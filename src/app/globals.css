@@ -32,6 +32,36 @@
   --input-text: #f5f3ff;
   --input-placeholder: #8d80b8;
   --card-shadow: 0 10px 30px rgba(3, 2, 12, 0.45);
+  --surface-specular: rgba(255, 255, 255, 0.08);
+  --surface-specular-strong: rgba(216, 180, 254, 0.22);
+  --card-shadow-3d: 0 2px 6px rgba(3, 2, 12, 0.36),
+    0 12px 28px -8px rgba(3, 2, 12, 0.56),
+    0 0 0 1px rgba(167, 139, 250, 0.14);
+  --card-shadow-3d-hover: 0 8px 18px rgba(3, 2, 12, 0.44),
+    0 24px 46px -12px rgba(124, 58, 237, 0.42),
+    0 0 0 1px rgba(192, 132, 252, 0.46);
+  --btn-glow-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.54),
+    0 4px 12px -2px rgba(168, 85, 247, 0.34);
+  --pill-glow-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.38);
+  --banner-shadow: 0 4px 14px rgba(3, 2, 12, 0.38),
+    0 22px 48px -16px rgba(124, 58, 237, 0.32),
+    inset 0 1px 0 rgba(216, 180, 254, 0.18);
+  --banner-ambient-glow: radial-gradient(
+      420px circle at 100% 0%,
+      rgba(168, 85, 247, 0.22),
+      transparent 65%
+    ),
+    radial-gradient(
+      340px circle at 0% 100%,
+      rgba(124, 58, 237, 0.16),
+      transparent 65%
+    );
+  --nav-shadow: 0 10px 30px -14px rgba(3, 2, 12, 0.7),
+    0 1px 0 rgba(167, 139, 250, 0.16);
+  --footer-shadow: 0 -10px 30px -18px rgba(124, 58, 237, 0.28);
+  --shimmer-color: rgba(255, 255, 255, 0.28);
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: dark;
 }
 
@@ -66,6 +96,36 @@
   --input-text: #1e1338;
   --input-placeholder: #7c6b9e;
   --card-shadow: 0 4px 20px rgba(76, 29, 149, 0.07);
+  --surface-specular: rgba(255, 255, 255, 0.92);
+  --surface-specular-strong: rgba(255, 255, 255, 0.98);
+  --card-shadow-3d: 0 1px 3px rgba(76, 29, 149, 0.06),
+    0 10px 26px -8px rgba(76, 29, 149, 0.11),
+    0 0 0 1px rgba(139, 92, 246, 0.09);
+  --card-shadow-3d-hover: 0 6px 14px rgba(76, 29, 149, 0.09),
+    0 22px 42px -12px rgba(109, 40, 217, 0.24),
+    0 0 0 1px rgba(124, 58, 237, 0.34);
+  --btn-glow-shadow: 0 12px 26px -6px rgba(109, 40, 217, 0.38),
+    0 4px 12px -2px rgba(124, 58, 237, 0.22);
+  --pill-glow-shadow: 0 6px 14px -4px rgba(109, 40, 217, 0.22);
+  --banner-shadow: 0 2px 10px rgba(76, 29, 149, 0.07),
+    0 20px 44px -16px rgba(109, 40, 217, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --banner-ambient-glow: radial-gradient(
+      420px circle at 100% 0%,
+      rgba(124, 58, 237, 0.12),
+      transparent 65%
+    ),
+    radial-gradient(
+      340px circle at 0% 100%,
+      rgba(168, 85, 247, 0.09),
+      transparent 65%
+    );
+  --nav-shadow: 0 10px 26px -14px rgba(76, 29, 149, 0.16),
+    0 1px 0 rgba(109, 40, 217, 0.1);
+  --footer-shadow: 0 -10px 26px -18px rgba(109, 40, 217, 0.14);
+  --shimmer-color: rgba(255, 255, 255, 0.45);
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
   color-scheme: light;
 }
 
@@ -491,4 +551,266 @@ body {
 [data-theme="white-purple"] .border-indigo-200,
 [data-theme="white-purple"] .border-indigo-300 {
   border-color: var(--border-strong);
+}
+
+/* ============================================================================
+   Dimensional Design System & Tactile Motion Primitives
+   Human-crafted depth, specular highlights, spring hover physics, and motion
+   accessibility across both purple-dark and white-purple themes.
+   ============================================================================ */
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(0.45deg);
+  }
+}
+
+@keyframes floatDelayed {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(-0.5deg);
+  }
+}
+
+@keyframes bannerPopIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-150%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(250%) skewX(-22deg);
+  }
+}
+
+@keyframes softPulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(139, 92, 246, 0);
+  }
+}
+
+/* Subtle global tactile smoothness for interactive buttons */
+:where(button:not(:disabled)) {
+  transition-property: transform, box-shadow, background-color, border-color,
+    color, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:where(button:not(:disabled):active) {
+  transform: scale(0.98);
+}
+
+/* Layered dimensional card with top specular highlight & spring hover lift */
+.rmutp-card-3d {
+  box-shadow: var(--card-shadow-3d), inset 0 1px 0 var(--surface-specular);
+  transition: transform 280ms var(--spring-ease),
+    scale 280ms var(--spring-ease),
+    box-shadow 280ms var(--spring-ease),
+    border-color 220ms ease,
+    background-color 220ms ease;
+  will-change: transform;
+}
+
+.rmutp-card-3d:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: var(--card-shadow-3d-hover),
+    inset 0 1px 0 var(--surface-specular-strong);
+  border-color: var(--border-strong);
+}
+
+/* Gentle hover coordination when a card also floats */
+.rmutp-card-3d.rmutp-float:hover,
+.rmutp-card-3d.rmutp-float-delayed:hover {
+  animation-play-state: paused;
+  scale: 1.015;
+}
+
+/* Playful tactile button with spring expand, active press & diagonal light shimmer */
+.rmutp-btn-pop {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 1px 0 var(--surface-specular);
+  transition: transform 240ms var(--pop-ease),
+    box-shadow 260ms var(--spring-ease),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    filter 180ms ease;
+  will-change: transform;
+}
+
+.rmutp-btn-pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 56%;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    var(--shimmer-color) 48%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-22deg);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.rmutp-btn-pop:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(-2px) scale(1.035);
+  box-shadow: var(--btn-glow-shadow),
+    inset 0 1px 0 var(--surface-specular-strong);
+}
+
+.rmutp-btn-pop:hover:not(:disabled):not([aria-disabled="true"])::after {
+  opacity: 1;
+  animation: shimmerSweep 680ms var(--spring-ease) forwards;
+}
+
+.rmutp-btn-pop:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(0) scale(0.97);
+}
+
+/* Springy tactile hover expand for pills, filter chips, badges & nav links */
+.rmutp-pill-pop {
+  transition: transform 220ms var(--pop-ease),
+    box-shadow 220ms var(--spring-ease),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+  will-change: transform;
+}
+
+.rmutp-pill-pop:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(1.05) translateY(-1px);
+  box-shadow: var(--pill-glow-shadow);
+}
+
+.rmutp-pill-pop:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.96) translateY(0);
+}
+
+/* Organic gentle floating animations for hero showcase cards & campus badges */
+.rmutp-float {
+  animation: floatSlow 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.rmutp-float-delayed {
+  animation: floatDelayed 6.4s ease-in-out 1.4s infinite;
+  will-change: transform;
+}
+
+/* Dimensional pop-in banner with ambient purple corner glow & specular rim */
+.rmutp-banner-pop {
+  position: relative;
+  isolation: isolate;
+  box-shadow: var(--banner-shadow);
+  animation: bannerPopIn 520ms var(--spring-ease) both;
+}
+
+.rmutp-banner-pop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--banner-ambient-glow);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.rmutp-banner-pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    var(--surface-specular-strong) 0%,
+    rgba(168, 85, 247, 0.34) 36%,
+    transparent 70%,
+    rgba(124, 58, 237, 0.24) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle entrance & ambient pulse utilities */
+.rmutp-fade-up {
+  animation: fadeSlideUp 440ms var(--spring-ease) both;
+}
+
+.rmutp-pulse-glow {
+  animation: softPulseGlow 2.8s ease-in-out infinite;
+}
+
+/* Accessibility: respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .rmutp-float,
+  .rmutp-float-delayed,
+  .rmutp-banner-pop,
+  .rmutp-fade-up,
+  .rmutp-pulse-glow {
+    animation: none !important;
+  }
+
+  .rmutp-card-3d,
+  .rmutp-btn-pop,
+  .rmutp-pill-pop,
+  :where(button:not(:disabled)) {
+    transition-duration: 0.01ms !important;
+  }
+
+  .rmutp-card-3d:hover,
+  .rmutp-card-3d.rmutp-float:hover,
+  .rmutp-card-3d.rmutp-float-delayed:hover,
+  .rmutp-btn-pop:hover:not(:disabled):not([aria-disabled="true"]),
+  .rmutp-btn-pop:active:not(:disabled):not([aria-disabled="true"]),
+  .rmutp-pill-pop:hover:not(:disabled):not([aria-disabled="true"]),
+  .rmutp-pill-pop:active:not(:disabled):not([aria-disabled="true"]),
+  :where(button:not(:disabled):active) {
+    transform: none !important;
+    scale: none !important;
+  }
+
+  .rmutp-btn-pop::after {
+    display: none !important;
+  }
 }

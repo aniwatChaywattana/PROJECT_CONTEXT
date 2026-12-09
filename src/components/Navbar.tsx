@@ -157,18 +157,32 @@ export default function Navbar() {
   const currentThemeLabel = t(currentThemeInfo.th, currentThemeInfo.en);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-xl transition-colors">
+    <header
+      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-xl transition-colors"
+      style={{ boxShadow: "var(--nav-shadow)" }}
+    >
+      {/* Subtle top inner specular highlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+      />
+      {/* Bottom purple specular hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/55 to-transparent"
+      />
+
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
         {/* Brand */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] transition-opacity hover:opacity-90"
+          className="group flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] transition-colors"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/25">
-            <GraduationCap className="h-5 w-5" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30 ring-1 ring-white/25 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
+            <GraduationCap className="h-5 w-5 transition-transform duration-300 group-hover:scale-105" />
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-bold tracking-tight text-[var(--text-primary)] sm:text-[15px]">
+            <div className="text-sm font-bold tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary-hover)] sm:text-[15px]">
               {BRAND_NAME}
             </div>
             <div className="hidden text-[11px] font-medium text-[var(--accent-secondary)] xl:block">
@@ -180,7 +194,7 @@ export default function Navbar() {
         {/* Desktop Nav Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-0.5 lg:flex"
+          className="hidden items-center gap-1 lg:flex"
         >
           {links.map((item) => {
             const Icon = item.icon;
@@ -189,14 +203,14 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-all xl:gap-1.5 xl:px-2.5 ${
+                className={`group rmutp-pill-pop inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium whitespace-nowrap xl:gap-1.5 xl:px-3 ${
                   active
-                    ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
+                    ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)] shadow-[0_4px_14px_-4px_rgba(124,58,237,0.42),inset_0_1px_0_var(--surface-specular)]"
                     : "text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 shrink-0 xl:h-4 xl:w-4 ${
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 xl:h-4 xl:w-4 ${
                     active ? "text-[var(--accent-secondary)]" : ""
                   }`}
                 />
@@ -217,12 +231,12 @@ export default function Navbar() {
               COMMON_LABELS.switchThemeTitle.th,
               COMMON_LABELS.switchThemeTitle.en
             )}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            className="group rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
           >
             {isDarkTheme ? (
-              <Moon className="h-3.5 w-3.5 text-violet-400" />
+              <Moon className="h-3.5 w-3.5 text-violet-400 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
             ) : (
-              <Sun className="h-3.5 w-3.5 text-violet-600" />
+              <Sun className="h-3.5 w-3.5 text-violet-600 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
             )}
             <span className="hidden xl:inline">{currentThemeLabel}</span>
           </button>
@@ -237,9 +251,9 @@ export default function Navbar() {
                 : COMMON_LABELS.switchToThai.en
             }
             aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-semibold transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+            className="group rmutp-pill-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
           >
-            <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+            <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)] transition-transform duration-200 group-hover:scale-110" />
             <span
               className={
                 lang === "th"
@@ -267,13 +281,13 @@ export default function Navbar() {
           />
 
           {loading ? (
-            <div className="h-8 w-28 animate-pulse rounded-lg bg-[var(--bg-elevated)]" />
+            <div className="h-8 w-28 animate-pulse rounded-xl bg-[var(--bg-elevated)]" />
           ) : user ? (
             <>
               {user.emailVerified ? (
                 <span
                   title={t(NAV_LABELS.verifiedTitle.th, NAV_LABELS.verifiedTitle.en)}
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-700"
+                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-700"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden 2xl:inline">
@@ -290,7 +304,7 @@ export default function Navbar() {
                     NAV_LABELS.verifyEmailTitle.th,
                     NAV_LABELS.verifyEmailTitle.en
                   )}
-                  className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-500/25"
+                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-500/25"
                 >
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                   <span>{t(NAV_LABELS.verifyEmail.th, NAV_LABELS.verifyEmail.en)}</span>
@@ -299,7 +313,7 @@ export default function Navbar() {
 
               <Link
                 href="/profile"
-                className="max-w-[115px] truncate rounded-lg px-2 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-soft)] xl:max-w-[140px]"
+                className="rmutp-pill-pop max-w-[115px] truncate rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] xl:max-w-[140px]"
                 title={user.displayName}
               >
                 {user.displayName}
@@ -309,7 +323,7 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                className="rmutp-btn-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}</span>
@@ -319,14 +333,14 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                className="rmutp-btn-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)]"
+                className="rmutp-btn-pop inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-violet-600/30 ring-1 ring-white/20 hover:brightness-110"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>
@@ -344,7 +358,7 @@ export default function Navbar() {
               COMMON_LABELS.switchThemeTitle.th,
               COMMON_LABELS.switchThemeTitle.en
             )}
-            className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-elevated)]"
+            className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
           >
             {isDarkTheme ? (
               <Moon className="h-4 w-4 text-violet-400" />
@@ -357,7 +371,7 @@ export default function Navbar() {
             type="button"
             onClick={toggleLang}
             aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+            className="rmutp-pill-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
           >
             <span>{lang.toUpperCase()}</span>
           </button>
@@ -367,7 +381,7 @@ export default function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={t(NAV_LABELS.toggleMenu.th, NAV_LABELS.toggleMenu.en)}
             aria-expanded={mobileOpen}
-            className="inline-flex items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
+            className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -376,13 +390,13 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 lg:hidden">
+        <div className="rmutp-fade-up border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-xl shadow-violet-950/20 lg:hidden">
           {/* Mobile Theme & Language Switcher Bar */}
-          <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
+          <div className="mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 shadow-[inset_0_1px_0_var(--surface-specular)]">
             <button
               type="button"
               onClick={toggleTheme}
-              className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="rmutp-pill-pop flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
               <span className="flex items-center gap-1.5">
                 {isDarkTheme ? (
@@ -400,7 +414,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleLang}
-              className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="rmutp-pill-pop flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
               <span className="flex items-center gap-1.5">
                 <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
@@ -422,15 +436,15 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
                     active
-                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
+                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)] shadow-[0_4px_14px_-4px_rgba(124,58,237,0.35)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon
-                      className={`h-4 w-4 ${
+                      className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${
                         active ? "text-[var(--accent-secondary)]" : ""
                       }`}
                     />
@@ -464,7 +478,7 @@ export default function Navbar() {
                   ) : (
                     <Link
                       href="/profile"
-                      className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700"
+                      className="rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/15 px-2.5 py-1 text-xs font-medium text-amber-700"
                     >
                       <AlertTriangle className="h-3.5 w-3.5" />
                       {t(NAV_LABELS.verifyEmail.th, NAV_LABELS.verifyEmail.en)}
@@ -475,7 +489,7 @@ export default function Navbar() {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
+                  className="rmutp-btn-pop flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>
@@ -489,14 +503,14 @@ export default function Navbar() {
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                  className="rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+                  className="rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] px-3 py-2 text-sm font-semibold text-white shadow-md shadow-violet-600/30 ring-1 ring-white/20"
                 >
                   <UserPlus className="h-4 w-4" />
                   <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>

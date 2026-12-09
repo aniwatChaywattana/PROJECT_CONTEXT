@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -191,27 +192,37 @@ export default function QuizHubPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header Banner */}
-      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
+
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--text-primary)] shadow-xs">
                 <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                 {t(
                   "ระบบตรวจและอนุมัติอัตโนมัติ • Rule-Based Engine",
                   "Rule-Based Auto-Approve Engine • Zero AI"
                 )}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/50 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+              <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-800 shadow-sm">
                 <Layers className="h-3.5 w-3.5" />
                 {t(
-                  `${questionsPerAttempt} ข้อ / รอบ (คลัง ${sampleBankCount} ข้อ • สำรอง ${sampleReserveCount} ข้อ) • เวลา ${timeLimitMin} นาที`,
-                  `${questionsPerAttempt} questions / attempt (${sampleBankCount} in bank • ${sampleReserveCount} reserve) • ${timeLimitMin} min`
+                  `${questionsPerAttempt} ข้อ • คลัง ${sampleBankCount} ข้อ • ${timeLimitMin} นาที`,
+                  `${questionsPerAttempt} Qs • ${sampleBankCount}-Q Bank • ${timeLimitMin} min`
+                )}
+              </span>
+              <span className="rmutp-float-delayed inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs">
+                <Sparkles className="h-3 w-3" />
+                {t(
+                  `สำรอง ${sampleReserveCount} ข้อ • ผ่าน ≥ ${passThreshold}%`,
+                  `${sampleReserveCount} Reserve • Pass ≥ ${passThreshold}%`
                 )}
               </span>
             </div>
 
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <h1 className="mt-3.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {t(
                 "ศูนย์ทดสอบยืนยันทักษะ (Skill Verification Hub)",
                 "Skill Verification Hub"
@@ -227,7 +238,7 @@ export default function QuizHubPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[390px] lg:grid-cols-2">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xs font-medium text-[var(--text-muted)]">
                 {t("จำนวนข้อสอบ", "Questions")}
               </div>
@@ -243,7 +254,7 @@ export default function QuizHubPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xs font-medium text-[var(--text-muted)]">
                 {t("เวลาทำข้อสอบ", "Time Limit")}
               </div>
@@ -256,7 +267,7 @@ export default function QuizHubPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xs font-medium text-[var(--text-muted)]">
                 {t("เกณฑ์อนุมัติทันที", "Auto-Pass")}
               </div>
@@ -269,7 +280,7 @@ export default function QuizHubPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xs font-medium text-[var(--text-muted)]">
                 {t("ป้ายของคุณ", "Your Badges")}
               </div>
@@ -401,13 +412,13 @@ export default function QuizHubPage() {
             <div className="flex shrink-0 items-center gap-2">
               <Link
                 href="/login"
-                className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
+                className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
               >
                 {t("เข้าสู่ระบบ", "Log In")}
               </Link>
               <Link
                 href="/register"
-                className="rounded-xl border border-amber-300 bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                className="rmutp-pill-pop rounded-xl border border-amber-300 bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
               >
                 {t("สมัครสมาชิก", "Sign Up")}
               </Link>
@@ -426,9 +437,9 @@ export default function QuizHubPage() {
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+            className={`rmutp-pill-pop rounded-full px-3.5 py-1.5 text-xs font-semibold ${
               selectedCategory === "ALL"
-                ? "bg-[var(--accent-primary)] text-white shadow-sm"
+                ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                 : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
             }`}
           >
@@ -442,9 +453,9 @@ export default function QuizHubPage() {
               key={cat.slug}
               type="button"
               onClick={() => setSelectedCategory(cat.slug)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rmutp-pill-pop rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                 selectedCategory === cat.slug
-                  ? "bg-[var(--accent-primary)] text-white shadow-sm"
+                  ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
@@ -456,7 +467,7 @@ export default function QuizHubPage() {
         <button
           type="button"
           onClick={() => void loadQuizHub()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+          className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           {t("รีเฟรช", "Refresh")}
@@ -509,7 +520,7 @@ export default function QuizHubPage() {
             return (
               <article
                 key={skill.id}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] transition hover:border-[var(--border-strong)]"
+                className="rmutp-card-3d group flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
               >
                 <div>
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -681,27 +692,30 @@ export default function QuizHubPage() {
                     ) : hasQuestions ? (
                       <Link
                         href={`/quiz/${skill.slug}`}
-                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
+                        className={`rmutp-btn-pop group/btn relative inline-flex flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-4 py-2.5 text-xs font-semibold ${
                           isVerified
                             ? "border border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100"
-                            : "bg-[var(--accent-primary)] text-white shadow-sm hover:bg-[var(--accent-primary-hover)]"
+                            : "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
                         }`}
                       >
-                        <Play className="h-3.5 w-3.5" />
-                        {isVerified
-                          ? t(
-                              "ทำแบบทดสอบอีกครั้ง (อัปคะแนน)",
-                              "Retake Quiz (Improve Score)"
-                            )
-                          : t(
-                              `เริ่มทำแบบทดสอบ (${perAttemptForSkill} ข้อ • ${timeLimitMin} นาที)`,
-                              `Start Quiz (${perAttemptForSkill} Qs • ${timeLimitMin} min)`
-                            )}
+                        <Play className="h-3.5 w-3.5 transition-transform group-hover/btn:scale-110" />
+                        <span>
+                          {isVerified
+                            ? t(
+                                "ทำแบบทดสอบอีกครั้ง (อัปคะแนน)",
+                                "Retake Quiz (Improve Score)"
+                              )
+                            : t(
+                                `เริ่มทำแบบทดสอบ (${perAttemptForSkill} ข้อ • ${timeLimitMin} นาที)`,
+                                `Start Quiz (${perAttemptForSkill} Qs • ${timeLimitMin} min)`
+                              )}
+                        </span>
+                        <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
                       </Link>
                     ) : skill.canMatchWithoutQuiz ? (
                       <Link
                         href={`/match?skill=${skill.slug}`}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--accent-soft-hover)]"
+                        className="rmutp-btn-pop relative inline-flex flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
                       >
                         <FolderGit2 className="h-3.5 w-3.5" />
                         <span>
@@ -718,7 +732,7 @@ export default function QuizHubPage() {
                     )}
                     <Link
                       href={`/match?skill=${skill.slug}`}
-                      className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                      className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                       title={t(
                         "ค้นหาติวเตอร์ในทักษะนี้",
                         "Find mentors for this skill"
@@ -737,7 +751,7 @@ export default function QuizHubPage() {
       {/* Rule Explanation + Recent Attempts */}
       {!loading && !error && data && (
         <section className="mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] lg:col-span-5">
+          <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-5">
             <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
               <BookOpen className="h-4 w-4 text-[var(--accent-secondary)]" />
               {t(
@@ -824,7 +838,7 @@ export default function QuizHubPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] lg:col-span-7">
+          <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[var(--text-primary)]">
                 {t(

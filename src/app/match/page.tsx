@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowRight,
   Award,
   BookOpen,
   Calendar,
@@ -506,19 +507,35 @@ function MatchDirectoryContent() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header & Rule-Based Score Formula Legend */}
-      <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm sm:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-fuchsia-500/10 blur-3xl" />
+
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-secondary)]">
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>
-                {t(
-                  "ระบบจับคู่แบบถ่วงน้ำหนักโปร่งใส • Zero AI",
-                  "Deterministic Weighted Matching • Zero AI"
-                )}
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs">
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    "ระบบจับคู่แบบถ่วงน้ำหนักโปร่งใส • Zero AI",
+                    "Deterministic Weighted Matching • Zero AI"
+                  )}
+                </span>
+              </div>
+              <div className="rmutp-float inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/12 px-3.5 py-1 text-xs font-bold text-emerald-600 shadow-sm backdrop-blur-xs">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+                <span>
+                  {data
+                    ? t(
+                        `ติวเตอร์พร้อมจับคู่ ${data.totalCandidates} คน • 0–100 pts`,
+                        `${data.totalCandidates} Live Mentors Ready • 0–100 pts`
+                      )
+                    : t("กำลังค้นหาติวเตอร์ที่ตรงใจ...", "Matching live mentors...")}
+                </span>
+              </div>
             </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <h1 className="mt-3.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {t(
                 "ค้นหาติวเตอร์ที่ใช่ • จับคู่แบบถ่วงน้ำหนัก (0–100)",
                 "Find Your Peer Mentor • Weighted Matching (0–100)"
@@ -534,44 +551,44 @@ function MatchDirectoryContent() {
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:min-w-[440px]">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
                 {t("ความตรงทักษะ", "Skill Fit")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-[var(--accent-secondary)]">
+              <div className="mt-0.5 text-base font-extrabold text-[var(--accent-secondary)]">
                 35 pts
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 {t("แท็ก & ระดับ", "Tag & Level")}
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
                 {t("เวลา & รูปแบบ", "Schedule & Mode")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-teal-500">
+              <div className="mt-0.5 text-base font-extrabold text-teal-500">
                 25 pts
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 {t("เวลาว่างตรงกัน", "Slot Overlap")}
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
                 {t("แบบทดสอบยืนยัน", "Verified Quiz")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-emerald-500">
+              <div className="mt-0.5 text-base font-extrabold text-emerald-500">
                 20 pts
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 {t("ผ่าน ≥ 70%", "Passed ≥ 70%")}
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
                 {t("รีวิว & ตรงเวลา", "Rating & Punctuality")}
               </div>
-              <div className="mt-0.5 text-base font-bold text-amber-500">
+              <div className="mt-0.5 text-base font-extrabold text-amber-500">
                 20 pts
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
@@ -583,7 +600,7 @@ function MatchDirectoryContent() {
       </section>
 
       {/* Filter Panel */}
-      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
             <Filter className="h-4 w-4 text-[var(--accent-secondary)]" />
@@ -600,9 +617,9 @@ function MatchDirectoryContent() {
             </div>
             <Link
               href="/request-skill"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs transition hover:bg-[var(--accent-soft-hover)]"
+              className="rmutp-btn-pop group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs hover:bg-[var(--accent-soft-hover)]"
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 transition-transform group-hover:rotate-12" />
               <span>
                 {t(
                   "ไม่พบทักษะที่อยากเรียน? เสนอ/โหวตทักษะใหม่",
@@ -614,6 +631,7 @@ function MatchDirectoryContent() {
                   {pendingSkillRequestsCount}
                 </span>
               )}
+              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
         </div>
@@ -696,9 +714,9 @@ function MatchDirectoryContent() {
                   key={mode}
                   type="button"
                   onClick={() => setModeFilter(mode)}
-                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                  className={`rmutp-pill-pop rounded-lg py-2 text-xs font-semibold ${
                     modeFilter === mode
-                      ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                      ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
                   }`}
                 >
@@ -811,9 +829,9 @@ function MatchDirectoryContent() {
                       key={slot.id}
                       type="button"
                       onClick={() => toggleSlot(slot.id)}
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                      className={`rmutp-pill-pop rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                         active
-                          ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                          ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                           : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -836,9 +854,9 @@ function MatchDirectoryContent() {
                       key={slot.id}
                       type="button"
                       onClick={() => toggleSlot(slot.id)}
-                      className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                      className={`rmutp-pill-pop rounded-lg px-2.5 py-1.5 text-xs font-medium ${
                         active
-                          ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                          ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                           : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -893,13 +911,13 @@ function MatchDirectoryContent() {
                 setVerifiedOnly(false);
                 setModeFilter("BOTH");
               }}
-              className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
               {t("รีเซ็ตตัวกรอง", "Reset Filters")}
             </button>
             <Link
               href="/request-skill"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft-hover)]"
+              className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>
@@ -908,7 +926,7 @@ function MatchDirectoryContent() {
             </Link>
             <Link
               href="/profile"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="rmutp-pill-pop rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
               {t("ตั้งค่าความสนใจในโปรไฟล์", "Update Profile Preferences")}
             </Link>
@@ -926,7 +944,7 @@ function MatchDirectoryContent() {
             return (
               <article
                 key={mentor.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm transition hover:border-[var(--border-strong)] sm:p-6"
+                className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
               >
                 {/* Top Row: Mentor Identity + Total Match Score */}
                 <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-start sm:justify-between">
@@ -1044,12 +1062,13 @@ function MatchDirectoryContent() {
                     <button
                       type="button"
                       onClick={() => openBookingModal(mentor)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--accent-primary-hover)]"
+                      className="rmutp-btn-pop group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
                     >
                       <Calendar className="h-3.5 w-3.5" />
                       <span>
                         {t("ขอนัดหมายติว", "Request Mentoring Session")}
                       </span>
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   </div>
                 </div>
@@ -1057,7 +1076,7 @@ function MatchDirectoryContent() {
                 {/* Middle Grid: Rule Breakdown + Matched Skill & Schedule */}
                 <div className="mt-4 grid gap-5 lg:grid-cols-12">
                   {/* 4 Rule-Based Weight Breakdown */}
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 lg:col-span-5">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 shadow-inner lg:col-span-5">
                     <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
                       <span>
                         {t(
@@ -1065,7 +1084,7 @@ function MatchDirectoryContent() {
                           "Rule-Based Score Breakdown"
                         )}
                       </span>
-                      <span className="text-[11px] font-normal text-[var(--text-muted)]">
+                      <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
                         {t("เต็ม 100 คะแนน", "Weighted 100 pts")}
                       </span>
                     </div>
@@ -1075,7 +1094,8 @@ function MatchDirectoryContent() {
                           label: t("ความตรงทักษะ (Skill Fit)", "Skill Fit"),
                           value: breakdown.skillFit,
                           max: 35,
-                          barColor: "bg-violet-600",
+                          barColor:
+                            "bg-gradient-to-r from-violet-600 to-fuchsia-500 shadow-[0_0_10px_rgba(139,92,246,0.35)]",
                         },
                         {
                           label: t(
@@ -1084,7 +1104,8 @@ function MatchDirectoryContent() {
                           ),
                           value: breakdown.scheduleFit,
                           max: 25,
-                          barColor: "bg-teal-500",
+                          barColor:
+                            "bg-gradient-to-r from-teal-500 to-cyan-400 shadow-[0_0_10px_rgba(20,184,166,0.3)]",
                         },
                         {
                           label: t(
@@ -1093,7 +1114,8 @@ function MatchDirectoryContent() {
                           ),
                           value: breakdown.verificationBonus,
                           max: 20,
-                          barColor: "bg-emerald-500",
+                          barColor:
+                            "bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_10px_rgba(16,185,129,0.3)]",
                         },
                         {
                           label: t(
@@ -1102,7 +1124,8 @@ function MatchDirectoryContent() {
                           ),
                           value: breakdown.reputationScore,
                           max: 20,
-                          barColor: "bg-amber-500",
+                          barColor:
+                            "bg-gradient-to-r from-amber-500 to-orange-400 shadow-[0_0_10px_rgba(245,158,11,0.3)]",
                         },
                       ].map((metric) => {
                         const pct = Math.min(
@@ -1119,9 +1142,9 @@ function MatchDirectoryContent() {
                                 {metric.value} / {metric.max}
                               </span>
                             </div>
-                            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                            <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5">
                               <div
-                                className={`h-full rounded-full ${metric.barColor}`}
+                                className={`h-full rounded-full transition-all duration-500 ease-out ${metric.barColor}`}
                                 style={{ width: `${pct}%` }}
                               />
                             </div>
@@ -1207,7 +1230,7 @@ function MatchDirectoryContent() {
                               .map((topic, idx) => (
                                 <span
                                   key={`${topic}-${idx}`}
-                                  className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-secondary)]"
+                                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--accent-secondary)]"
                                 >
                                   <Tag className="h-2.5 w-2.5" />
                                   {topic}
@@ -1321,7 +1344,7 @@ function MatchDirectoryContent() {
                             return (
                               <span
                                 key={slotId}
-                                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${
+                                className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium ${
                                   isOverlap
                                     ? "border border-teal-400/40 bg-teal-500/15 font-semibold text-teal-500"
                                     : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
@@ -1456,7 +1479,7 @@ function MatchDirectoryContent() {
           aria-modal="true"
           aria-labelledby="booking-modal-title"
         >
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-xl">
+          <div className="rmutp-banner-pop max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <div>
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-secondary)]">
@@ -1656,7 +1679,7 @@ function MatchDirectoryContent() {
                           key={spot}
                           type="button"
                           onClick={() => setBookingLocation(spot)}
-                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                          className="rmutp-pill-pop rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                         >
                           {spot}
                         </button>
@@ -1735,7 +1758,7 @@ function MatchDirectoryContent() {
                   <button
                     type="submit"
                     disabled={bookingSubmitting || homeworkWarningDetected}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Calendar className="h-3.5 w-3.5" />
                     <span>

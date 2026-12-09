@@ -351,8 +351,8 @@ export default function SessionsPage() {
   if (unauthenticated) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
+        <div className="rmutp-banner-pop rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
+          <div className="rmutp-float mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-secondary)] shadow-sm">
             <Calendar className="h-7 w-7" />
           </div>
           <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
@@ -367,13 +367,13 @@ export default function SessionsPage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
+              className="rmutp-btn-pop relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
               {t("เข้าสู่ระบบ", "Sign In")}
             </Link>
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
+              className="rmutp-pill-pop inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
             >
               {t("สมัครสมาชิก", "Create Account")}
             </Link>
@@ -402,30 +402,44 @@ export default function SessionsPage() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:flex-row sm:items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-            <Calendar className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-            {t(`ตารางนัดหมาย ${BRAND_NAME}`, `${BRAND_NAME} Schedule`)}
-          </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            {t("ตารางนัดหมายของฉัน", "My Sessions & Calendar")}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {t(
-              "จัดการนัดหมายเรียนรู้ร่วมกัน ยืนยันการเช็คอิน แชทนัดหมาย และประเมินผลหลังเรียน",
-              "Manage peer learning appointments, confirm check-ins, coordinate in chat, and submit post-session reviews."
-            )}
-          </p>
-        </div>
+      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-violet-600/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-teal-500/10 blur-3xl" />
 
-        <Link
-          href="/match"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
-        >
-          <Sparkles className="h-4 w-4" />
-          {t("ค้นหาและนัดหมายติวเตอร์", "Find & Book Mentor")}
-        </Link>
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] shadow-xs">
+                <Calendar className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                {t(`ตารางนัดหมาย ${BRAND_NAME}`, `${BRAND_NAME} Schedule`)}
+              </div>
+              <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-teal-400/40 bg-teal-500/12 px-3 py-1 text-xs font-bold text-teal-600 shadow-sm">
+                <Clock className="h-3.5 w-3.5" />
+                {t(
+                  `${counts.ACCEPTED} กำลังจะถึง • ${counts.PENDING} รอยืนยัน`,
+                  `${counts.ACCEPTED} Upcoming • ${counts.PENDING} Pending`
+                )}
+              </span>
+            </div>
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              {t("ตารางนัดหมายของฉัน", "My Sessions & Calendar")}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              {t(
+                "จัดการนัดหมายเรียนรู้ร่วมกัน ยืนยันการเช็คอิน แชทนัดหมาย และประเมินผลหลังเรียน",
+                "Manage peer learning appointments, confirm check-ins, coordinate in chat, and submit post-session reviews."
+              )}
+            </p>
+          </div>
+
+          <Link
+            href="/match"
+            className="rmutp-btn-pop group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
+          >
+            <Sparkles className="h-4 w-4 transition-transform group-hover:rotate-12" />
+            {t("ค้นหาและนัดหมายติวเตอร์", "Find & Book Mentor")}
+          </Link>
+        </div>
       </div>
 
       {/* Academic Integrity Banner */}
@@ -461,7 +475,7 @@ export default function SessionsPage() {
         {/* Left Sidebar: Mini Calendar + Upcoming Schedule grouped by date/time */}
         <aside className="space-y-6 lg:col-span-4">
           {/* Mini Calendar */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
+          <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-[var(--text-primary)]">
                 {calendarCursor.toLocaleDateString(
@@ -482,7 +496,7 @@ export default function SessionsPage() {
                     )
                   }
                   aria-label={t("เดือนก่อนหน้า", "Previous month")}
-                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)]"
+                  className="rmutp-pill-pop rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -495,7 +509,7 @@ export default function SessionsPage() {
                     )
                   }
                   aria-label={t("เดือนถัดไป", "Next month")}
-                  className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)]"
+                  className="rmutp-pill-pop rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -595,7 +609,7 @@ export default function SessionsPage() {
           </section>
 
           {/* Upcoming Schedule grouped by date/time */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
+          <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
             <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
               <Clock className="h-4 w-4 text-teal-600" />
               {t("ตารางนัดหมายที่กำลังจะถึง", "Upcoming Schedule")}
@@ -686,9 +700,9 @@ export default function SessionsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
+                  className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold sm:text-sm ${
                     active
-                      ? "bg-[var(--accent-primary)] text-white shadow-xs"
+                      ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                       : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                   }`}
                 >
@@ -730,14 +744,14 @@ export default function SessionsPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedDateKey(null)}
-                    className="rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    className="rmutp-pill-pop rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                   >
                     {t("ล้างตัวกรองวันที่", "Clear Date Filter")}
                   </button>
                 )}
                 <Link
                   href="/match"
-                  className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                  className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
                 >
                   {t("ค้นหาติวเตอร์", "Browse Mentors")}
                 </Link>
@@ -764,7 +778,7 @@ export default function SessionsPage() {
                 return (
                   <article
                     key={session.id}
-                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] transition hover:border-[var(--border-strong)]"
+                    className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1">
@@ -939,7 +953,7 @@ export default function SessionsPage() {
                               onClick={() =>
                                 void handleQuickAction(session.id, "ACCEPT")
                               }
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-500 disabled:opacity-50"
+                              className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               {isBusy
@@ -956,7 +970,7 @@ export default function SessionsPage() {
                             onClick={() =>
                               void handleQuickAction(session.id, "CANCEL")
                             }
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                            className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                           >
                             <XCircle className="h-3.5 w-3.5 text-rose-500" />
                             {t("ยกเลิกนัดหมาย", "Cancel")}
@@ -981,10 +995,12 @@ export default function SessionsPage() {
 
                       <Link
                         href={`/sessions/${session.id}`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
+                        className="rmutp-btn-pop group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
                       >
-                        {t("เข้าห้องนัดหมาย & แชท", "Open Room & Chat")}
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>
+                          {t("เข้าห้องนัดหมาย & แชท", "Open Room & Chat")}
+                        </span>
+                        <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </Link>
                     </div>
                   </article>

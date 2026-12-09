@@ -430,22 +430,33 @@ export default function RequestSkillPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm sm:p-8">
+      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-fuchsia-600/10 blur-3xl" />
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent-secondary)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {t(
-                  "Demand-Triggered Skill Expansion • ระบบขยายทักษะโดยชุมชน",
-                  "Demand-Triggered Skill Expansion • Community Governance"
-                )}
-              </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    "Demand-Triggered Skill Expansion • ระบบขยายทักษะโดยชุมชน",
+                    "Demand-Triggered Skill Expansion • Community Governance"
+                  )}
+                </span>
+              </div>
+              <div className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold text-emerald-500 shadow-sm">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    `≥ ${demandThreshold} โหวต → Admin`,
+                    `≥ ${demandThreshold} Votes → Admin`
+                  )}
+                </span>
+              </div>
             </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            <h1 className="mt-3.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
               {t(
                 "เสนอทักษะใหม่ & ร่วมโหวตเพิ่มหมวดหมู่ทักษะ",
                 "Request & Vote on New Skill Tags"
@@ -460,7 +471,7 @@ export default function RequestSkillPage() {
           </div>
 
           <div className="grid shrink-0 grid-cols-3 gap-2.5 sm:min-w-[340px]">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xl font-extrabold text-[var(--text-primary)]">
                 {pendingRequests.length}
               </div>
@@ -468,7 +479,7 @@ export default function RequestSkillPage() {
                 {t("กำลังเปิดโหวต", "Open Voting")}
               </div>
             </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xl font-extrabold text-emerald-500">
                 {readyForAdminCount}
               </div>
@@ -476,7 +487,7 @@ export default function RequestSkillPage() {
                 {t("พร้อมส่งแอดมิน", "Ready for Admin")}
               </div>
             </div>
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
               <div className="text-xl font-extrabold text-[var(--accent-secondary)]">
                 {resolvedRequests.length}
               </div>
@@ -490,9 +501,9 @@ export default function RequestSkillPage() {
 
       {/* Two-Tier Skills Guide */}
       <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-xs">
+        <div className="rmutp-card-3d group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)] transition-transform group-hover:scale-105 group-hover:-rotate-3">
               <Tag className="h-4 w-4" />
             </span>
             <div className="flex-1">
@@ -524,16 +535,16 @@ export default function RequestSkillPage() {
                       "Set Sub-topics in Profile"
                     )}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xs">
+        <div className="rmutp-card-3d group rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5">
           <div className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25 transition-transform group-hover:scale-105 group-hover:-rotate-3">
               <Layers className="h-4 w-4" />
             </span>
             <div className="flex-1">
@@ -598,13 +609,13 @@ export default function RequestSkillPage() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/login"
-              className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
               {t("เข้าสู่ระบบ", "Log In")}
             </Link>
             <Link
               href="/register"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="rmutp-pill-pop rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
               {t("สมัครสมาชิก", "Sign Up")}
             </Link>
@@ -635,7 +646,7 @@ export default function RequestSkillPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Column: Propose New Skill Form */}
         <div className="lg:col-span-5">
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
+          <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
             <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
                 <Lightbulb className="h-4 w-4" />
@@ -846,7 +857,7 @@ export default function RequestSkillPage() {
               <button
                 type="submit"
                 disabled={submitting || !categoryId}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rmutp-btn-pop relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
                 <span>
@@ -864,13 +875,13 @@ export default function RequestSkillPage() {
 
         {/* Right Column: Community Voting Board & Approved/Merged Tags */}
         <div className="lg:col-span-7">
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
             <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setActiveTab("PENDING")}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                  className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
                     activeTab === "PENDING"
                       ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                       : "border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
@@ -894,7 +905,7 @@ export default function RequestSkillPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("RESOLVED")}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all ${
+                  className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold ${
                     activeTab === "RESOLVED"
                       ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
                       : "border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
@@ -932,7 +943,7 @@ export default function RequestSkillPage() {
                   onClick={() => void fetchAllData(true)}
                   disabled={refreshing}
                   title={t("รีเฟรชรายการ", "Refresh list")}
-                  className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                  className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-50"
                 >
                   <RefreshCw
                     className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
@@ -1006,9 +1017,9 @@ export default function RequestSkillPage() {
                   return (
                     <article
                       key={req.id}
-                      className={`rounded-2xl border p-4 transition-colors ${
+                      className={`rmutp-card-3d rounded-2xl border p-4 ${
                         isPending && isReadyForAdmin
-                          ? "border-emerald-400/40 bg-emerald-500/5"
+                          ? "border-emerald-400/45 bg-emerald-500/8"
                           : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
                       }`}
                     >
@@ -1064,13 +1075,13 @@ export default function RequestSkillPage() {
                             type="button"
                             disabled={votingId === req.id}
                             onClick={() => void handleToggleVote(req.id)}
-                            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-all disabled:opacity-60 ${
+                            className={`rmutp-btn-pop group relative inline-flex shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-60 ${
                               req.hasVoted
                                 ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
                                 : "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
                             }`}
                           >
-                            <ThumbsUp className="h-3.5 w-3.5" />
+                            <ThumbsUp className="h-3.5 w-3.5 transition-transform group-hover:-rotate-12 group-hover:scale-110" />
                             <span>
                               {req.hasVoted
                                 ? t("โหวตแล้ว (Voted)", "Voted")
@@ -1083,7 +1094,7 @@ export default function RequestSkillPage() {
                               href={`/match?skill=${encodeURIComponent(
                                 mergedTargetTag.slug
                               )}`}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft)]"
+                              className="rmutp-pill-pop group inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft)]"
                             >
                               <span>
                                 {t(
@@ -1091,7 +1102,7 @@ export default function RequestSkillPage() {
                                   `Explore ${mergedTargetTag.name}`
                                 )}
                               </span>
-                              <ArrowRight className="h-3 w-3" />
+                              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                             </Link>
                           )
                         )}
@@ -1130,12 +1141,12 @@ export default function RequestSkillPage() {
                                   )}
                             </span>
                           </div>
-                          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                          <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5">
                             <div
-                              className={`h-full rounded-full transition-all duration-300 ${
+                              className={`h-full rounded-full transition-all duration-500 ease-out ${
                                 isReadyForAdmin
-                                  ? "bg-emerald-500"
-                                  : "bg-gradient-to-r from-violet-600 to-fuchsia-500"
+                                  ? "bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_10px_rgba(16,185,129,0.45)]"
+                                  : "bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 shadow-[0_0_10px_rgba(139,92,246,0.4)]"
                               }`}
                               style={{ width: `${progressPct}%` }}
                             />
@@ -1181,7 +1192,7 @@ export default function RequestSkillPage() {
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4"
+                className="rmutp-card-3d rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4"
               >
                 <div className="text-xs font-bold text-[var(--text-primary)]">
                   {lang === "en" ? cat.name : cat.nameTh ?? cat.name}
@@ -1194,7 +1205,7 @@ export default function RequestSkillPage() {
                     <Link
                       key={skill.id}
                       href={`/match?skill=${encodeURIComponent(skill.slug)}`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                      className="rmutp-pill-pop inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                     >
                       <span>{skill.name}</span>
                     </Link>

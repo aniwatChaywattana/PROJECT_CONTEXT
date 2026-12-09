@@ -544,7 +544,7 @@ export default function ProfilePage() {
             <span>{error}</span>
           </div>
         )}
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-sm">
+        <div className="rmutp-banner-pop rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
           <UserIcon className="mx-auto h-10 w-10 text-[var(--accent-secondary)]" />
           <h1 className="mt-3 text-xl font-bold text-[var(--text-primary)]">
             {t(
@@ -561,13 +561,13 @@ export default function ProfilePage() {
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/login"
-              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)]"
+              className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
             >
               {t("เข้าสู่ระบบ", "Log In")}
             </Link>
             <Link
               href="/register"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="rmutp-pill-pop rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             >
               {t("สมัครสมาชิก", "Sign Up")}
             </Link>
@@ -580,39 +580,42 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       {/* Header Summary Card */}
-      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-violet-600/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl" />
+
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {user.displayName}
               </h1>
               {user.emailVerified ? (
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {t("ยืนยันอีเมล RMUTP แล้ว", "RMUTP Email Verified")}
+                <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500 shadow-sm">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {t("ยืนยันอีเมล RMUTP แล้ว", "RMUTP Verified")}
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-500">
+                <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-500 shadow-sm">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   {t("ยังไม่ยืนยันอีเมล", "Email Unverified")}
                 </span>
               )}
               {user.role === "ADMIN" && (
-                <span className="rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-semibold text-white">
+                <span className="rmutp-float-delayed rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/30">
                   ADMIN
                 </span>
               )}
             </div>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
               {user.email} • {user.major} (
               {t(`ชั้นปีที่ ${user.yearLevel}`, `Year ${user.yearLevel}`)})
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-center">
-              <div className="flex items-center justify-center gap-1 font-bold text-[var(--text-primary)]">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-center">
+              <div className="flex items-center justify-center gap-1 text-sm font-extrabold text-[var(--text-primary)]">
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
                 <span>{user.avgRating.toFixed(1)}</span>
               </div>
@@ -620,8 +623,8 @@ export default function ProfilePage() {
                 {user.reviewCount} {t("รีวิว", "reviews")}
               </div>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-center">
-              <div className="font-bold text-[var(--accent-secondary)]">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-center">
+              <div className="text-sm font-extrabold text-[var(--accent-secondary)]">
                 {Math.round(user.punctualityScore)}%
               </div>
               <div className="text-[11px] text-[var(--text-muted)]">
@@ -686,7 +689,7 @@ export default function ProfilePage() {
                 <button
                   type="submit"
                   disabled={verifying}
-                  className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                  className="rmutp-btn-pop relative overflow-hidden rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                 >
                   {verifying
                     ? t("กำลังตรวจสอบ...", "Verifying...")
@@ -696,7 +699,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleResendCode}
                   disabled={verifying}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)] disabled:opacity-60"
+                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-60"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>{t("ขอรหัสใหม่", "Resend Code")}</span>
@@ -727,7 +730,7 @@ export default function ProfilePage() {
 
       <form onSubmit={handleSaveProfile} className="space-y-6">
         {/* Section 1: Basic Info */}
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+        <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
             <UserIcon className="h-4 w-4 text-[var(--accent-secondary)]" />
             <span>
@@ -832,7 +835,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Section 2: Portfolio URL & Portfolio Items */}
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+        <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
               <FolderGit2 className="h-4 w-4 text-[var(--accent-secondary)]" />
@@ -843,7 +846,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={addPortfolioItem}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft-hover)]"
+              className="rmutp-btn-pop relative inline-flex items-center gap-1 overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{t("เพิ่มรายการผลงาน", "Add Project")}</span>
@@ -953,7 +956,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Section 3: Standardized Availability Slot Picker */}
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+        <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
             <CalendarClock className="h-4 w-4 text-[var(--accent-secondary)]" />
             <span>
@@ -987,7 +990,7 @@ export default function ProfilePage() {
                     key={mode.value}
                     type="button"
                     onClick={() => setPreferredMode(mode.value)}
-                    className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                    className={`rmutp-pill-pop rounded-xl border px-3 py-2 text-xs font-semibold ${
                       preferredMode === mode.value
                         ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/20"
                         : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
@@ -1052,7 +1055,7 @@ export default function ProfilePage() {
                     key={slot.id}
                     type="button"
                     onClick={() => toggleSlot(slot.id)}
-                    className={`rounded-xl border px-3 py-2.5 text-left text-xs transition-colors ${
+                    className={`rmutp-pill-pop rounded-xl border px-3 py-2.5 text-left text-xs ${
                       selected
                         ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
@@ -1099,7 +1102,7 @@ export default function ProfilePage() {
                     key={slot.id}
                     type="button"
                     onClick={() => toggleSlot(slot.id)}
-                    className={`rounded-xl border px-3 py-2.5 text-left text-xs transition-colors ${
+                    className={`rmutp-pill-pop rounded-xl border px-3 py-2.5 text-left text-xs ${
                       selected
                         ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
@@ -1119,7 +1122,7 @@ export default function ProfilePage() {
         {/* Section 4: TEACH Skills (with 3-Tier Trust Badges) */}
         <section
           id="teach-skills-section"
-          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs"
+          className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1293,7 +1296,7 @@ export default function ProfilePage() {
                                 skill.quizQuestionCount > 0 && (
                                   <Link
                                     href={`/quiz/${skill.slug}`}
-                                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-500 hover:bg-amber-500/25"
+                                    className="rmutp-pill-pop inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-500 hover:bg-amber-500/25"
                                   >
                                     <Award className="h-3 w-3" />
                                     {t("ทดสอบเพื่อยืนยัน", "Take Quiz")}
@@ -1371,7 +1374,7 @@ export default function ProfilePage() {
         {/* Section 5: LEARN Skills (with Tier 2 Sub-topics & Preset Chips) */}
         <section
           id="learn-skills-section"
-          className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs"
+          className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -1393,7 +1396,7 @@ export default function ProfilePage() {
             </div>
             <Link
               href="/request-skill"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] transition-colors hover:bg-[var(--accent-soft-hover)]"
+              className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>
@@ -1531,9 +1534,9 @@ export default function ProfilePage() {
                                     onClick={() =>
                                       toggleLearnSubtopic(skill.id, preset)
                                     }
-                                    className={`rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
+                                    className={`rmutp-pill-pop rounded-full border px-2.5 py-0.5 text-[11px] ${
                                       isActive
-                                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-white"
+                                        ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] font-semibold text-white shadow-xs"
                                         : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                                     }`}
                                   >
@@ -1553,7 +1556,7 @@ export default function ProfilePage() {
         </section>
 
         {/* Save Button */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-[var(--card-shadow)]">
           <span className="text-xs text-[var(--text-muted)]">
             {t(
               "การบันทึกโปรไฟล์จะไม่ลบผลคะแนน Verified Skill ที่คุณสอบผ่านแล้ว",
@@ -1563,7 +1566,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+            className="rmutp-btn-pop relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             <span>
@@ -1576,10 +1579,10 @@ export default function ProfilePage() {
       </form>
 
       {/* Compact Callout Card Linking to Dedicated /request-skill Page */}
-      <section className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xs">
+      <section className="rmutp-card-3d group rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)] transition-transform group-hover:scale-105 group-hover:-rotate-3">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
@@ -1599,19 +1602,19 @@ export default function ProfilePage() {
           </div>
           <Link
             href="/request-skill"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 transition-colors hover:bg-[var(--accent-primary-hover)]"
+            className="rmutp-btn-pop relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
           >
             <span>
               {t("ไปที่หน้า เสนอทักษะใหม่", "Go to Request Skill")}
             </span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
       </section>
 
       {/* Recent Quiz Attempts Summary */}
       {user.quizAttempts.length > 0 && (
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
+        <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
           <h2 className="text-base font-bold text-[var(--text-primary)]">
             {t(
               "ประวัติการทดสอบยืนยันสกิลล่าสุด",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   GraduationCap,
   KeyRound,
@@ -12,6 +13,7 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   User as UserIcon,
   UserPlus,
 } from "lucide-react";
@@ -251,17 +253,53 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="mx-auto max-w-xl px-4 py-10 sm:px-6">
-      <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-md shadow-violet-600/25">
-            <GraduationCap className="h-5 w-5" />
+    <div className="relative mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-12">
+      {/* Ambient Purple Backdrop Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 top-8 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 bottom-6 h-64 w-64 rounded-full bg-fuchsia-500/15 blur-3xl"
+      />
+
+      {/* Helper Badges Strip */}
+      <div className="relative mb-3.5 flex flex-wrap items-center justify-center gap-2">
+        <span className="rmutp-float inline-flex">
+          <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass)] px-3 py-1 text-[11px] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md">
+            <Mail className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+            <span>@mail.rmutp.ac.th / @rmutp.ac.th</span>
+          </span>
+        </span>
+        <span className="rmutp-float-delayed inline-flex">
+          <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm">
+            <KeyRound className="h-3.5 w-3.5 text-emerald-700" />
+            <span>{t("ยืนยันรหัส 6 หลักทันที", "Instant 6-Digit Verify")}</span>
+          </span>
+        </span>
+        <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 shadow-sm">
+          <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
+          <span>{t("Learning-Only", "Learning-Only")}</span>
+        </span>
+      </div>
+
+      {/* Dimensional Glass Card */}
+      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] p-6 backdrop-blur-xl sm:p-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-teal-400"
+        />
+
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30">
+            <GraduationCap className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-xl font-bold text-[var(--text-primary)]">
+            <h1 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
               {t(`สมัครสมาชิก ${BRAND_NAME}`, `Create ${BRAND_NAME} Account`)}
             </h1>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
               {t(
                 "เฉพาะนักศึกษาและบุคลากร มทร.พระนคร (@rmutp.ac.th / @mail.rmutp.ac.th)",
                 "Exclusively for RMUTP students & staff (@rmutp.ac.th / @mail.rmutp.ac.th)"
@@ -270,27 +308,29 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* Stepper */}
-        <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 text-xs font-semibold">
+        {/* Dimensional Stepper */}
+        <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5 text-xs font-semibold">
           <div
-            className={`rounded-lg px-3 py-1.5 text-center transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-center transition-all ${
               step === "register"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-strong)]"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--border-strong)]"
                 : "text-emerald-700"
             }`}
           >
-            {t("1. ข้อมูลนักศึกษา", "1. Student Details")}
+            {step !== "register" && <CheckCircle2 className="h-3.5 w-3.5" />}
+            <span>{t("1. ข้อมูลนักศึกษา", "1. Student Details")}</span>
           </div>
           <div
-            className={`rounded-lg px-3 py-1.5 text-center transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-center transition-all ${
               step === "verify"
-                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs ring-1 ring-[var(--border-strong)]"
+                ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm ring-1 ring-[var(--border-strong)]"
                 : step === "done"
-                ? "bg-[var(--bg-surface)] text-emerald-700 shadow-xs"
+                ? "bg-[var(--bg-surface)] text-emerald-700 shadow-sm ring-1 ring-emerald-300"
                 : "text-[var(--text-muted)]"
             }`}
           >
-            {t("2. ยืนยันอีเมล 6 หลัก", "2. 6-Digit Verify")}
+            {step === "done" && <CheckCircle2 className="h-3.5 w-3.5" />}
+            <span>{t("2. ยืนยันอีเมล 6 หลัก", "2. 6-Digit Verify")}</span>
           </div>
         </div>
 
@@ -334,19 +374,24 @@ export default function RegisterPage() {
               </div>
               {email.length > 0 ? (
                 <p
-                  className={`mt-1 text-[11px] font-medium ${
+                  className={`mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium ${
                     isRmutpDomainValid ? "text-emerald-700" : "text-amber-700"
                   }`}
                 >
-                  {isRmutpDomainValid
-                    ? t(
-                        "โดเมนอีเมล มทร.พระนคร ถูกต้อง (@rmutp.ac.th / @mail.rmutp.ac.th)",
-                        "Valid RMUTP university domain (@rmutp.ac.th / @mail.rmutp.ac.th)"
-                      )
-                    : t(
-                        "ต้องลงท้ายด้วย @rmutp.ac.th หรือ @mail.rmutp.ac.th เท่านั้น",
-                        "Must end with @rmutp.ac.th or @mail.rmutp.ac.th"
-                      )}
+                  {isRmutpDomainValid && (
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {isRmutpDomainValid
+                      ? t(
+                          "โดเมนอีเมล มทร.พระนคร ถูกต้อง (@rmutp.ac.th / @mail.rmutp.ac.th)",
+                          "Valid RMUTP university domain (@rmutp.ac.th / @mail.rmutp.ac.th)"
+                        )
+                      : t(
+                          "ต้องลงท้ายด้วย @rmutp.ac.th หรือ @mail.rmutp.ac.th เท่านั้น",
+                          "Must end with @rmutp.ac.th or @mail.rmutp.ac.th"
+                        )}
+                  </span>
                 </p>
               ) : (
                 <p className="mt-1 text-[11px] text-[var(--text-muted)]">
@@ -485,7 +530,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-950">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 transition-colors hover:border-amber-300">
               <input
                 type="checkbox"
                 checked={pledgeAccepted}
@@ -506,7 +551,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+              className="rmutp-btn-pop group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-fuchsia-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:brightness-110 disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" />
               <span>
@@ -517,14 +562,15 @@ export default function RegisterPage() {
                       "Register & Get Verification Code"
                     )}
               </span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </form>
         )}
 
         {step === "verify" && (
           <form onSubmit={handleVerify} className="mt-5 space-y-4">
-            <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-primary)]">
-              <div className="flex items-center gap-2 font-semibold">
+            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-primary)]">
+              <div className="flex items-center gap-2 font-bold">
                 <ShieldCheck className="h-4 w-4 text-[var(--accent-secondary)]" />
                 <span>
                   {t(
@@ -540,11 +586,12 @@ export default function RegisterPage() {
                 )}
               </p>
               {devCode && (
-                <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2">
-                  <span className="text-[var(--text-secondary)]">
+                <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 shadow-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                     {t("รหัสยืนยันสำหรับทดสอบ:", "Dev Verification Code:")}
                   </span>
-                  <span className="font-mono text-lg font-bold tracking-widest text-[var(--accent-secondary)]">
+                  <span className="rmutp-pill-pop rounded-lg border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-lg font-extrabold tracking-widest text-[var(--accent-secondary)]">
                     {devCode}
                   </span>
                 </div>
@@ -578,7 +625,7 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 transition-colors hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                className="rmutp-btn-pop group flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 hover:brightness-110 disabled:opacity-60"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
@@ -586,14 +633,15 @@ export default function RegisterPage() {
                     ? t("กำลังตรวจสอบ...", "Verifying...")
                     : t("ยืนยันอีเมล", "Verify Email")}
                 </span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
               <button
                 type="button"
                 onClick={handleResend}
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-60"
+                className="rmutp-btn-pop group inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-60"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshCw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-180" />
                 <span>{t("ขอรหัสใหม่", "Resend Code")}</span>
               </button>
             </div>
@@ -601,12 +649,12 @@ export default function RegisterPage() {
         )}
 
         {step === "done" && (
-          <div className="mt-6 space-y-4 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
-              <CheckCircle2 className="h-8 w-8" />
+          <div className="mt-6 space-y-5 text-center">
+            <div className="rmutp-float mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700 shadow-lg shadow-emerald-600/15">
+              <CheckCircle2 className="h-9 w-9" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
                 {t(
                   "ยืนยันอีเมล มทร.พระนคร สำเร็จแล้ว!",
                   "RMUTP Email Verified!"
@@ -619,20 +667,23 @@ export default function RegisterPage() {
                 )}
               </p>
             </div>
-            <div className="flex flex-col justify-center gap-2 sm:flex-row">
+            <div className="flex flex-col justify-center gap-2.5 sm:flex-row">
               <button
                 type="button"
                 onClick={() => {
                   router.push("/profile");
                   router.refresh();
                 }}
-                className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[var(--accent-primary-hover)]"
+                className="rmutp-btn-pop group inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-fuchsia-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 hover:brightness-110"
               >
-                {t("ไปที่หน้าโปรไฟล์และทักษะ", "Go to Profile & Skills")}
+                <span>
+                  {t("ไปที่หน้าโปรไฟล์และทักษะ", "Go to Profile & Skills")}
+                </span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
               <Link
                 href="/quiz"
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+                className="rmutp-btn-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
               >
                 {t("ทดสอบยืนยันสกิล", "Take Skill Quiz")}
               </Link>
