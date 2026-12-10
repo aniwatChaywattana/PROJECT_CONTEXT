@@ -591,7 +591,7 @@ export default function HomeClient({
               }`}
             >
               <img
-                src="/university-logo.jpg"
+                src="/university-logo.png"
                 alt="RMUTP University Crest"
                 className="h-full w-full rounded-xl object-contain"
               />

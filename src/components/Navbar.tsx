@@ -183,7 +183,7 @@ export default function Navbar() {
         >
           <span className="rmutp-crest-frame flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ffffff] p-1 shadow-sm transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3 xl:h-10 xl:w-10">
             <img
-              src="/university-logo.jpg"
+              src="/university-logo.png"
               alt="RMUTP Sci-ExchengeSkill Logo"
               className="h-full w-full object-contain"
             />

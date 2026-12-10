@@ -455,7 +455,7 @@ export function AppFooter() {
             <Link href="/" className="group inline-flex items-center gap-3">
               <span className="rmutp-crest-frame inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ffffff] p-1 transition-transform duration-300 group-hover:scale-105">
                 <img
-                  src="/university-logo.jpg"
+                  src="/university-logo.png"
                   alt="Rajamangala University Crest"
                   className="h-10 w-10 object-contain"
                 />

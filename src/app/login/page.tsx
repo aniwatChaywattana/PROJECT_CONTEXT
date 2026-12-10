@@ -296,7 +296,7 @@ export default function LoginPage() {
           <div className="flex items-center gap-4">
             <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-md shadow-violet-950/15 ring-2 ring-[#d8ba8e]/70">
               <img
-                src="/university-logo.jpg"
+                src="/university-logo.png"
                 alt="RMUTP University Logo"
                 className="h-full w-full rounded-xl object-contain"
               />

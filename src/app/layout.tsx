@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   description:
     "RMUTP Computer Science peer-to-peer skill exchange, verified skill quizzes, scheduling, and mentoring platform. Learning & mentoring only — never homework-for-hire.",
   icons: {
-    icon: "/university-logo.jpg",
-    apple: "/university-logo.jpg",
+    icon: "/university-logo.png",
+    apple: "/university-logo.png",
   },
 };
 

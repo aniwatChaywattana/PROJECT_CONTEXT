@@ -577,7 +577,7 @@ export default function ProfilePage() {
           <div className="relative z-10 p-8 text-center sm:p-10">
             <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl rmutp-crest-frame p-1.5">
               <img
-                src="/university-logo.jpg"
+                src="/university-logo.png"
                 alt="RMUTP University Crest"
                 className="h-full w-full rounded-xl object-contain"
               />
@@ -694,7 +694,7 @@ export default function ProfilePage() {
                 }`}
               >
                 <img
-                  src="/university-logo.jpg"
+                  src="/university-logo.png"
                   alt="RMUTP University Crest"
                   className="h-full w-full rounded-xl object-contain"
                 />
