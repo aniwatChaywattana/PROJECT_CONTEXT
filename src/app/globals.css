@@ -839,160 +839,184 @@ body {
 /* ============================================================================
    Internest-Inspired Editorial Luxury Utilities (RMUTP Purple + Champagne Gold)
    Clean contrast in both purple-dark and white-purple themes.
+   Wrapped in @layer components so Tailwind v4 responsive utilities (e.g. hidden,
+   lg:hidden, sm:block) always take precedence over component defaults.
    ============================================================================ */
 
-/* Two-weight contrast editorial heading (light opening + semibold closing) */
-.rmutp-heading-editorial {
-  font-weight: 300;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-}
+@layer components {
+  /* Two-weight contrast editorial heading (light opening + semibold closing) */
+  .rmutp-heading-editorial {
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
 
-.rmutp-heading-editorial strong,
-.rmutp-heading-editorial b,
-.rmutp-heading-editorial .rmutp-heading-strong {
-  font-weight: 600;
-}
+  .rmutp-heading-editorial strong,
+  .rmutp-heading-editorial b,
+  .rmutp-heading-editorial .rmutp-heading-strong {
+    font-weight: 600;
+  }
 
-/* Tracked uppercase champagne-gold / warm editorial eyebrow */
-.rmutp-eyebrow {
-  font-size: 11px;
-  line-height: 1.4;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--gold-eyebrow);
-}
+  /* Tracked uppercase champagne-gold / warm editorial eyebrow */
+  .rmutp-eyebrow {
+    font-size: 11px;
+    line-height: 1.4;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--gold-eyebrow);
+  }
 
-/* Champagne-gold brushed metallic CTA button/pill */
-.rmutp-btn-gold,
-[data-theme="purple-dark"] .rmutp-btn-gold,
-[data-theme="white-purple"] .rmutp-btn-gold {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: linear-gradient(
-    135deg,
-    var(--gold-start) 0%,
-    var(--gold-end) 52%,
-    var(--gold-deep) 100%
-  );
-  color: var(--gold-ink);
-  border: 1px solid rgba(234, 214, 183, 0.55);
-  box-shadow: 0 8px 22px -6px rgba(184, 148, 96, 0.38),
-    inset 0 1px 0 rgba(255, 255, 255, 0.68);
-  transition: transform 240ms var(--spring-ease),
-    box-shadow 260ms var(--spring-ease),
-    filter 180ms ease;
-  will-change: transform;
-}
+  /* Champagne-gold brushed metallic CTA button/pill */
+  .rmutp-btn-gold,
+  [data-theme="purple-dark"] .rmutp-btn-gold,
+  [data-theme="white-purple"] .rmutp-btn-gold {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(
+      135deg,
+      var(--gold-start) 0%,
+      var(--gold-end) 52%,
+      var(--gold-deep) 100%
+    );
+    color: var(--gold-ink);
+    border: 1px solid rgba(234, 214, 183, 0.55);
+    box-shadow: 0 8px 22px -6px rgba(184, 148, 96, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    transition: transform 240ms var(--spring-ease),
+      box-shadow 260ms var(--spring-ease),
+      filter 180ms ease;
+    will-change: transform;
+  }
 
-.rmutp-btn-gold::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 58%;
-  background: linear-gradient(
-    105deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.52) 48%,
-    transparent 100%
-  );
-  transform: translateX(-160%) skewX(-22deg);
-  pointer-events: none;
-  opacity: 0;
-}
+  .rmutp-btn-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 58%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.52) 48%,
+      transparent 100%
+    );
+    transform: translateX(-160%) skewX(-22deg);
+    pointer-events: none;
+    opacity: 0;
+  }
 
-.rmutp-btn-gold:hover:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(1.03) translateY(-1px);
-  box-shadow: var(--gold-glow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  filter: brightness(1.03);
-}
+  .rmutp-btn-gold:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: var(--gold-glow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    filter: brightness(1.03);
+  }
 
-.rmutp-btn-gold:hover:not(:disabled):not([aria-disabled="true"])::after {
-  opacity: 1;
-  animation: shimmerSweep 680ms var(--spring-ease) forwards;
-}
+  .rmutp-btn-gold:hover:not(:disabled):not([aria-disabled="true"])::after {
+    opacity: 1;
+    animation: shimmerSweep 680ms var(--spring-ease) forwards;
+  }
 
-.rmutp-btn-gold:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(0.98) translateY(0);
-}
+  .rmutp-btn-gold:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.98) translateY(0);
+  }
 
-/* Circular 42px champagne-gold diagonal-arrow explore button */
-.rmutp-circle-arrow,
-[data-theme="purple-dark"] .rmutp-circle-arrow,
-[data-theme="white-purple"] .rmutp-circle-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  min-height: 42px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    135deg,
-    var(--gold-start) 0%,
-    var(--gold-end) 52%,
-    var(--gold-deep) 100%
-  );
-  color: var(--gold-ink);
-  border: 1px solid rgba(234, 214, 183, 0.62);
-  box-shadow: 0 8px 20px -6px rgba(184, 148, 96, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  transition: transform 240ms var(--spring-ease),
-    box-shadow 260ms var(--spring-ease),
-    filter 180ms ease;
-  will-change: transform;
-}
+  /* Circular 42px champagne-gold diagonal-arrow explore button */
+  .rmutp-circle-arrow,
+  [data-theme="purple-dark"] .rmutp-circle-arrow,
+  [data-theme="white-purple"] .rmutp-circle-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      135deg,
+      var(--gold-start) 0%,
+      var(--gold-end) 52%,
+      var(--gold-deep) 100%
+    );
+    color: var(--gold-ink);
+    border: 1px solid rgba(234, 214, 183, 0.62);
+    box-shadow: 0 8px 20px -6px rgba(184, 148, 96, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    transition: transform 240ms var(--spring-ease),
+      box-shadow 260ms var(--spring-ease),
+      filter 180ms ease;
+    will-change: transform;
+  }
 
-.rmutp-circle-arrow svg {
-  transition: transform 220ms var(--spring-ease);
-}
+  .rmutp-circle-arrow svg {
+    transition: transform 220ms var(--spring-ease);
+  }
 
-.rmutp-circle-arrow:hover:not(:disabled):not([aria-disabled="true"]),
-.group:hover .rmutp-circle-arrow {
-  transform: scale(1.06) translateY(-1px);
-  box-shadow: var(--gold-glow), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  filter: brightness(1.03);
-}
+  .rmutp-circle-arrow:hover:not(:disabled):not([aria-disabled="true"]),
+  .group:hover .rmutp-circle-arrow {
+    transform: scale(1.06) translateY(-1px);
+    box-shadow: var(--gold-glow), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    filter: brightness(1.03);
+  }
 
-.rmutp-circle-arrow:hover:not(:disabled):not([aria-disabled="true"]) svg,
-.group:hover .rmutp-circle-arrow svg {
-  transform: translate(2px, -2px);
-}
+  .rmutp-circle-arrow:hover:not(:disabled):not([aria-disabled="true"]) svg,
+  .group:hover .rmutp-circle-arrow svg {
+    transform: translate(2px, -2px);
+  }
 
-.rmutp-circle-arrow:active:not(:disabled):not([aria-disabled="true"]) {
-  transform: scale(0.96) translateY(0);
-}
+  .rmutp-circle-arrow:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(0.96) translateY(0);
+  }
 
-/* Wide floating pill search bar with diffused editorial shadow */
-.rmutp-pill-search {
-  border-radius: 9999px;
-  background-color: var(--pill-search-bg);
-  border: 1px solid var(--pill-search-border);
-  box-shadow: var(--pill-search-shadow), inset 0 1px 0 var(--surface-specular);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  transition: box-shadow 260ms var(--spring-ease),
-    border-color 220ms ease,
-    background-color 220ms ease;
-}
-
-@media (max-width: 767px) {
+  /* Wide floating pill search bar with diffused editorial shadow */
   .rmutp-pill-search {
-    border-radius: 1.5rem;
+    border-radius: 9999px;
+    background-color: var(--pill-search-bg);
+    border: 1px solid var(--pill-search-border);
+    box-shadow: var(--pill-search-shadow), inset 0 1px 0 var(--surface-specular);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: box-shadow 260ms var(--spring-ease),
+      border-color 220ms ease,
+      background-color 220ms ease;
+  }
+
+  @media (max-width: 1023px) {
+    .rmutp-pill-search {
+      border-radius: 1.5rem;
+    }
+  }
+
+  .rmutp-pill-search:focus-within {
+    border-color: var(--gold-start);
+    box-shadow: var(--pill-search-shadow),
+      0 0 0 3px rgba(216, 186, 142, 0.16),
+      inset 0 1px 0 var(--surface-specular-strong);
+  }
+
+  /* Crisp 1px architectural editorial divider */
+  .rmutp-hairline {
+    border-color: var(--border-subtle);
+  }
+
+  .rmutp-hairline:empty,
+  hr.rmutp-hairline {
+    display: block;
+    height: 1px;
+    width: 100%;
+    border: 0;
+    background-color: var(--border-subtle);
+  }
+
+  /* Alternating subtle editorial band background */
+  .rmutp-band-alt {
+    background-color: var(--band-alt-bg);
   }
 }
 
-.rmutp-pill-search:focus-within {
-  border-color: var(--gold-start);
-  box-shadow: var(--pill-search-shadow),
-    0 0 0 3px rgba(216, 186, 142, 0.16),
-    inset 0 1px 0 var(--surface-specular-strong);
-}
-
-/* Keep transparent inputs/selects inside pill search bars seamless in both themes */
+/* Keep transparent inputs/selects inside pill search bars seamless in both themes
+   (unlayered so it overrides the unlayered theme form-control defaults above) */
 [data-theme="purple-dark"] .rmutp-pill-search input.bg-transparent,
 [data-theme="purple-dark"] .rmutp-pill-search select.bg-transparent,
 [data-theme="white-purple"] .rmutp-pill-search input.bg-transparent,
@@ -1007,23 +1031,16 @@ body {
   box-shadow: none;
 }
 
-/* Crisp 1px architectural editorial divider */
-.rmutp-hairline {
-  border-color: var(--border-subtle);
-}
+@layer utilities {
+  /* Hide horizontal scrollbars on bounded overflow containers (e.g. desktop nav) */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
 
-.rmutp-hairline:empty,
-hr.rmutp-hairline {
-  display: block;
-  height: 1px;
-  width: 100%;
-  border: 0;
-  background-color: var(--border-subtle);
-}
-
-/* Alternating subtle editorial band background */
-.rmutp-band-alt {
-  background-color: var(--band-alt-bg);
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Accessibility: respect reduced-motion preference */

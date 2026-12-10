@@ -662,13 +662,13 @@ export default function HomeClient({
           {/* Floating Pill Search Bar (.rmutp-pill-search) */}
           <form
             onSubmit={handleHeroSearchSubmit}
-            className="mx-auto mt-9 max-w-4xl text-left"
+            className="mx-auto mt-9 max-w-5xl text-left"
           >
             <div className="rmutp-pill-search relative flex flex-col gap-2 p-2.5 lg:flex-row lg:items-center lg:gap-0 lg:p-2">
               {/* 1. Live Levenshtein Fuzzy Skill Input */}
               <div
                 ref={searchDropdownRef}
-                className="relative flex flex-1 items-center gap-2.5 px-3.5 py-2 lg:min-w-[270px] lg:py-1.5"
+                className="relative flex min-w-0 flex-1 items-center gap-2.5 px-4 py-2 lg:min-w-[260px] lg:py-1.5"
               >
                 <Search
                   className="h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]"
@@ -677,7 +677,7 @@ export default function HomeClient({
                 <div className="min-w-0 flex-1">
                   <label
                     htmlFor="hero-fuzzy-skill-input"
-                    className="block text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase"
+                    className="block whitespace-nowrap text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase"
                   >
                     {t("ค้นหาทักษะ (รองรับคำสะกดผิด)", "SKILL / FUZZY SEARCH")}
                   </label>
@@ -799,11 +799,11 @@ export default function HomeClient({
               />
               <div
                 aria-hidden="true"
-                className="rmutp-hairline lg:hidden"
+                className="h-px w-full bg-[var(--border-subtle)] lg:hidden"
               />
 
               {/* 2. Mode Selector */}
-              <div className="flex items-center gap-2.5 px-3.5 py-2 lg:w-[175px] lg:py-1.5">
+              <div className="flex shrink-0 items-center gap-2.5 px-4 py-2 lg:w-[190px] lg:py-1.5">
                 <Monitor
                   className="h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]"
                   aria-hidden="true"
@@ -811,7 +811,7 @@ export default function HomeClient({
                 <div className="min-w-0 flex-1">
                   <label
                     htmlFor="hero-mode-select"
-                    className="block text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase"
+                    className="block whitespace-nowrap text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase"
                   >
                     {t("รูปแบบการเรียน", "MODE")}
                   </label>
@@ -838,11 +838,11 @@ export default function HomeClient({
               />
               <div
                 aria-hidden="true"
-                className="rmutp-hairline lg:hidden"
+                className="h-px w-full bg-[var(--border-subtle)] lg:hidden"
               />
 
               {/* 3. Time Preference Selector */}
-              <div className="flex items-center gap-2.5 px-3.5 py-2 lg:w-[205px] lg:py-1.5">
+              <div className="flex shrink-0 items-center gap-2.5 px-4 py-2 lg:w-[225px] lg:py-1.5">
                 <Clock
                   className="h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]"
                   aria-hidden="true"
@@ -850,7 +850,7 @@ export default function HomeClient({
                 <div className="min-w-0 flex-1">
                   <label
                     htmlFor="hero-time-select"
-                    className="block text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase"
+                    className="block whitespace-nowrap text-[10px] font-semibold tracking-[0.12em] text-[var(--text-muted)] uppercase"
                   >
                     {t("ช่วงเวลาว่าง", "TIME PREFERENCE")}
                   </label>
@@ -883,10 +883,10 @@ export default function HomeClient({
               {/* 4. Right-Anchored Champagne-Gold SEARCH Button */}
               <button
                 type="submit"
-                className="rmutp-btn-gold inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-xs font-bold tracking-[0.14em] uppercase lg:ml-1.5 lg:rounded-full lg:px-7"
+                className="rmutp-btn-gold inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-6 py-3.5 text-xs font-bold tracking-[0.14em] uppercase lg:ml-1.5 lg:rounded-full lg:px-7"
               >
-                <Search className="h-4 w-4" />
-                <span>{t("ค้นหาผู้สอน", "SEARCH")}</span>
+                <Search className="h-4 w-4 shrink-0" />
+                <span>{t("ค้นหาผู้สอน", "SEARCH MENTORS")}</span>
               </button>
             </div>
 

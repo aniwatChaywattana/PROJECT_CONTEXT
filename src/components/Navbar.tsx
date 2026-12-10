@@ -175,7 +175,7 @@ export default function Navbar() {
       />
 
       {/* Clean Single-Row Main Bar */}
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-3 px-3 sm:px-6">
         {/* Left: Official RMUTP Crest + Brand */}
         <Link
           href="/"
@@ -194,19 +194,24 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Center: Desktop Primary Navigation */}
+        {/* Center: Desktop Primary Navigation (bounded flex-1, never overlaps neighbors) */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1"
+          className={`hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto no-scrollbar lg:flex ${
+            links.length > 7 ? "xl:gap-1 2xl:gap-1.5" : "xl:gap-1.5"
+          }`}
         >
           {links.map((item) => {
-            const Icon = item.icon;
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group relative inline-flex items-center gap-1 rounded-full px-1.5 py-2 text-[11.5px] tracking-[0.01em] whitespace-nowrap transition-colors xl:px-2.5 xl:text-xs 2xl:px-3 ${
+                className={`group relative inline-flex shrink-0 items-center rounded-full py-2 tracking-[0.01em] whitespace-nowrap transition-colors first:ml-auto last:mr-auto ${
+                  links.length > 7
+                    ? "px-1.5 text-[12px] xl:px-2 xl:text-[12.5px] 2xl:px-2.5 2xl:text-[13px]"
+                    : "px-2 text-[12.5px] xl:px-2.5 xl:text-[13px]"
+                } ${
                   active
                     ? isDarkTheme
                       ? "font-semibold text-[var(--text-primary)]"
@@ -214,15 +219,6 @@ export default function Navbar() {
                     : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon
-                  className={`hidden h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 2xl:inline-block ${
-                    active
-                      ? isDarkTheme
-                        ? "text-[#d8ba8e]"
-                        : "text-[#6d28d9]"
-                      : "text-[var(--text-muted)] group-hover:text-[var(--accent-secondary)]"
-                  }`}
-                />
                 <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
                 <span
                   aria-hidden="true"
@@ -305,42 +301,36 @@ export default function Navbar() {
             <div className="h-8 w-24 animate-pulse rounded-full bg-[var(--bg-elevated)]" />
           ) : user ? (
             <>
-              {user.emailVerified ? (
-                <span
-                  title={t(NAV_LABELS.verifiedTitle.th, NAV_LABELS.verifiedTitle.en)}
-                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 text-[11px] font-medium text-emerald-700"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-                  />
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden 2xl:inline">
-                    {t(NAV_LABELS.verifiedShort.th, NAV_LABELS.verifiedShort.en)}
-                  </span>
-                </span>
-              ) : (
-                <Link
-                  href="/profile"
-                  title={t(
-                    NAV_LABELS.verifyEmailTitle.th,
-                    NAV_LABELS.verifyEmailTitle.en
-                  )}
-                  className="rmutp-pill-pop inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-400/35 bg-amber-500/15 px-2 text-[11px] font-medium text-amber-700 hover:bg-amber-500/25"
-                >
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden xl:inline">
-                    {t(NAV_LABELS.verifyEmail.th, NAV_LABELS.verifyEmail.en)}
-                  </span>
-                </Link>
-              )}
-
               <Link
                 href="/profile"
-                className="rmutp-pill-pop max-w-[90px] truncate rounded-full px-2 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] xl:max-w-[115px] 2xl:max-w-[140px]"
-                title={user.displayName}
+                title={`${user.displayName} — ${
+                  user.emailVerified
+                    ? t(NAV_LABELS.verifiedTitle.th, NAV_LABELS.verifiedTitle.en)
+                    : t(
+                        NAV_LABELS.verifyEmailTitle.th,
+                        NAV_LABELS.verifyEmailTitle.en
+                      )
+                }`}
+                className={`rmutp-pill-pop inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)] transition-colors ${
+                  user.emailVerified
+                    ? "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                    : "border-amber-400/45 bg-amber-500/10 hover:border-amber-400/70 hover:bg-amber-500/20"
+                }`}
               >
-                {user.displayName}
+                {user.emailVerified ? (
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className={`h-3.5 w-3.5 shrink-0 ${
+                      isDarkTheme ? "text-emerald-400" : "text-emerald-600"
+                    }`}
+                  />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full bg-amber-400 ring-2 ring-amber-400/35"
+                  />
+                )}
+                <span className="max-w-[115px] truncate">{user.displayName}</span>
               </Link>
 
               <button
@@ -349,14 +339,23 @@ export default function Navbar() {
                 disabled={loggingOut}
                 title={t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}
                 aria-label={t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}
-                className="rmutp-btn-pop inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                className="rmutp-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 <LogOut className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden xl:inline">
-                  {loggingOut
-                    ? t(NAV_LABELS.loggingOut.th, NAV_LABELS.loggingOut.en)
-                    : t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}
-                </span>
+                {loggingOut ? (
+                  <span>
+                    {t(NAV_LABELS.loggingOut.th, NAV_LABELS.loggingOut.en)}
+                  </span>
+                ) : lang === "th" ? (
+                  <>
+                    <span className="2xl:hidden">ออก</span>
+                    <span className="hidden 2xl:inline">
+                      {NAV_LABELS.logout.th}
+                    </span>
+                  </>
+                ) : (
+                  <span>Logout</span>
+                )}
               </button>
             </>
           ) : (
