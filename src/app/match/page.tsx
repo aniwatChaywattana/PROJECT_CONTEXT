@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { EditorialBackdrop } from "@/components/EditorialBackdrop";
 import {
   ACADEMIC_INTEGRITY_PLEDGE,
   AVAILABILITY_SLOTS,
@@ -716,29 +717,8 @@ function MatchDirectoryContent() {
             : "border-[#d8ba8e]/25"
         }`}
       >
-        {/* Background Campus Photo & Dual-Theme Atmospheric Scrim */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <img
-            src="/images/hero-campus.jpg"
-            alt=""
-            className="h-full w-full scale-[1.02] object-cover object-center"
-          />
-          {isWhitePurple ? (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-            </>
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/86 via-[#120b24]/66 to-[#090612]/92" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
-            </>
-          )}
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/65 to-transparent" />
-        </div>
+        {/* Dual-Theme Architectural Backdrop */}
+        <EditorialBackdrop variant="hero" />
 
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div className="max-w-3xl">

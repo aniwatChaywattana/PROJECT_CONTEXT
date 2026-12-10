@@ -24,6 +24,7 @@ import {
   User as UserIcon,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { EditorialBackdrop } from "@/components/EditorialBackdrop";
 import {
   AVAILABILITY_SLOTS,
   SESSION_DURATION_OPTIONS,
@@ -552,27 +553,7 @@ export default function ProfilePage() {
           </div>
         )}
         <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <img
-              src="/images/hero-campus.jpg"
-              alt=""
-              className="h-full w-full scale-[1.03] object-cover object-center"
-            />
-            {isWhitePurple ? (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/84 to-[#faf8ff]/96" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-              </>
-            ) : (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/70 to-[#090612]/94" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.5)_70%)]" />
-              </>
-            )}
-          </div>
+          <EditorialBackdrop variant="hero" />
 
           <div className="relative z-10 p-8 text-center sm:p-10">
             <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl rmutp-crest-frame p-1.5">
@@ -660,28 +641,8 @@ export default function ProfilePage() {
             : "border-[#d8ba8e]/25"
         }`}
       >
-        {/* Background Photo & Exact Dual-Theme Atmospheric Scrim from HomeClient */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <img
-            src="/images/hero-campus.jpg"
-            alt=""
-            className="h-full w-full scale-[1.02] object-cover object-center"
-          />
-          {isWhitePurple ? (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-            </>
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
-            </>
-          )}
-        </div>
+        {/* Dual-Theme Architectural Backdrop */}
+        <EditorialBackdrop variant="hero" />
 
         <div className="relative z-10 p-6 sm:p-8 lg:p-9">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

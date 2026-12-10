@@ -10,6 +10,8 @@ import {
   Building2,
   CalendarCheck2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   FolderGit2,
   GraduationCap,
@@ -19,6 +21,8 @@ import {
   MapPin,
   MessageSquareText,
   Monitor,
+  Pause,
+  Play,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -29,6 +33,7 @@ import {
   X,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { HERO_BG_SLIDES, HERO_SLIDE_INTERVAL_MS } from "@/lib/hero-slides";
 import {
   QUIZ_COOLDOWN_HOURS,
   QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW,
@@ -124,8 +129,8 @@ interface CampusSpotItem {
   descEn: string;
   hoursTh: string;
   hoursEn: string;
-  image: string;
-  imagePosition: string;
+  darkBackdrop: string;
+  lightBackdrop: string;
   icon: typeof Building2;
 }
 
@@ -164,8 +169,10 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
       "Open group tables with power outlets and campus Wi-Fi — ideal for pair programming and project walkthroughs.",
     hoursTh: "แนะนำช่วงเย็น 17:00–20:00 น. & เสาร์–อาทิตย์",
     hoursEn: "Best in evenings 17:00–20:00 & weekends",
-    image: "/images/hero-campus.jpg",
-    imagePosition: "object-center",
+    darkBackdrop:
+      "radial-gradient(circle at 80% 18%, rgba(216,186,142,0.28) 0%, transparent 52%), radial-gradient(circle at 18% 72%, rgba(124,58,237,0.42) 0%, transparent 58%), linear-gradient(155deg, #160d2e 0%, #24134b 48%, #0d081a 100%)",
+    lightBackdrop:
+      "radial-gradient(circle at 82% 16%, rgba(216,186,142,0.34) 0%, transparent 52%), radial-gradient(circle at 16% 68%, rgba(124,58,237,0.22) 0%, transparent 56%), linear-gradient(155deg, #f3ecff 0%, #e4d8fd 52%, #faf8ff 100%)",
     icon: Building2,
   },
   {
@@ -183,8 +190,10 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
       "Calm acoustic setting tailored for algorithms, SQL modeling, and focused technical English practice.",
     hoursTh: "เปิดให้บริการตลอดวันทำการ & รอบเสาร์",
     hoursEn: "Available weekdays & Saturday study blocks",
-    image: "/images/twilight-lounge.jpg",
-    imagePosition: "object-left",
+    darkBackdrop:
+      "radial-gradient(circle at 22% 20%, rgba(168,85,247,0.36) 0%, transparent 52%), radial-gradient(circle at 84% 78%, rgba(216,186,142,0.22) 0%, transparent 56%), linear-gradient(145deg, #120b26 0%, #1f1440 50%, #0a0717 100%)",
+    lightBackdrop:
+      "radial-gradient(circle at 22% 20%, rgba(139,92,246,0.22) 0%, transparent 52%), radial-gradient(circle at 84% 76%, rgba(216,186,142,0.30) 0%, transparent 56%), linear-gradient(145deg, #f8f5ff 0%, #ebe1ff 50%, #fdfaf5 100%)",
     icon: Library,
   },
   {
@@ -202,8 +211,10 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
       "Hands-on peer mentoring for coding, Git workflows, and architecture debugging right beside CS labs.",
     hoursTh: "ช่วงพักกลางวันและหลังเลิกเรียน",
     hoursEn: "Midday breaks & after-class sessions",
-    image: "/images/hero-campus.jpg",
-    imagePosition: "object-right",
+    darkBackdrop:
+      "radial-gradient(circle at 78% 24%, rgba(56,189,248,0.26) 0%, transparent 52%), radial-gradient(circle at 20% 76%, rgba(124,58,237,0.38) 0%, transparent 58%), linear-gradient(150deg, #0b1026 0%, #19123d 52%, #0a0718 100%)",
+    lightBackdrop:
+      "radial-gradient(circle at 78% 24%, rgba(99,102,241,0.22) 0%, transparent 52%), radial-gradient(circle at 20% 76%, rgba(167,139,250,0.24) 0%, transparent 58%), linear-gradient(150deg, #eef2ff 0%, #e9e0ff 52%, #faf8ff 100%)",
     icon: Laptop,
   },
   {
@@ -221,8 +232,10 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
       "Join from anywhere after 19:00 or on weekends — share VS Code or Figma live with built-in session check-in.",
     hoursTh: "ช่วงค่ำ ≥ 19:00 น. & เสาร์–อาทิตย์ ยืดหยุ่น",
     hoursEn: "Weekday evenings ≥ 19:00 & flexible weekends",
-    image: "/images/twilight-lounge.jpg",
-    imagePosition: "object-right",
+    darkBackdrop:
+      "radial-gradient(circle at 76% 22%, rgba(52,211,153,0.24) 0%, transparent 52%), radial-gradient(circle at 24% 78%, rgba(139,92,246,0.36) 0%, transparent 58%), linear-gradient(155deg, #0a1420 0%, #1a123b 52%, #090614 100%)",
+    lightBackdrop:
+      "radial-gradient(circle at 76% 22%, rgba(16,185,129,0.18) 0%, transparent 52%), radial-gradient(circle at 24% 78%, rgba(124,58,237,0.20) 0%, transparent 58%), linear-gradient(155deg, #f0fdf8 0%, #ede7ff 52%, #faf8ff 100%)",
     icon: Monitor,
   },
 ];
@@ -269,6 +282,37 @@ export default function HomeClient({
   const router = useRouter();
   const { lang, theme, t } = usePreferences();
   const isWhitePurple = theme === "white-purple";
+
+  // Band 1: Dynamic Hero Background Slideshow state
+  const [activeHeroSlide, setActiveHeroSlide] = useState<number>(0);
+  const [isHeroAutoPlay, setIsHeroAutoPlay] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIsHeroAutoPlay(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isHeroAutoPlay || HERO_BG_SLIDES.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveHeroSlide((prev) => (prev + 1) % HERO_BG_SLIDES.length);
+    }, HERO_SLIDE_INTERVAL_MS);
+    return () => window.clearInterval(timer);
+  }, [isHeroAutoPlay]);
+
+  const currentHeroSlide = HERO_BG_SLIDES[activeHeroSlide] ?? HERO_BG_SLIDES[0];
+
+  const handlePrevHeroSlide = () => {
+    setActiveHeroSlide(
+      (prev) => (prev - 1 + HERO_BG_SLIDES.length) % HERO_BG_SLIDES.length
+    );
+  };
+
+  const handleNextHeroSlide = () => {
+    setActiveHeroSlide((prev) => (prev + 1) % HERO_BG_SLIDES.length);
+  };
 
   // Band 1: Hero Floating Pill Search state (live Levenshtein fuzzy search)
   const [skillQuery, setSkillQuery] = useState<string>("");
@@ -556,27 +600,91 @@ export default function HomeClient({
           isWhitePurple ? "border-b border-[var(--border-subtle)]" : ""
         }`}
       >
-        {/* Background Photo & Theme-Aware Atmospheric Scrim */}
+        {/* Dynamic Multi-Scene Hero Background Slideshow (supports future photos via HERO_BG_SLIDES) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <img
-            src="/images/hero-campus.jpg"
-            alt=""
-            className="h-full w-full scale-[1.02] object-cover object-center"
-          />
-          {isWhitePurple ? (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-            </>
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
-            </>
-          )}
+          {HERO_BG_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeHeroSlide;
+            return (
+              <div
+                key={slide.id}
+                className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
+                  isActive ? "scale-100 opacity-100" : "scale-[1.04] opacity-0"
+                }`}
+              >
+                {slide.imageUrl ? (
+                  <>
+                    <img
+                      src={slide.imageUrl}
+                      alt=""
+                      className={`h-full w-full object-cover ${
+                        slide.imagePosition ?? "object-center"
+                      }`}
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background: isWhitePurple
+                          ? "linear-gradient(180deg, rgba(250,248,255,0.88) 0%, rgba(244,239,255,0.80) 50%, rgba(250,248,255,0.96) 100%)"
+                          : "linear-gradient(180deg, rgba(10,6,20,0.82) 0%, rgba(18,11,36,0.58) 50%, rgba(9,6,18,0.92) 100%)",
+                      }}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background: isWhitePurple
+                          ? slide.lightBackdrop
+                          : slide.darkBackdrop,
+                      }}
+                    />
+                    <div
+                      className={`absolute h-[28rem] w-[28rem] rounded-full blur-3xl transition-transform duration-1000 sm:h-[36rem] sm:w-[36rem] ${slide.orbPrimaryPos}`}
+                      style={{
+                        background: isWhitePurple
+                          ? slide.lightOrbPrimary
+                          : slide.darkOrbPrimary,
+                      }}
+                    />
+                    <div
+                      className={`absolute h-[24rem] w-[24rem] rounded-full blur-3xl transition-transform duration-1000 sm:h-[32rem] sm:w-[32rem] ${slide.orbSecondaryPos}`}
+                      style={{
+                        background: isWhitePurple
+                          ? slide.lightOrbSecondary
+                          : slide.darkOrbSecondary,
+                      }}
+                    />
+                    {/* Subtle Architectural Grid Overlay */}
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        backgroundImage: `linear-gradient(to right, ${
+                          isWhitePurple
+                            ? slide.gridTintLight
+                            : slide.gridTintDark
+                        } 1px, transparent 1px), linear-gradient(to bottom, ${
+                          isWhitePurple
+                            ? slide.gridTintLight
+                            : slide.gridTintDark
+                        } 1px, transparent 1px)`,
+                        backgroundSize: "64px 64px",
+                        maskImage:
+                          "radial-gradient(ellipse 75% 70% at 50% 42%, black 20%, transparent 100%)",
+                        WebkitMaskImage:
+                          "radial-gradient(ellipse 75% 70% at 50% 42%, black 20%, transparent 100%)",
+                      }}
+                    />
+                  </>
+                )}
+              </div>
+            );
+          })}
+          {/* Subtle Champagne Bottom Hairline Accent */}
+          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/40 to-transparent" />
         </div>
 
         {/* Hero Foreground */}
@@ -966,6 +1074,128 @@ export default function HomeClient({
               </span>
             </div>
           </form>
+
+          {/* Interactive Hero Background Switcher Control */}
+          <div className="mt-10 flex justify-center">
+            <div
+              role="region"
+              aria-label={t(
+                "ตัวเปลี่ยนพื้นหลังส่วนหัวหน้าแรก",
+                "Hero background switcher"
+              )}
+              className={`inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 backdrop-blur-md transition-colors ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/88 text-[var(--text-primary)] shadow-sm"
+                  : "border-white/15 bg-[#120c22]/70 text-white/90 shadow-lg"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={handlePrevHeroSlide}
+                aria-label={t("พื้นหลังก่อนหน้า", "Previous background")}
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                  isWhitePurple
+                    ? "text-[#4c3d6b] hover:bg-[#f3effe] hover:text-[#4c1d95]"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+
+              <div className="flex items-center gap-1 px-1">
+                {HERO_BG_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeHeroSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveHeroSlide(idx)}
+                      aria-label={t(
+                        `เปลี่ยนพื้นหลังเป็น ${slide.labelTh}`,
+                        `Switch background to ${slide.labelEn}`
+                      )}
+                      aria-pressed={isActive}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-300 ${
+                        isActive
+                          ? isWhitePurple
+                            ? "bg-[#6d28d9] text-white shadow-sm"
+                            : "bg-gradient-to-r from-[#d8ba8e] to-[#ead6b7] text-[#1a1228] shadow-sm"
+                          : isWhitePurple
+                          ? "text-[#6c5b8e] hover:bg-[#f3effe] hover:text-[#1e1338]"
+                          : "text-white/65 hover:bg-white/10 hover:text-white"
+                      }`}
+                    >
+                      <span className="font-mono text-[10px]">
+                        {slide.indexLabel}
+                      </span>
+                      {isActive && (
+                        <span className="hidden sm:inline">
+                          {t(slide.labelTh, slide.labelEn)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNextHeroSlide}
+                aria-label={t("พื้นหลังถัดไป", "Next background")}
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
+                  isWhitePurple
+                    ? "text-[#4c3d6b] hover:bg-[#f3effe] hover:text-[#4c1d95]"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+
+              <span
+                aria-hidden="true"
+                className={`mx-0.5 h-3.5 w-px ${
+                  isWhitePurple ? "bg-[var(--border-subtle)]" : "bg-white/20"
+                }`}
+              />
+
+              <button
+                type="button"
+                onClick={() => setIsHeroAutoPlay((prev) => !prev)}
+                aria-label={
+                  isHeroAutoPlay
+                    ? t("หยุดเปลี่ยนพื้นหลังอัตโนมัติ", "Pause auto-switching")
+                    : t("เล่นเปลี่ยนพื้นหลังอัตโนมัติ", "Resume auto-switching")
+                }
+                title={
+                  isHeroAutoPlay
+                    ? t("หยุดสลับอัตโนมัติ", "Pause auto-switch")
+                    : t("สลับอัตโนมัติ", "Auto-switch")
+                }
+                className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
+                  isWhitePurple
+                    ? "text-[#5b21b6] hover:bg-[#f3effe]"
+                    : "text-[#ead6b7] hover:bg-white/10"
+                }`}
+              >
+                {isHeroAutoPlay ? (
+                  <Pause className="h-3 w-3" />
+                ) : (
+                  <Play className="h-3 w-3" />
+                )}
+                <span className="hidden md:inline">
+                  {isHeroAutoPlay
+                    ? t("สลับอัตโนมัติ", "AUTO")
+                    : t("หยุดชั่วคราว", "PAUSED")}
+                </span>
+              </button>
+            </div>
+          </div>
+          <span className="sr-only" aria-live="polite">
+            {t(
+              `พื้นหลังปัจจุบัน: ${currentHeroSlide.labelTh}`,
+              `Current background: ${currentHeroSlide.labelEn}`
+            )}
+          </span>
         </div>
       </section>
 
@@ -1042,17 +1272,34 @@ export default function HomeClient({
             </div>
           </div>
 
-          {/* Right 55% (7 cols): Split-Curtain Blur Showcase over /images/twilight-lounge.jpg */}
+          {/* Right 55% (7 cols): Split-Curtain Blur Showcase over Dual-Theme Architectural Backdrop */}
           <div className="lg:col-span-7">
             <div className="relative min-h-[400px] overflow-hidden rounded-[2rem] border border-[var(--border-strong)] shadow-2xl sm:min-h-[440px]">
-              {/* Base Architectural Photo */}
-              <img
-                src="/images/twilight-lounge.jpg"
-                alt={t(
-                  "พื้นที่แลกเปลี่ยนความรู้ RMUTP ยามค่ำ",
-                  "RMUTP Twilight Innovation Lounge"
-                )}
-                className="absolute inset-0 h-full w-full object-cover object-center"
+              {/* Base Architectural Gradient & Geometric Glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background: isWhitePurple
+                    ? "radial-gradient(circle at 18% 22%, rgba(124,58,237,0.34) 0%, transparent 52%), radial-gradient(circle at 82% 80%, rgba(216,186,142,0.38) 0%, transparent 56%), linear-gradient(135deg, #4c1d95 0%, #6d28d9 36%, #efe9ff 72%, #faf8ff 100%)"
+                    : "radial-gradient(circle at 18% 24%, rgba(216,186,142,0.26) 0%, transparent 48%), radial-gradient(circle at 75% 75%, rgba(124,58,237,0.36) 0%, transparent 56%), linear-gradient(135deg, #1b0f38 0%, #120926 52%, #0a0616 100%)",
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage: `linear-gradient(to right, ${
+                    isWhitePurple
+                      ? "rgba(255,255,255,0.16)"
+                      : "rgba(234,214,183,0.06)"
+                  } 1px, transparent 1px), linear-gradient(to bottom, ${
+                    isWhitePurple
+                      ? "rgba(255,255,255,0.16)"
+                      : "rgba(234,214,183,0.06)"
+                  } 1px, transparent 1px)`,
+                  backgroundSize: "48px 48px",
+                }}
               />
 
               {/* Crisp Left 35% Subtle Edge Scrim */}
@@ -1060,7 +1307,7 @@ export default function HomeClient({
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-0 left-0 w-[35%] ${
                   isWhitePurple
-                    ? "bg-gradient-to-t from-[#1e1338]/75 via-[#2e1065]/20 to-transparent"
+                    ? "bg-gradient-to-t from-[#2e1065]/75 via-[#4c1d95]/20 to-transparent"
                     : "bg-gradient-to-r from-[#090612]/45 to-transparent"
                 }`}
               />
@@ -1294,22 +1541,45 @@ export default function HomeClient({
       <section className="rmutp-band-alt w-full border-y border-[var(--border-subtle)] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
-            {/* Left 35–42% (5 cols): Active Rounded Photo Preview Card */}
+            {/* Left 35–42% (5 cols): Active Rounded Venue Preview Card */}
             <div className="lg:col-span-5">
               <div className="relative flex h-full min-h-[380px] flex-col justify-between overflow-hidden rounded-[2rem] border border-[var(--border-strong)] shadow-xl">
-                <img
-                  src={activeSpot.image}
-                  alt={t(activeSpot.labelTh, activeSpot.labelEn)}
-                  className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${activeSpot.imagePosition}`}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 transition-all duration-500"
+                  style={{
+                    background: isWhitePurple
+                      ? activeSpot.lightBackdrop
+                      : activeSpot.darkBackdrop,
+                  }}
                 />
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 ${
-                    isWhitePurple
-                      ? "bg-gradient-to-t from-[#faf8ff]/95 via-[#2e1065]/15 to-[#2e1065]/25"
-                      : "bg-gradient-to-t from-[#090612]/95 via-[#0e091d]/40 to-[#090612]/35"
-                  }`}
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    backgroundImage: `linear-gradient(to right, ${
+                      isWhitePurple
+                        ? "rgba(109,40,217,0.06)"
+                        : "rgba(234,214,183,0.05)"
+                    } 1px, transparent 1px), linear-gradient(to bottom, ${
+                      isWhitePurple
+                        ? "rgba(109,40,217,0.06)"
+                        : "rgba(234,214,183,0.05)"
+                    } 1px, transparent 1px)`,
+                    backgroundSize: "44px 44px",
+                  }}
                 />
+                {/* Large Subtle Architectural Venue Emblem */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-6 top-6 opacity-[0.12]"
+                >
+                  <activeSpot.icon
+                    className={`h-28 w-28 ${
+                      isWhitePurple ? "text-[#5b21b6]" : "text-[#ead6b7]"
+                    }`}
+                  />
+                </div>
 
                 {/* Top-Left Crisp White Pill */}
                 <div className="relative z-10 flex items-center justify-between p-5">
@@ -1587,10 +1857,18 @@ export default function HomeClient({
               const primarySkill = mentor.skills[0] ?? null;
               const trustLabel = getTrustPillShortLabel(mentor.primaryTrustTier);
               const extraSkillCount = Math.max(0, mentor.skills.length - 1);
-              const headerPhoto =
-                idx % 2 === 0
-                  ? "/images/hero-campus.jpg"
-                  : "/images/twilight-lounge.jpg";
+              const headerGradient =
+                idx % 3 === 0
+                  ? isWhitePurple
+                    ? "radial-gradient(circle at 82% 22%, rgba(216,186,142,0.34) 0%, transparent 55%), linear-gradient(135deg, #4c1d95 0%, #6d28d9 56%, #8b5cf6 100%)"
+                    : "radial-gradient(circle at 82% 22%, rgba(216,186,142,0.24) 0%, transparent 55%), linear-gradient(135deg, #1b0f38 0%, #2b1557 56%, #130b24 100%)"
+                  : idx % 3 === 1
+                  ? isWhitePurple
+                    ? "radial-gradient(circle at 20% 24%, rgba(167,139,250,0.42) 0%, transparent 55%), linear-gradient(135deg, #3b1775 0%, #5b21b6 54%, #7c3aed 100%)"
+                    : "radial-gradient(circle at 20% 24%, rgba(99,102,241,0.32) 0%, transparent 55%), linear-gradient(135deg, #121032 0%, #24144b 54%, #0f0a1f 100%)"
+                  : isWhitePurple
+                  ? "radial-gradient(circle at 75% 75%, rgba(52,211,153,0.25) 0%, transparent 55%), linear-gradient(135deg, #311564 0%, #5b21b6 55%, #6d28d9 100%)"
+                  : "radial-gradient(circle at 75% 75%, rgba(52,211,153,0.22) 0%, transparent 55%), linear-gradient(135deg, #11162c 0%, #221346 55%, #120b24 100%)";
 
               return (
                 <article
@@ -1598,21 +1876,21 @@ export default function HomeClient({
                   className="rmutp-card-3d group flex w-[85vw] max-w-[370px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:w-auto lg:max-w-none"
                 >
                   <div>
-                    {/* Top Rounded Photo/Gradient Header */}
+                    {/* Top Rounded Architectural Gradient Header */}
                     <div className="relative h-44 overflow-hidden">
-                      <img
-                        src={headerPhoto}
-                        alt=""
+                      <div
                         aria-hidden="true"
-                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        className="absolute inset-0 transition-transform duration-500 group-hover:scale-105"
+                        style={{ background: headerGradient }}
                       />
                       <div
                         aria-hidden="true"
-                        className={`absolute inset-0 ${
-                          isWhitePurple
-                            ? "bg-gradient-to-tr from-[#2e1065]/75 via-[#5b21b6]/45 to-[#ede9fe]/25"
-                            : "bg-gradient-to-tr from-[#0d081c]/92 via-[#221245]/72 to-[#130d24]/55"
-                        }`}
+                        className="absolute inset-0 opacity-35"
+                        style={{
+                          backgroundImage:
+                            "radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)",
+                          backgroundSize: "18px 18px",
+                        }}
                       />
 
                       {/* Top-Left Uppercase White Trust-Tier Pill */}
@@ -1840,23 +2118,32 @@ export default function HomeClient({
           })}
         </div>
 
-        {/* Full-Width Rounded Interactive Hotspot Canvas */}
+        {/* Full-Width Rounded Interactive Hotspot Blueprint Canvas */}
         <div className="relative mt-6 min-h-[460px] overflow-hidden rounded-[2rem] border border-[var(--border-strong)] shadow-2xl lg:mt-10 lg:min-h-[540px]">
-          <img
-            src="/images/twilight-lounge.jpg"
-            alt={t(
-              "แผนผังการทำงานของแพลตฟอร์ม RMUTP Sci-ExchengeSkill",
-              "RMUTP Sci-ExchengeSkill Platform Architecture"
-            )}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: isWhitePurple
+                ? "radial-gradient(ellipse 75% 60% at 22% 24%, rgba(124,58,237,0.20) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 80% 30%, rgba(216,186,142,0.28) 0%, transparent 58%), linear-gradient(160deg, #ede6fe 0%, #f6f2ff 52%, #faf8ff 100%)"
+                : "radial-gradient(ellipse 75% 60% at 22% 24%, rgba(124,58,237,0.34) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 80% 30%, rgba(216,186,142,0.20) 0%, transparent 58%), linear-gradient(160deg, #160c30 0%, #100922 52%, #090612 100%)",
+            }}
           />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ${
-              isWhitePurple
-                ? "bg-gradient-to-t from-[#faf8ff]/68 via-[#5b21b6]/20 to-[#2e1065]/30"
-                : "bg-gradient-to-t from-[#090612]/90 via-[#0e091f]/40 to-[#090612]/45"
-            }`}
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage: `linear-gradient(to right, ${
+                isWhitePurple
+                  ? "rgba(109,40,217,0.08)"
+                  : "rgba(234,214,183,0.07)"
+              } 1px, transparent 1px), linear-gradient(to bottom, ${
+                isWhitePurple
+                  ? "rgba(109,40,217,0.08)"
+                  : "rgba(234,214,183,0.07)"
+              } 1px, transparent 1px)`,
+              backgroundSize: "52px 52px",
+            }}
           />
 
           {/* 5 Interactive Circular Hotspot Icon Pins (Desktop Spatial Canvas) */}
@@ -2360,20 +2647,31 @@ export default function HomeClient({
           isWhitePurple ? "border-t border-[var(--border-subtle)]" : ""
         }`}
       >
-        {/* Background Twilight Lounge Photo + Theme-Aware Scrim */}
-        <img
-          src="/images/twilight-lounge.jpg"
-          alt=""
+        {/* Theme-Aware Architectural Twilight Backdrop */}
+        <div
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background: isWhitePurple
+              ? "radial-gradient(ellipse 75% 70% at 85% 20%, rgba(216,186,142,0.28) 0%, transparent 58%), radial-gradient(ellipse 70% 65% at 15% 80%, rgba(124,58,237,0.16) 0%, transparent 60%), linear-gradient(135deg, #faf8ff 0%, #f1eaff 52%, #f8f4ff 100%)"
+              : "radial-gradient(ellipse 75% 70% at 85% 20%, rgba(216,186,142,0.20) 0%, transparent 58%), radial-gradient(ellipse 70% 65% at 15% 80%, rgba(124,58,237,0.34) 0%, transparent 60%), linear-gradient(135deg, #0b0618 0%, #190e36 52%, #0c0719 100%)",
+          }}
         />
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 ${
-            isWhitePurple
-              ? "bg-gradient-to-tr from-[#faf8ff]/96 via-[#f3ecff]/88 to-[#ede6fe]/75"
-              : "bg-gradient-to-tr from-[#080511]/95 via-[#130b26]/78 to-[#0b0718]/45"
-          }`}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: `linear-gradient(to right, ${
+              isWhitePurple
+                ? "rgba(109,40,217,0.05)"
+                : "rgba(234,214,183,0.05)"
+            } 1px, transparent 1px), linear-gradient(to bottom, ${
+              isWhitePurple
+                ? "rgba(109,40,217,0.05)"
+                : "rgba(234,214,183,0.05)"
+            } 1px, transparent 1px)`,
+            backgroundSize: "60px 60px",
+          }}
         />
         <div
           aria-hidden="true"

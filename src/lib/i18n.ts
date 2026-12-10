@@ -28,11 +28,11 @@ export function isValidAppTheme(value: unknown): value is AppTheme {
 
 export const NAV_LABELS = {
   home: { th: "หน้าหลัก", en: "Home" },
-  match: { th: "จับคู่ติวเตอร์", en: "Match" },
-  quiz: { th: "ทดสอบยืนยันสกิล", en: "Quiz" },
+  match: { th: "ค้นหาผู้สอน", en: "Match" },
+  quiz: { th: "แบบทดสอบ", en: "Quiz" },
   requestSkill: { th: "เสนอทักษะใหม่", en: "Request Skill" },
-  sessions: { th: "นัดหมาย & แชท", en: "Sessions" },
-  qna: { th: "ถาม-ตอบ", en: "Q&A" },
+  sessions: { th: "แชทสนทนา", en: "Sessions" },
+  qna: { th: "Q&A", en: "Q&A" },
   profile: { th: "โปรไฟล์", en: "Profile" },
   admin: { th: "ผู้ดูแลระบบ", en: "Admin" },
   brandSubtitle: {
@@ -64,20 +64,20 @@ export const THEME_LABELS: Record<
   { th: string; en: string; shortTh: string; shortEn: string; descTh: string; descEn: string }
 > = {
   "purple-dark": {
-    th: "ม่วง-ดำ",
-    en: "Purple-Black",
-    shortTh: "ม่วง-ดำ",
+    th: "ธีมมืด",
+    en: "Dark",
+    shortTh: "ธีมมืด",
     shortEn: "Dark",
-    descTh: "ธีมมืดโมเดิร์น ม่วง-ดำ",
-    descEn: "Modern sleek purple & black",
+    descTh: "ธีมมืด",
+    descEn: "Dark",
   },
   "white-purple": {
-    th: "ขาว-ม่วง",
-    en: "White-Purple",
-    shortTh: "ขาว-ม่วง",
-    shortEn: "RMUTP",
-    descTh: "ธีมสว่าง สีประจำ มทร.พระนคร ขาว-ม่วง",
-    descEn: "RMUTP university white & royal purple",
+    th: "ธีมสว่าง",
+    en: "White",
+    shortTh: "ธีมสว่าง",
+    shortEn: "White",
+    descTh: "ธีมสว่าง",
+    descEn: "White",
   },
 };
 
@@ -87,7 +87,7 @@ export const COMMON_LABELS = {
     en: "Peer knowledge exchange for learning and mentoring — never homework-for-hire",
   },
   footerIntegrity: {
-    th: "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
+    th: "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น",
     en: ACADEMIC_INTEGRITY_PLEDGE,
   },
   footerSessionsShort: { th: "นัดหมาย", en: "Sessions" },

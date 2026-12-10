@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { EditorialBackdrop } from "@/components/EditorialBackdrop";
 import { detectsHomeworkForHireText } from "@/lib/rules";
 import {
   SKILL_REQUEST_ADMIN_THRESHOLD,
@@ -652,29 +653,8 @@ export default function RequestSkillPage() {
             : "border-[#d8ba8e]/25"
         }`}
       >
-        {/* Background Twilight Lounge Photo & Dual-Theme Atmospheric Scrim */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <img
-            src="/images/twilight-lounge.jpg"
-            alt=""
-            className="h-full w-full scale-[1.02] object-cover object-center"
-          />
-          {isWhitePurple ? (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-tr from-[#faf8ff]/95 via-[#f3ecff]/88 to-[#ede6fe]/80" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-            </>
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-tr from-[#080511]/94 via-[#130b26]/78 to-[#0b0718]/58" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
-            </>
-          )}
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/65 to-transparent" />
-        </div>
+        {/* Dual-Theme Architectural Backdrop */}
+        <EditorialBackdrop variant="twilight" />
 
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div className="max-w-3xl">

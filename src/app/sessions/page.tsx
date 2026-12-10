@@ -20,6 +20,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { EditorialBackdrop } from "@/components/EditorialBackdrop";
 import type { AppLanguage } from "@/lib/i18n";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
@@ -362,27 +363,7 @@ export default function SessionsPage() {
             isWhitePurple ? "border-b border-[var(--border-subtle)]" : ""
           }`}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <img
-              src="/images/twilight-lounge.jpg"
-              alt=""
-              className="h-full w-full scale-[1.02] object-cover object-center"
-            />
-            {isWhitePurple ? (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-              </>
-            ) : (
-              <>
-                <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
-              </>
-            )}
-          </div>
+          <EditorialBackdrop variant="twilight" />
 
           <div className="relative z-10 mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
             <div
@@ -461,27 +442,7 @@ export default function SessionsPage() {
           EDITORIAL HERO BANNER (Twilight Lounge + Dual-Theme Scrim)
          ===================================================================== */}
       <section className="relative w-full overflow-hidden border-b border-[var(--border-subtle)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <img
-            src="/images/twilight-lounge.jpg"
-            alt=""
-            className="h-full w-full scale-[1.02] object-cover object-center"
-          />
-          {isWhitePurple ? (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
-            </>
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
-            </>
-          )}
-        </div>
+        <EditorialBackdrop variant="twilight" />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

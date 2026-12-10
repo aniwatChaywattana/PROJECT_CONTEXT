@@ -16,6 +16,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { EditorialBackdrop } from "@/components/EditorialBackdrop";
 import { BRAND_NAME } from "@/lib/skills";
 
 export default function LoginPage() {
@@ -141,7 +142,7 @@ export default function LoginPage() {
           isWhitePurple ? "ring-1 ring-[#b89460]/30" : "ring-1 ring-[#d8ba8e]/25"
         }`}
       >
-        {/* Atmospheric Editorial Panel (/images/hero-campus.jpg) */}
+        {/* Atmospheric Architectural Editorial Panel */}
         <div
           className={`relative min-h-[220px] overflow-hidden lg:col-span-5 lg:min-h-full ${
             isWhitePurple
@@ -149,19 +150,7 @@ export default function LoginPage() {
               : ""
           }`}
         >
-          <img
-            src="/images/hero-campus.jpg"
-            alt="RMUTP Science Campus Courtyard"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className={`absolute inset-0 ${
-              isWhitePurple
-                ? "bg-gradient-to-t from-[#faf8ff]/96 via-[#f3ecff]/85 to-[#faf8ff]/72"
-                : "bg-gradient-to-t from-[#09090f]/95 via-[#131122]/65 to-[#09090f]/40"
-            }`}
-          />
+          <EditorialBackdrop variant="hero" />
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
