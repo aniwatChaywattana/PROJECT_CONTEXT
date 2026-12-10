@@ -14,8 +14,10 @@ import {
   MessageSquareText,
   Search,
   ShieldCheck,
+  Snowflake,
   Sparkles,
   Star,
+  TreePine,
   Users,
   Vote,
   Zap,
@@ -259,10 +261,24 @@ export default function HomeClient({
       <div className="rmutp-banner-pop relative overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-glass)] px-4 py-3 backdrop-blur-md sm:px-5">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-violet-500 via-fuchsia-500 to-teal-400"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-violet-500 via-amber-400 to-emerald-500"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/60 to-transparent"
         />
         <div className="flex flex-wrap items-center justify-between gap-3 pl-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rmutp-pill-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-bold text-amber-900 shadow-xs ring-1 ring-amber-300/35">
+              <Snowflake className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+              <span>
+                {t(
+                  "🎄 เทศกาลคริสต์มาส • RMUTP Winter Exchange",
+                  "🎄 Christmas Edition • RMUTP Winter Exchange"
+                )}
+              </span>
+            </span>
+
             <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 font-bold text-amber-900">
               <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
               <span>
@@ -299,6 +315,11 @@ export default function HomeClient({
 
       {/* Asymmetric Dimensional Hero */}
       <section className="rmutp-banner-pop relative overflow-hidden rounded-[2rem] border border-[var(--border-strong)] bg-gradient-to-br from-[var(--bg-surface)] via-[var(--bg-surface)] to-[var(--accent-soft)] p-6 sm:p-10 lg:p-12">
+        {/* Top Festive Champagne-Gold & Royal Purple Specular Hairline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-600/80 via-amber-300/90 to-emerald-500/80"
+        />
         {/* Ambient Layered Glows */}
         <div
           aria-hidden="true"
@@ -306,25 +327,81 @@ export default function HomeClient({
         />
         <div
           aria-hidden="true"
+          className="pointer-events-none absolute -top-16 left-1/4 h-56 w-56 rounded-full bg-amber-300/12 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
           className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-fuchsia-500/12 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-1/4 top-1/2 h-48 w-48 rounded-full bg-teal-400/10 blur-3xl"
+          className="pointer-events-none absolute right-1/4 top-1/2 h-48 w-48 rounded-full bg-emerald-400/10 blur-3xl"
         />
+
+        {/* Subtle Dignified Frost, Snowflake & Pine-Star Corner Accents */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-5 top-5 hidden items-center gap-2 opacity-30 sm:flex"
+        >
+          <Sparkles className="h-4 w-4 text-amber-400" />
+          <TreePine className="h-5 w-5 text-emerald-500" />
+          <Snowflake className="h-6 w-6 text-[var(--accent-secondary)]" />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-4 left-6 hidden items-center gap-1.5 opacity-25 lg:flex"
+        >
+          <Snowflake className="h-4 w-4 text-amber-400" />
+          <Sparkles className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+        </div>
 
         <div className="relative grid gap-10 lg:grid-cols-12 lg:items-center">
           {/* Left Column: Expressive Typography & Tactile CTAs */}
           <div className="lg:col-span-7">
-            <div className="rmutp-pill-pop inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-xs">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
-              <GraduationCap className="h-4 w-4 text-[var(--accent-secondary)]" />
-              <span>
-                {t(
-                  "ระบบแลกเปลี่ยนทักษะ CS มทร.พระนคร (Peer Skill Exchange)",
-                  "RMUTP Computer Science Peer Skill Exchange"
-                )}
-              </span>
+            <div className="flex flex-wrap items-center gap-4">
+              {/* Official Rajamangala University Crest Showcase */}
+              <div className="rmutp-crest-frame relative flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-lg shadow-violet-950/20 ring-2 ring-amber-300/70 sm:h-20 sm:w-20">
+                <img
+                  src="/university-logo.jpg"
+                  alt="University Crest"
+                  className="h-full w-full rounded-xl object-contain"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-amber-300 bg-[var(--bg-surface)] text-amber-600 shadow-sm"
+                >
+                  <Snowflake className="h-3.5 w-3.5" />
+                </span>
+              </div>
+
+              <div className="flex flex-col items-start gap-2">
+                <div className="rmutp-pill-pop inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-xs">
+                  <span className="flex h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
+                  <GraduationCap className="h-4 w-4 text-[var(--accent-secondary)]" />
+                  <span>
+                    {t(
+                      "ระบบแลกเปลี่ยนทักษะ CS มทร.พระนคร (Peer Skill Exchange)",
+                      "RMUTP Computer Science Peer Skill Exchange"
+                    )}
+                  </span>
+                </div>
+
+                <div className="inline-flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
+                    <Sparkles className="h-3 w-3 text-amber-600" />
+                    <span>
+                      {t(
+                        "เทศกาลคริสต์มาส • RMUTP Festive Edition",
+                        "Rajamangala Christmas Festive Edition"
+                      )}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    <TreePine className="h-3 w-3 text-emerald-600" />
+                    <span>{t("รุ่นพิเศษฤดูหนาว", "Winter Season")}</span>
+                  </span>
+                </div>
+              </div>
             </div>
 
             <h1 className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-[var(--text-primary)] sm:text-5xl">
@@ -452,13 +529,21 @@ export default function HomeClient({
               </div>
 
               {/* Main Floating Showcase Card: Live Mentor Spotlight */}
-              <div className="rmutp-card-3d relative z-10 rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xl sm:mt-6">
+              <div className="rmutp-card-3d relative z-10 overflow-hidden rounded-3xl border border-amber-300/55 bg-[var(--bg-surface)] p-5 shadow-xl ring-1 ring-amber-200/35 sm:mt-6">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-amber-300 to-emerald-400 opacity-90"
+                />
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-secondary)]">
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                     <span>
                       {t("พี่ติวเตอร์แนะนำวันนี้", "Live Mentor Spotlight")}
                     </span>
+                    <Snowflake
+                      aria-hidden="true"
+                      className="h-3 w-3 text-amber-500/80"
+                    />
                   </span>
                   <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
                     {t(

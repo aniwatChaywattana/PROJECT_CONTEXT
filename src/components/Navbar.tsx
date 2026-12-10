@@ -8,7 +8,6 @@ import {
   Award,
   Calendar,
   CheckCircle2,
-  GraduationCap,
   Home,
   Languages,
   LogIn,
@@ -18,6 +17,7 @@ import {
   Moon,
   Search,
   ShieldAlert,
+  Snowflake,
   Sparkles,
   Sun,
   User as UserIcon,
@@ -76,10 +76,25 @@ const NAV_LINKS = [
   },
 ];
 
+const FAIRY_BULBS = [
+  { darkColor: "#c084fc", lightColor: "#7c3aed", glow: "rgba(192, 132, 252, 0.75)", delay: "0s", duration: "2.8s" },
+  { darkColor: "#fbbf24", lightColor: "#d97706", glow: "rgba(251, 191, 36, 0.78)", delay: "0.45s", duration: "3.1s" },
+  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.72)", delay: "0.9s", duration: "2.9s" },
+  { darkColor: "#e0e7ff", lightColor: "#6366f1", glow: "rgba(167, 139, 250, 0.72)", delay: "1.35s", duration: "3.4s" },
+  { darkColor: "#fbbf24", lightColor: "#d97706", glow: "rgba(251, 191, 36, 0.78)", delay: "0.25s", duration: "2.7s" },
+  { darkColor: "#a855f7", lightColor: "#6d28d9", glow: "rgba(168, 85, 247, 0.75)", delay: "0.75s", duration: "3.2s" },
+  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.72)", delay: "1.15s", duration: "2.95s" },
+  { darkColor: "#fbbf24", lightColor: "#d97706", glow: "rgba(251, 191, 36, 0.78)", delay: "0.55s", duration: "3.3s" },
+  { darkColor: "#c084fc", lightColor: "#7c3aed", glow: "rgba(192, 132, 252, 0.75)", delay: "1.5s", duration: "2.85s" },
+  { darkColor: "#e0e7ff", lightColor: "#6366f1", glow: "rgba(167, 139, 250, 0.72)", delay: "0.35s", duration: "3.05s" },
+  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.72)", delay: "0.95s", duration: "3.25s" },
+] as const;
+
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, toggleLang, theme, toggleTheme, t } = usePreferences();
+  const { lang, toggleLang, theme, toggleTheme, snowEnabled, toggleSnow, t } =
+    usePreferences();
 
   const [user, setUser] = useState<NavUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -155,17 +170,37 @@ export default function Navbar() {
   const isDarkTheme = theme === "purple-dark";
   const currentThemeInfo = THEME_LABELS[theme];
   const currentThemeLabel = t(currentThemeInfo.th, currentThemeInfo.en);
+  const snowToggleTitle = snowEnabled
+    ? t("ปิดเอฟเฟกต์หิมะตก", "Turn off falling snow")
+    : t("เปิดเอฟเฟกต์หิมะตก", "Turn on falling snow");
 
   return (
     <header
       className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-xl transition-colors"
       style={{ boxShadow: "var(--nav-shadow)" }}
     >
-      {/* Subtle top inner specular highlight */}
+      {/* Delicate Rajamangala festive fairy-light string */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+        className="rmutp-festive-garland pointer-events-none absolute inset-x-0 top-0 h-[2px]"
       />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[1px] mx-auto flex max-w-7xl items-center justify-around px-6 sm:px-12"
+      >
+        {FAIRY_BULBS.map((bulb, idx) => (
+          <span
+            key={idx}
+            className="rmutp-fairy-bulb h-1.5 w-1.5 rounded-full"
+            style={{
+              backgroundColor: isDarkTheme ? bulb.darkColor : bulb.lightColor,
+              boxShadow: `0 0 6px ${bulb.glow}`,
+              animationDelay: bulb.delay,
+              animationDuration: bulb.duration,
+            }}
+          />
+        ))}
+      </div>
       {/* Bottom purple specular hairline */}
       <div
         aria-hidden="true"
@@ -178,8 +213,12 @@ export default function Navbar() {
           href="/"
           className="group flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] transition-colors"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30 ring-1 ring-white/25 transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
-            <GraduationCap className="h-5 w-5 transition-transform duration-300 group-hover:scale-105" />
+          <span className="rmutp-crest-frame flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1 shadow-sm transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
+            <img
+              src="/university-logo.jpg"
+              alt="RMUTP Sci-ExchengeSkill Logo"
+              className="h-9 w-9 object-contain"
+            />
           </span>
           <div className="leading-tight">
             <div className="text-sm font-bold tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary-hover)] sm:text-[15px]">
@@ -222,6 +261,33 @@ export default function Navbar() {
 
         {/* Desktop Preferences + Auth Area */}
         <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
+          {/* Snowfall Toggle */}
+          <button
+            type="button"
+            onClick={toggleSnow}
+            title={snowToggleTitle}
+            aria-label={snowToggleTitle}
+            aria-pressed={snowEnabled}
+            className={`group rmutp-pill-pop inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-[inset_0_1px_0_var(--surface-specular)] ${
+              snowEnabled
+                ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <Snowflake
+              className={`h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110 ${
+                snowEnabled
+                  ? isDarkTheme
+                    ? "text-sky-200"
+                    : "text-violet-600"
+                  : "opacity-60"
+              }`}
+            />
+            <span className="hidden 2xl:inline">
+              {snowEnabled ? t("หิมะ", "Snow") : t("ปิดหิมะ", "Off")}
+            </span>
+          </button>
+
           {/* Theme Switcher */}
           <button
             type="button"
@@ -353,6 +419,29 @@ export default function Navbar() {
         <div className="flex items-center gap-1.5 lg:hidden">
           <button
             type="button"
+            onClick={toggleSnow}
+            title={snowToggleTitle}
+            aria-label={snowToggleTitle}
+            aria-pressed={snowEnabled}
+            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-xl border p-2 shadow-[inset_0_1px_0_var(--surface-specular)] ${
+              snowEnabled
+                ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+            }`}
+          >
+            <Snowflake
+              className={`h-4 w-4 ${
+                snowEnabled
+                  ? isDarkTheme
+                    ? "text-sky-200"
+                    : "text-violet-600"
+                  : "opacity-60"
+              }`}
+            />
+          </button>
+
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label={t(
               COMMON_LABELS.switchThemeTitle.th,
@@ -424,6 +513,29 @@ export default function Navbar() {
               </span>
               <span className="font-semibold text-[var(--accent-secondary)]">
                 {lang === "th" ? "TH → EN" : "EN → TH"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleSnow}
+              aria-pressed={snowEnabled}
+              className="rmutp-pill-pop col-span-2 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              <span className="flex items-center gap-1.5">
+                <Snowflake
+                  className={`h-3.5 w-3.5 ${
+                    snowEnabled
+                      ? isDarkTheme
+                        ? "text-sky-200"
+                        : "text-violet-600"
+                      : "text-[var(--text-muted)]"
+                  }`}
+                />
+                <span>{t("เอฟเฟกต์หิมะตก ❄️", "Falling Snow ❄️")}</span>
+              </span>
+              <span className="font-semibold text-[var(--accent-secondary)]">
+                {snowEnabled ? t("เปิดอยู่", "On") : t("ปิดอยู่", "Off")}
               </span>
             </button>
           </div>

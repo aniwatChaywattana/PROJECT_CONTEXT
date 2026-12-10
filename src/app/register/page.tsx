@@ -7,12 +7,12 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
-  GraduationCap,
   KeyRound,
   Lock,
   Mail,
   RefreshCw,
   ShieldCheck,
+  Snowflake,
   Sparkles,
   User as UserIcon,
   UserPlus,
@@ -254,10 +254,14 @@ export default function RegisterPage() {
 
   return (
     <div className="relative mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-12">
-      {/* Ambient Purple Backdrop Glow */}
+      {/* Ambient Purple & Champagne-Gold Festive Backdrop Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-20 top-8 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-8 top-0 h-48 w-48 rounded-full bg-amber-300/14 blur-3xl"
       />
       <div
         aria-hidden="true"
@@ -267,16 +271,22 @@ export default function RegisterPage() {
       {/* Helper Badges Strip */}
       <div className="relative mb-3.5 flex flex-wrap items-center justify-center gap-2">
         <span className="rmutp-float inline-flex">
+          <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 shadow-sm ring-1 ring-amber-300/35">
+            <Snowflake className="h-3.5 w-3.5 text-amber-600" />
+            <span>
+              {t("เทศกาลคริสต์มาส มทร.พระนคร", "RMUTP Christmas Edition")}
+            </span>
+          </span>
+        </span>
+        <span className="rmutp-float-delayed inline-flex">
           <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass)] px-3 py-1 text-[11px] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md">
             <Mail className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
             <span>@mail.rmutp.ac.th / @rmutp.ac.th</span>
           </span>
         </span>
-        <span className="rmutp-float-delayed inline-flex">
-          <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm">
-            <KeyRound className="h-3.5 w-3.5 text-emerald-700" />
-            <span>{t("ยืนยันรหัส 6 หลักทันที", "Instant 6-Digit Verify")}</span>
-          </span>
+        <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm">
+          <KeyRound className="h-3.5 w-3.5 text-emerald-700" />
+          <span>{t("ยืนยันรหัส 6 หลักทันที", "Instant 6-Digit Verify")}</span>
         </span>
         <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 shadow-sm">
           <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
@@ -285,16 +295,32 @@ export default function RegisterPage() {
       </div>
 
       {/* Dimensional Glass Card */}
-      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] p-6 backdrop-blur-xl sm:p-8">
+      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] p-6 ring-1 ring-amber-300/25 backdrop-blur-xl sm:p-8">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-teal-400"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-amber-300 to-emerald-500"
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-4 top-4 opacity-25"
+        >
+          <Snowflake className="h-5 w-5 text-amber-400" />
+        </div>
 
         <div className="flex items-center gap-3.5">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 text-white shadow-lg shadow-violet-600/30">
-            <GraduationCap className="h-6 w-6" />
-          </span>
+          <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-md shadow-violet-950/15 ring-2 ring-amber-300/70">
+            <img
+              src="/university-logo.jpg"
+              alt="RMUTP University Logo"
+              className="h-full w-full rounded-xl object-contain"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-300 bg-[var(--bg-surface)] text-amber-600 shadow-xs"
+            >
+              <Snowflake className="h-3 w-3" />
+            </span>
+          </div>
           <div>
             <h1 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
               {t(`สมัครสมาชิก ${BRAND_NAME}`, `Create ${BRAND_NAME} Account`)}
