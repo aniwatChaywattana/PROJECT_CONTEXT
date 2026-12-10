@@ -453,7 +453,7 @@ export default function RegisterPage() {
         {/* Right Column: Crest Header + Stepper + Registration / 6-Digit Verify Form */}
         <div className="relative p-6 sm:p-8 lg:col-span-7">
           <div className="flex items-center gap-4">
-            <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-md shadow-violet-950/15 ring-2 ring-[#d8ba8e]/70">
+            <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center">
               <img
                 src="/university-logo.png"
                 alt="RMUTP University Logo"

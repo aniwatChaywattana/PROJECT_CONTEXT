@@ -583,13 +583,7 @@ export default function HomeClient({
         <div className="relative z-20 mx-auto w-full max-w-5xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:py-24">
           {/* Official RMUTP Crest + University Eyebrow Pill */}
           <div className="flex flex-col items-center gap-3.5">
-            <div
-              className={`rmutp-crest-frame relative inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 sm:h-[4.5rem] sm:w-[4.5rem] ${
-                isWhitePurple
-                  ? "shadow-lg shadow-violet-900/10 ring-2 ring-[#b89460]/60"
-                  : "shadow-2xl ring-2 ring-[#d8ba8e]/75"
-              }`}
-            >
+            <div className="rmutp-crest-frame relative inline-flex h-16 w-16 items-center justify-center sm:h-[4.5rem] sm:w-[4.5rem]">
               <img
                 src="/university-logo.png"
                 alt="RMUTP University Crest"

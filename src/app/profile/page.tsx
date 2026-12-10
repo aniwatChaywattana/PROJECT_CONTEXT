@@ -686,13 +686,7 @@ export default function ProfilePage() {
         <div className="relative z-10 p-6 sm:p-8 lg:p-9">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex items-start gap-4">
-              <div
-                className={`rmutp-crest-frame relative hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 sm:inline-flex ${
-                  isWhitePurple
-                    ? "shadow-md shadow-violet-900/10 ring-2 ring-[#b89460]/55"
-                    : "shadow-xl ring-2 ring-[#d8ba8e]/70"
-                }`}
-              >
+              <div className="rmutp-crest-frame relative hidden h-14 w-14 shrink-0 items-center justify-center sm:inline-flex">
                 <img
                   src="/university-logo.png"
                   alt="RMUTP University Crest"

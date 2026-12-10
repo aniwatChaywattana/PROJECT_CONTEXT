@@ -815,25 +815,22 @@ body {
    Refined royal purple + champagne gold framing in both themes.
    ============================================================================ */
 
-/* Dignified white university crest frame that stays crisp white in both themes */
+/* Transparent circular university crest frame with soft drop shadow */
 .rmutp-crest-frame,
 [data-theme="purple-dark"] .rmutp-crest-frame,
 [data-theme="white-purple"] .rmutp-crest-frame {
-  background-color: #ffffff;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
 }
 
-[data-theme="purple-dark"] .rmutp-crest-frame {
-  border: 1px solid rgba(251, 191, 36, 0.42);
-  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.32),
-    0 6px 18px -4px rgba(124, 58, 237, 0.45),
-    0 0 12px rgba(251, 191, 36, 0.16);
+[data-theme="purple-dark"] .rmutp-crest-frame img {
+  filter: drop-shadow(0 6px 16px rgba(124, 58, 237, 0.38));
 }
 
-[data-theme="white-purple"] .rmutp-crest-frame {
-  border: 1px solid rgba(217, 119, 6, 0.34);
-  box-shadow: 0 0 0 2px rgba(109, 40, 217, 0.16),
-    0 4px 14px -4px rgba(76, 29, 149, 0.18),
-    0 0 8px rgba(245, 158, 11, 0.12);
+[data-theme="white-purple"] .rmutp-crest-frame img {
+  filter: drop-shadow(0 4px 12px rgba(76, 29, 149, 0.22));
 }
 
 /* ============================================================================
