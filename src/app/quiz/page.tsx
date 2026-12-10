@@ -122,7 +122,8 @@ function formatNextRetryAt(
 }
 
 export default function QuizHubPage() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [data, setData] = useState<QuizHubResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -191,250 +192,444 @@ export default function QuizHubPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {/* Header Banner */}
-      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-9">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-amber-400/10 blur-3xl" />
-
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>
-                  {t(
-                    "RULE-BASED AUTO-APPROVE ENGINE • ZERO AI",
-                    "RULE-BASED AUTO-APPROVE ENGINE • ZERO AI"
-                  )}
-                </span>
-              </span>
-              <span
-                className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/70 px-3.5 py-1 text-xs font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-xs"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(216, 186, 142, 0.34))",
-                }}
-              >
-                <Layers className="h-3.5 w-3.5 text-[#c9a56b]" />
-                {t(
-                  `${questionsPerAttempt} ข้อ • คลัง ${sampleBankCount} ข้อ • ${timeLimitMin} นาที`,
-                  `${questionsPerAttempt} Qs • ${sampleBankCount}-Q Bank • ${timeLimitMin} min`
-                )}
-              </span>
-              <span className="rmutp-float-delayed inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs">
-                <Sparkles className="h-3 w-3" />
-                {t(
-                  `สำรอง ${sampleReserveCount} ข้อ • ผ่าน ≥ ${passThreshold}%`,
-                  `${sampleReserveCount} Reserve • Pass ≥ ${passThreshold}%`
-                )}
-              </span>
-            </div>
-
-            <h1 className="rmutp-heading-editorial mt-3 text-3xl text-[var(--text-primary)] sm:text-4xl">
-              <span className="font-light">
-                {t("ศูนย์ทดสอบ ", "Skill Verification ")}
-              </span>
-              <span className="font-semibold">
-                {t("ยืนยันทักษะอัตโนมัติ", "Hub & Auto-Approve")}
-              </span>
-            </h1>
-
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {t(
-                `รับป้าย Verified Mentor Skill บน ${BRAND_NAME} แบบอัตโนมัติทันที (Auto-Approve) ด้วยแบบทดสอบ ${questionsPerAttempt} ข้อ / รอบ (สุ่มสมดุลจากคลัง ${sampleBankCount} ข้อ • สำรอง ${sampleReserveCount} ข้อ) จับเวลา ${timeLimitMin} นาที ครอบคลุม Single Choice, Multi Choice และ Concept Matching เมื่อได้คะแนน ≥ ${passThreshold}% ระบบจะอนุมัติป้ายยืนยันทักษะและเพิ่มโบนัสคะแนนจัดอันดับติวเตอร์ให้ทันที`,
-                `Earn a Verified Mentor Skill badge on ${BRAND_NAME} with instant Auto-Approve via a ${questionsPerAttempt}-question timed assessment (drawn from a ${sampleBankCount}-question bank with ${sampleReserveCount} reserve questions • ${timeLimitMin} min) covering Single Choice, Multi Choice, and Concept Matching. Score ≥ ${passThreshold}% to unlock your badge and boost your mentor matching score immediately.`
-              )}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[390px] lg:grid-cols-2">
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xs font-medium text-[var(--text-muted)]">
-                {t("จำนวนข้อสอบ", "Questions")}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-[var(--text-primary)]">
-                <HelpCircle className="h-4 w-4 text-[var(--accent-secondary)]" />
-                {t(`${questionsPerAttempt} ข้อ`, `${questionsPerAttempt} Qs`)}
-              </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {t(
-                  `คลัง ${sampleBankCount} • สำรอง ${sampleReserveCount}`,
-                  `${sampleBankCount} bank • ${sampleReserveCount} reserve`
-                )}
-              </div>
-            </div>
-
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xs font-medium text-[var(--text-muted)]">
-                {t("เวลาทำข้อสอบ", "Time Limit")}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-[var(--text-primary)]">
-                <Clock className="h-4 w-4 text-[var(--accent-secondary)]" />
-                {t(`${timeLimitMin} นาที`, `${timeLimitMin} min`)}
-              </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {t("จับเวลาบน Server", "Server-locked timer")}
-              </div>
-            </div>
-
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xs font-medium text-[var(--text-muted)]">
-                {t("เกณฑ์อนุมัติทันที", "Auto-Pass")}
-              </div>
-              <div className="mt-1 flex items-center justify-center gap-1 text-lg font-bold text-teal-700">
-                <Award className="h-4 w-4" />
-                &ge; {passThreshold}%
-              </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {t("อนุมัติป้ายทันที", "Instant badge")}
-              </div>
-            </div>
-
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xs font-medium text-[var(--text-muted)]">
-                {t("ป้ายของคุณ", "Your Badges")}
-              </div>
-              <div className="mt-1 text-lg font-bold text-[var(--accent-primary-hover)]">
-                {data?.authenticated ? verifiedCount : "—"}
-              </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {t("ทักษะที่ผ่านแล้ว", "Verified skills")}
-              </div>
-            </div>
-          </div>
+      {/* Editorial Hero Banner */}
+      <section
+        className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+          isWhitePurple
+            ? "border-[var(--border-subtle)]"
+            : "border-[#d8ba8e]/25"
+        }`}
+      >
+        {/* Background Photo & Dual-Theme Atmospheric Scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt=""
+            className="h-full w-full scale-[1.03] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/86 via-[#120b24]/68 to-[#090612]/94" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
+            </>
+          )}
         </div>
 
-        {/* 3-Tier Trust & Anti-Farming Banner */}
-        <div className="mt-5 grid gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] p-4 text-xs text-[var(--text-secondary)] lg:grid-cols-12">
-          <div className="space-y-1.5 lg:col-span-7">
-            <div className="flex items-center gap-1.5 font-bold text-[var(--text-primary)]">
-              <ShieldAlert className="h-4 w-4 text-[var(--accent-secondary)]" />
-              <span>
-                {t(
-                  "นโยบาย 3-Tier Trust & Anti-Farming Rules (ป้องกันการปั่นคะแนน)",
-                  "3-Tier Trust & Anti-Farming Policy"
-                )}
-              </span>
-            </div>
-            <ul className="space-y-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-              <li>
-                •{" "}
-                <strong>
-                  {t("Server-Locked Timer:", "Server-Locked Timer:")}
-                </strong>{" "}
-                {t(
-                  `จับเวลา ${timeLimitMin} นาทีบน Server สำหรับ ${questionsPerAttempt} ข้อ ไม่สามารถรีเฟรชเพื่อเริ่มนับเวลาใหม่ได้`,
-                  `Locked ${timeLimitMin}-minute server countdown for ${questionsPerAttempt} questions; refreshing cannot reset the clock.`
-                )}
-              </li>
-              <li>
-                •{" "}
-                <strong>
+        <div className="relative z-10 p-6 sm:p-9">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>
+                    {t(
+                      "RULE-BASED AUTO-APPROVE ENGINE • ZERO AI",
+                      "RULE-BASED AUTO-APPROVE ENGINE • ZERO AI"
+                    )}
+                  </span>
+                </span>
+                <span
+                  className={`rmutp-float inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold shadow-sm backdrop-blur-md ${
+                    isWhitePurple
+                      ? "border-[#b89460]/60 bg-white/88 text-[#1e1338]"
+                      : "border-[#d8ba8e]/60 bg-[#120c22]/75 text-[#f5e7cf]"
+                  }`}
+                >
+                  <Layers
+                    className={`h-3.5 w-3.5 ${
+                      isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                    }`}
+                  />
                   {t(
-                    `คลัง ${sampleBankCount} ข้อ + สำรอง ${sampleReserveCount} ข้อ:`,
-                    `${sampleBankCount}-Question Pool + ${sampleReserveCount} Reserve:`
+                    `${questionsPerAttempt} ข้อ • คลัง ${sampleBankCount} ข้อ • ${timeLimitMin} นาที`,
+                    `${questionsPerAttempt} Qs • ${sampleBankCount}-Q Bank • ${timeLimitMin} min`
                   )}
-                </strong>{" "}
-                {t(
-                  `แต่ละรอบสุ่มสมดุล ${questionsPerAttempt} ข้อ (Single Choice, Multi Choice สูงสุด 4 ข้อ, Matching สูงสุด 4 ข้อ)`,
-                  `Each attempt draws a balanced ${questionsPerAttempt}-question set (Single Choice, up to 4 Multi Choice, up to 4 Matching).`
-                )}
-              </li>
-              <li>
-                •{" "}
-                <strong>
+                </span>
+                <span
+                  className={`rmutp-float-delayed inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold shadow-xs backdrop-blur-md ${
+                    isWhitePurple
+                      ? "border-[var(--border-strong)] bg-white/82 text-[#5b21b6]"
+                      : "border-[#a78bfa]/40 bg-[#1b1730]/75 text-[#ddd6fe]"
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3" />
                   {t(
-                    `Cooldown ${QUIZ_COOLDOWN_HOURS} ชม.:`,
-                    `${QUIZ_COOLDOWN_HOURS}h Cooldown:`
-                  )}
-                </strong>{" "}
-                {t(
-                  `หากสอบไม่ผ่านครบ ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งภายใน ${QUIZ_COOLDOWN_HOURS} ชม. ระบบจะล็อกการสอบซ้ำชั่วคราว`,
-                  `After ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} failed attempts within ${QUIZ_COOLDOWN_HOURS} hours, retakes pause temporarily.`
-                )}
-              </li>
-              <li>
-                •{" "}
-                <strong>
-                  {t("ซ่อนเฉลยเมื่อไม่ผ่าน:", "Hidden Answer Key on Fail:")}
-                </strong>{" "}
-                {t(
-                  `แสดงคำตอบที่ถูกต้องและเฉลยละเอียดเฉพาะเมื่อสอบผ่านเกณฑ์ (≥ ${passThreshold}%) เพื่อป้องกันการจำเฉลย`,
-                  `Correct answers are revealed only upon passing (≥ ${passThreshold}%) to prevent answer memorization.`
-                )}
-              </li>
-            </ul>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 lg:col-span-5">
-            <div>
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
-                <FolderGit2 className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                <span>
-                  {t(
-                    "Tier 1 Portfolio & การจับคู่ทักษะเสริม (Peer Tag)",
-                    "Tier 1 Portfolio & Peer Tag Matching"
+                    `สำรอง ${sampleReserveCount} ข้อ • ผ่าน ≥ ${passThreshold}%`,
+                    `${sampleReserveCount} Reserve • Pass ≥ ${passThreshold}%`
                   )}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+
+              <h1
+                className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.65rem] ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                }`}
+              >
+                <span className="font-light">
+                  {t("ศูนย์ทดสอบ ", "Skill Verification ")}
+                </span>
+                <span
+                  className={`font-semibold ${
+                    isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                  }`}
+                >
+                  {t("ยืนยันทักษะอัตโนมัติ", "Hub & Auto-Approve")}
+                </span>
+              </h1>
+
+              <p
+                className={`mt-3 text-sm leading-relaxed ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/80"
+                }`}
+              >
                 {t(
-                  data?.peerExchangeNote ??
-                    "ทักษะเสริม (Peer Tag) ที่ยังไม่มีข้อสอบสามารถเลือกสอน/เรียนและจับคู่ผ่าน Tier 1 Portfolio & Peer Reviews ได้ทันทีโดยไม่ต้องรอคลังข้อสอบ",
-                  "Non-core peer skills without a quiz bank can still be selected for teaching/learning and matched immediately via Tier 1 Portfolio & Peer Reviews."
+                  `รับป้าย Verified Mentor Skill บน ${BRAND_NAME} แบบอัตโนมัติทันที (Auto-Approve) ด้วยแบบทดสอบ ${questionsPerAttempt} ข้อ / รอบ (สุ่มสมดุลจากคลัง ${sampleBankCount} ข้อ • สำรอง ${sampleReserveCount} ข้อ) จับเวลา ${timeLimitMin} นาที ครอบคลุม Single Choice, Multi Choice และ Concept Matching เมื่อได้คะแนน ≥ ${passThreshold}% ระบบจะอนุมัติป้ายยืนยันทักษะและเพิ่มโบนัสคะแนนจัดอันดับติวเตอร์ให้ทันที`,
+                  `Earn a Verified Mentor Skill badge on ${BRAND_NAME} with instant Auto-Approve via a ${questionsPerAttempt}-question timed assessment (drawn from a ${sampleBankCount}-question bank with ${sampleReserveCount} reserve questions • ${timeLimitMin} min) covering Single Choice, Multi Choice, and Concept Matching. Score ≥ ${passThreshold}% to unlock your badge and boost your mentor matching score immediately.`
                 )}
               </p>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
-                {t("Tier 3: Peer-Proven Mentor", "Tier 3: Peer-Proven Mentor")}
-              </span>
-              <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-teal-800">
-                {t("Tier 2: Quiz-Verified", "Tier 2: Quiz-Verified")}
-              </span>
-              <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--text-primary)]">
-                {t("Tier 1: Portfolio-Declared", "Tier 1: Portfolio-Declared")}
-              </span>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[390px] lg:grid-cols-2">
+              <div
+                className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/86"
+                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                }`}
+              >
+                <div
+                  className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("จำนวนข้อสอบ", "Questions")}
+                </div>
+                <div
+                  className={`mt-1 flex items-center justify-center gap-1 text-lg font-bold ${
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  }`}
+                >
+                  <HelpCircle
+                    className={`h-4 w-4 ${
+                      isWhitePurple ? "text-[#6d28d9]" : "text-[#c4b5fd]"
+                    }`}
+                  />
+                  {t(`${questionsPerAttempt} ข้อ`, `${questionsPerAttempt} Qs`)}
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {t(
+                    `คลัง ${sampleBankCount} • สำรอง ${sampleReserveCount}`,
+                    `${sampleBankCount} bank • ${sampleReserveCount} reserve`
+                  )}
+                </div>
+              </div>
+
+              <div
+                className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/86"
+                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                }`}
+              >
+                <div
+                  className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("เวลาทำข้อสอบ", "Time Limit")}
+                </div>
+                <div
+                  className={`mt-1 flex items-center justify-center gap-1 text-lg font-bold ${
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  }`}
+                >
+                  <Clock
+                    className={`h-4 w-4 ${
+                      isWhitePurple ? "text-[#6d28d9]" : "text-[#c4b5fd]"
+                    }`}
+                  />
+                  {t(`${timeLimitMin} นาที`, `${timeLimitMin} min`)}
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {t("จับเวลาบน Server", "Server-locked timer")}
+                </div>
+              </div>
+
+              <div
+                className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/86"
+                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                }`}
+              >
+                <div
+                  className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("เกณฑ์อนุมัติทันที", "Auto-Pass")}
+                </div>
+                <div
+                  className={`mt-1 flex items-center justify-center gap-1 text-lg font-bold ${
+                    isWhitePurple ? "text-teal-700" : "text-teal-300"
+                  }`}
+                >
+                  <Award className="h-4 w-4" />
+                  &ge; {passThreshold}%
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {t("อนุมัติป้ายทันที", "Instant badge")}
+                </div>
+              </div>
+
+              <div
+                className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/86"
+                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                }`}
+              >
+                <div
+                  className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("ป้ายของคุณ", "Your Badges")}
+                </div>
+                <div
+                  className={`mt-1 text-lg font-bold ${
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ead6b7]"
+                  }`}
+                >
+                  {data?.authenticated ? verifiedCount : "—"}
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {t("ทักษะที่ผ่านแล้ว", "Verified skills")}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Auth Notice if logged out */}
-        {data && !data.authenticated && (
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-              <div>
-                <p className="font-semibold">
+          <div
+            className={`rmutp-hairline my-5 ${
+              isWhitePurple ? "" : "!bg-white/15"
+            }`}
+          />
+
+          {/* 3-Tier Trust & Anti-Farming Banner */}
+          <div
+            className={`grid gap-3.5 rounded-2xl border p-4 text-xs backdrop-blur-md lg:grid-cols-12 ${
+              isWhitePurple
+                ? "border-[var(--border-strong)] bg-white/82 text-[var(--text-secondary)]"
+                : "border-[#d8ba8e]/25 bg-[#120c22]/78 text-white/80"
+            }`}
+          >
+            <div className="space-y-1.5 lg:col-span-7">
+              <div
+                className={`flex items-center gap-1.5 font-bold ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                }`}
+              >
+                <ShieldAlert
+                  className={`h-4 w-4 ${
+                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                  }`}
+                />
+                <span>
                   {t(
-                    "เข้าสู่ระบบด้วยอีเมล @rmutp.ac.th / @mail.rmutp.ac.th เพื่อเริ่มทำแบบทดสอบ",
-                    "Sign in with @rmutp.ac.th or @mail.rmutp.ac.th to start a skill quiz"
+                    "นโยบาย 3-Tier Trust & Anti-Farming Rules (ป้องกันการปั่นคะแนน)",
+                    "3-Tier Trust & Anti-Farming Policy"
                   )}
-                </p>
-                <p className="text-xs text-amber-800">
+                </span>
+              </div>
+              <ul
+                className={`space-y-1 text-[11px] leading-relaxed ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/75"
+                }`}
+              >
+                <li>
+                  •{" "}
+                  <strong
+                    className={
+                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    }
+                  >
+                    {t("Server-Locked Timer:", "Server-Locked Timer:")}
+                  </strong>{" "}
                   {t(
-                    "คุณสามารถดูรายการทักษะมาตรฐานทั้งหมดด้านล่างได้ และเข้าสู่ระบบเพื่อบันทึกผลคะแนนและรับป้าย Verified Skill",
-                    "Browse all skill assessments below and sign in to record your score and earn Verified Skill badges."
+                    `จับเวลา ${timeLimitMin} นาทีบน Server สำหรับ ${questionsPerAttempt} ข้อ ไม่สามารถรีเฟรชเพื่อเริ่มนับเวลาใหม่ได้`,
+                    `Locked ${timeLimitMin}-minute server countdown for ${questionsPerAttempt} questions; refreshing cannot reset the clock.`
+                  )}
+                </li>
+                <li>
+                  •{" "}
+                  <strong
+                    className={
+                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    }
+                  >
+                    {t(
+                      `คลัง ${sampleBankCount} ข้อ + สำรอง ${sampleReserveCount} ข้อ:`,
+                      `${sampleBankCount}-Question Pool + ${sampleReserveCount} Reserve:`
+                    )}
+                  </strong>{" "}
+                  {t(
+                    `แต่ละรอบสุ่มสมดุล ${questionsPerAttempt} ข้อ (Single Choice, Multi Choice สูงสุด 4 ข้อ, Matching สูงสุด 4 ข้อ)`,
+                    `Each attempt draws a balanced ${questionsPerAttempt}-question set (Single Choice, up to 4 Multi Choice, up to 4 Matching).`
+                  )}
+                </li>
+                <li>
+                  •{" "}
+                  <strong
+                    className={
+                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    }
+                  >
+                    {t(
+                      `Cooldown ${QUIZ_COOLDOWN_HOURS} ชม.:`,
+                      `${QUIZ_COOLDOWN_HOURS}h Cooldown:`
+                    )}
+                  </strong>{" "}
+                  {t(
+                    `หากสอบไม่ผ่านครบ ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งภายใน ${QUIZ_COOLDOWN_HOURS} ชม. ระบบจะล็อกการสอบซ้ำชั่วคราว`,
+                    `After ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} failed attempts within ${QUIZ_COOLDOWN_HOURS} hours, retakes pause temporarily.`
+                  )}
+                </li>
+                <li>
+                  •{" "}
+                  <strong
+                    className={
+                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    }
+                  >
+                    {t("ซ่อนเฉลยเมื่อไม่ผ่าน:", "Hidden Answer Key on Fail:")}
+                  </strong>{" "}
+                  {t(
+                    `แสดงคำตอบที่ถูกต้องและเฉลยละเอียดเฉพาะเมื่อสอบผ่านเกณฑ์ (≥ ${passThreshold}%) เพื่อป้องกันการจำเฉลย`,
+                    `Correct answers are revealed only upon passing (≥ ${passThreshold}%) to prevent answer memorization.`
+                  )}
+                </li>
+              </ul>
+            </div>
+
+            <div
+              className={`flex flex-col justify-between rounded-xl border p-3.5 lg:col-span-5 ${
+                isWhitePurple
+                  ? "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                  : "border-white/10 bg-[#1b1730]/80"
+              }`}
+            >
+              <div>
+                <div
+                  className={`flex items-center gap-1.5 text-[11px] font-bold ${
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  }`}
+                >
+                  <FolderGit2
+                    className={`h-3.5 w-3.5 ${
+                      isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                    }`}
+                  />
+                  <span>
+                    {t(
+                      "Tier 1 Portfolio & การจับคู่ทักษะเสริม (Peer Tag)",
+                      "Tier 1 Portfolio & Peer Tag Matching"
+                    )}
+                  </span>
+                </div>
+                <p
+                  className={`mt-1 text-[11px] leading-relaxed ${
+                    isWhitePurple
+                      ? "text-[var(--text-secondary)]"
+                      : "text-white/75"
+                  }`}
+                >
+                  {t(
+                    data?.peerExchangeNote ??
+                      "ทักษะเสริม (Peer Tag) ที่ยังไม่มีข้อสอบสามารถเลือกสอน/เรียนและจับคู่ผ่าน Tier 1 Portfolio & Peer Reviews ได้ทันทีโดยไม่ต้องรอคลังข้อสอบ",
+                    "Non-core peer skills without a quiz bank can still be selected for teaching/learning and matched immediately via Tier 1 Portfolio & Peer Reviews."
                   )}
                 </p>
               </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Link
-                href="/login"
-                className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-              >
-                {t("เข้าสู่ระบบ", "Log In")}
-              </Link>
-              <Link
-                href="/register"
-                className="rmutp-pill-pop rounded-xl border border-amber-300 bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
-              >
-                {t("สมัครสมาชิก", "Sign Up")}
-              </Link>
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-emerald-800">
+                  {t("Tier 3: Peer-Proven Mentor", "Tier 3: Peer-Proven Mentor")}
+                </span>
+                <span className="rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-teal-800">
+                  {t("Tier 2: Quiz-Verified", "Tier 2: Quiz-Verified")}
+                </span>
+                <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[var(--text-primary)]">
+                  {t("Tier 1: Portfolio-Declared", "Tier 1: Portfolio-Declared")}
+                </span>
+              </div>
             </div>
           </div>
-        )}
+
+          {/* Auth Notice if logged out */}
+          {data && !data.authenticated && (
+            <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2.5">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                <div>
+                  <p className="font-semibold">
+                    {t(
+                      "เข้าสู่ระบบด้วยอีเมล @rmutp.ac.th / @mail.rmutp.ac.th เพื่อเริ่มทำแบบทดสอบ",
+                      "Sign in with @rmutp.ac.th or @mail.rmutp.ac.th to start a skill quiz"
+                    )}
+                  </p>
+                  <p className="text-xs text-amber-800">
+                    {t(
+                      "คุณสามารถดูรายการทักษะมาตรฐานทั้งหมดด้านล่างได้ และเข้าสู่ระบบเพื่อบันทึกผลคะแนนและรับป้าย Verified Skill",
+                      "Browse all skill assessments below and sign in to record your score and earn Verified Skill badges."
+                    )}
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  href="/login"
+                  className="rmutp-btn-gold inline-flex items-center rounded-full px-4 py-2 text-xs font-semibold"
+                >
+                  {t("เข้าสู่ระบบ", "Log In")}
+                </Link>
+                <Link
+                  href="/register"
+                  className="rmutp-pill-pop rounded-full border border-amber-300 bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"
+                >
+                  {t("สมัครสมาชิก", "Sign Up")}
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Filter Bar */}
@@ -830,14 +1025,20 @@ export default function QuizHubPage() {
       {!loading && !error && data && (
         <section className="mt-8 grid gap-6 lg:grid-cols-12">
           <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-              <BookOpen className="h-4 w-4 text-[var(--accent-secondary)]" />
-              {t(
-                "เกณฑ์การให้คะแนนและ Anti-Farming Rules",
-                "Grading Criteria & Anti-Farming Rules"
-              )}
-            </div>
-            <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>{t("SCORING ARCHITECTURE", "SCORING ARCHITECTURE")}</span>
+            </span>
+            <h2 className="rmutp-heading-editorial mt-1 text-lg text-[var(--text-primary)]">
+              <span className="font-light">
+                {t("เกณฑ์การให้คะแนนและ ", "Grading Criteria & ")}
+              </span>
+              <span className="font-semibold">
+                {t("Anti-Farming Rules", "Anti-Farming Rules")}
+              </span>
+            </h2>
+            <div className="rmutp-hairline my-3.5" />
+            <ul className="space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               <li className="flex items-start gap-2">
                 <span className="mt-1.5 inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-secondary)]" />
                 <span>
@@ -917,20 +1118,31 @@ export default function QuizHubPage() {
           </div>
 
           <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 lg:col-span-7">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                {t(
-                  "ประวัติการทำแบบทดสอบล่าสุดของคุณ",
-                  "Your Recent Quiz Attempts"
-                )}
-              </h2>
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <span className="rmutp-eyebrow">
+                  {t("ATTEMPT HISTORY", "ATTEMPT HISTORY")}
+                </span>
+                <h2 className="rmutp-heading-editorial mt-1 text-lg text-[var(--text-primary)]">
+                  <span className="font-light">
+                    {t("ประวัติการทำแบบทดสอบ ", "Your Recent ")}
+                  </span>
+                  <span className="font-semibold">
+                    {t("ล่าสุดของคุณ", "Quiz Attempts")}
+                  </span>
+                </h2>
+              </div>
               <Link
                 href="/profile"
-                className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
+                className="group/prof inline-flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-secondary)]"
               >
-                {t("จัดการโปรไฟล์ →", "Manage Profile →")}
+                <span>{t("จัดการโปรไฟล์", "Manage Profile")}</span>
+                <span className="rmutp-circle-arrow !h-8 !w-8 !min-h-8 !min-w-8">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
               </Link>
             </div>
+            <div className="rmutp-hairline my-3.5" />
 
             {!data.authenticated ? (
               <p className="mt-4 rounded-xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">

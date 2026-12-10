@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowUpRight,
   Award,
   Ban,
   BookOpen,
@@ -279,7 +280,8 @@ function formatDateTime(iso: string, lang: AppLanguage): string {
 }
 
 export default function AdminModerationPage() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [flaggedUsers, setFlaggedUsers] = useState<FlaggedUserItem[]>([]);
@@ -821,78 +823,240 @@ export default function AdminModerationPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((n) => (
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="h-52 animate-pulse rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {[1, 2, 3, 4, 5].map((n) => (
             <div
               key={n}
               className="h-28 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
             />
           ))}
         </div>
-        <div className="mt-6 h-80 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+        <div className="h-80 animate-pulse rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
       </div>
     );
   }
 
   if (accessDenied) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <Lock className="mx-auto h-12 w-12 text-[var(--accent-secondary)]" />
-          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
-            {t("จำกัดสิทธิ์เฉพาะผู้ดูแลระบบ", "Admin access required")}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {accessDenied === "unauthenticated"
-              ? t(
-                  `กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ RMUTP เพื่อเข้าใช้งานคอนโซลดูแลความเรียบร้อยของ ${BRAND_NAME}`,
-                  `Please sign in with an RMUTP Administrator account to access the ${BRAND_NAME} Moderation Console.`
-                )
-              : t(
-                  `บัญชีของคุณเป็นบัญชีนักศึกษา เฉพาะผู้ดูแลระบบของ ${BRAND_NAME} เท่านั้นที่สามารถตรวจสอบข้อร้องเรียนและบัญชีที่ถูกแจ้งเตือนได้`,
-                  `Your current account is a student account. Only ${BRAND_NAME} administrators can review escalated disputes and flagged accounts.`
-                )}
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/login"
-              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-            >
-              {t("เข้าสู่ระบบผู้ดูแล", "Sign In as Admin")}
-            </Link>
-            <Link
-              href="/"
-              className="rounded-xl border border-[var(--border-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-            >
-              {t("กลับหน้าหลัก", "Return Home")}
-            </Link>
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+        <section
+          className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+            isWhitePurple
+              ? "border-[var(--border-strong)]"
+              : "border-[#d8ba8e]/25"
+          }`}
+        >
+          {/* Background Twilight Lounge Photo & Dual-Theme Atmospheric Scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/images/twilight-lounge.jpg"
+              alt=""
+              className="h-full w-full scale-[1.02] object-cover object-center"
+            />
+            {isWhitePurple ? (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-tr from-[#faf8ff]/96 via-[#f3ecff]/90 to-[#ede6fe]/84" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-tr from-[#080511]/95 via-[#130b26]/82 to-[#0b0718]/72" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.2)_0%,rgba(9,6,18,0.52)_70%)]" />
+              </>
+            )}
+            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/65 to-transparent" />
           </div>
-        </div>
+
+          <div className="relative z-10 p-8 text-center sm:p-10">
+            <div
+              className={`mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/90 text-[#6d28d9] shadow-sm"
+                  : "border-[#d8ba8e]/40 bg-[#120c22]/80 text-[#ead6b7]"
+              }`}
+            >
+              <Lock className="h-7 w-7" />
+            </div>
+
+            <div className="mt-4">
+              <span
+                className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                }`}
+              >
+                <ShieldAlert className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    `${BRAND_NAME} • RESTRICTED MODERATION CONSOLE`,
+                    `${BRAND_NAME} • RESTRICTED MODERATION CONSOLE`
+                  )}
+                </span>
+              </span>
+            </div>
+
+            <h1
+              className={`rmutp-heading-editorial mt-3 text-2xl sm:text-3xl ${
+                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+              }`}
+            >
+              <span
+                className={`font-light ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                }`}
+              >
+                {t("จำกัดสิทธิ์เฉพาะ ", "Admin Access ")}
+              </span>
+              <span
+                className={`font-semibold ${
+                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                }`}
+              >
+                {t("ผู้ดูแลระบบ", "Required")}
+              </span>
+            </h1>
+
+            <p
+              className={`mx-auto mt-3 max-w-lg text-sm leading-relaxed ${
+                isWhitePurple
+                  ? "text-[var(--text-secondary)]"
+                  : "text-white/80"
+              }`}
+            >
+              {accessDenied === "unauthenticated"
+                ? t(
+                    `กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ RMUTP เพื่อเข้าใช้งานคอนโซลดูแลความเรียบร้อยของ ${BRAND_NAME}`,
+                    `Please sign in with an RMUTP Administrator account to access the ${BRAND_NAME} Moderation Console.`
+                  )
+                : t(
+                    `บัญชีของคุณเป็นบัญชีนักศึกษา เฉพาะผู้ดูแลระบบของ ${BRAND_NAME} เท่านั้นที่สามารถตรวจสอบข้อร้องเรียนและบัญชีที่ถูกแจ้งเตือนได้`,
+                    `Your current account is a student account. Only ${BRAND_NAME} administrators can review escalated disputes and flagged accounts.`
+                  )}
+            </p>
+
+            <div className="rmutp-hairline my-6 opacity-60" />
+
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/login"
+                className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+              >
+                <span>{t("เข้าสู่ระบบผู้ดูแล", "Sign In as Admin")}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/"
+                className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-semibold backdrop-blur-md transition-colors ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/90 text-[#4c1d95] shadow-sm hover:bg-white"
+                    : "border-white/25 bg-[#120c22]/65 text-white hover:border-[#ead6b7]/70 hover:bg-[#120c22]/85"
+                }`}
+              >
+                {t("กลับหน้าหลัก", "Return Home")}
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {/* Header & Low-Admin Architecture Callout */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-              <ShieldAlert className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-              {t(
-                `${BRAND_NAME} · คอนโซลผู้ดูแลแบบลดภาระงาน (Low-Admin)`,
-                `${BRAND_NAME} · Minimal Admin Moderation Console`
-              )}
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      {/* Unified Editorial Hero Banner & Low-Admin Architecture Callout */}
+      <section
+        className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+          isWhitePurple
+            ? "border-[var(--border-strong)]"
+            : "border-[#d8ba8e]/25"
+        }`}
+      >
+        {/* Background Twilight Lounge Photo & Dual-Theme Atmospheric Scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt=""
+            className="h-full w-full scale-[1.02] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#faf8ff]/95 via-[#f3ecff]/88 to-[#ede6fe]/80" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#080511]/94 via-[#130b26]/78 to-[#0b0718]/58" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
+            </>
+          )}
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/65 to-transparent" />
+        </div>
+
+        <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span
+                className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                }`}
+              >
+                <ShieldAlert className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    `${BRAND_NAME} • LOW-ADMIN MODERATION CONSOLE`,
+                    `${BRAND_NAME} • MINIMAL ADMIN MODERATION CONSOLE`
+                  )}
+                </span>
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/90 text-[#5b21b6] shadow-sm"
+                    : "border-[#d8ba8e]/40 bg-[#120c22]/75 text-[#f5e7cf]"
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>
+                  {t("Rule-Based Auto-Flag", "Rule-Based Auto-Flag")}
+                </span>
+              </span>
             </div>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {t(
-                "ศูนย์ตรวจสอบบัญชีแจ้งเตือนและข้อร้องเรียน",
-                "Exception-Based Moderation & Dispute Queue"
-              )}
+
+            <h1
+              className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.6rem] ${
+                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+              }`}
+            >
+              <span
+                className={`font-light ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                }`}
+              >
+                {t("ศูนย์ตรวจสอบ ", "Exception-Based Moderation ")}
+              </span>
+              <span
+                className={`font-semibold ${
+                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                }`}
+              >
+                {t("บัญชีแจ้งเตือนและข้อร้องเรียน", "& Dispute Queue")}
+              </span>
             </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+
+            <p
+              className={`mt-3 text-sm leading-relaxed ${
+                isWhitePurple
+                  ? "text-[var(--text-secondary)]"
+                  : "text-white/80"
+              }`}
+            >
               {t(
                 "ผู้ดูแลระบบตรวจสอบเฉพาะบัญชีที่เข้าเกณฑ์แจ้งเตือนและรายงานที่ถูกส่งเข้ามา ส่วนการยืนยันทักษะดำเนินการอัตโนมัติ 100% ผ่านระบบแบบทดสอบ",
                 "Human admins only review rule-flagged accounts and escalated reports — skill verifications are 100% automated by the quiz engine."
@@ -900,12 +1064,31 @@ export default function AdminModerationPage() {
             </p>
           </div>
 
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
-            <div className="flex items-center gap-1.5 font-bold">
-              <Sparkles className="h-4 w-4 text-emerald-700" />
-              {t("0 งานอนุมัติทักษะด้วยตนเอง", "0 Manual Skill Approvals Needed")}
+          <div
+            className={`rmutp-card-3d shrink-0 rounded-2xl border px-5 py-4 text-xs backdrop-blur-md lg:max-w-sm ${
+              isWhitePurple
+                ? "border-emerald-300 bg-white/90 text-emerald-950 shadow-sm"
+                : "border-emerald-400/35 bg-[#0c1e1a]/80 text-emerald-100"
+            }`}
+          >
+            <div
+              className={`flex items-center gap-1.5 font-bold ${
+                isWhitePurple ? "text-emerald-800" : "text-emerald-300"
+              }`}
+            >
+              <Sparkles className="h-4 w-4 shrink-0" />
+              <span>
+                {t(
+                  "0 งานอนุมัติทักษะด้วยตนเอง",
+                  "0 Manual Skill Approvals Needed"
+                )}
+              </span>
             </div>
-            <p className="mt-0.5 text-emerald-800">
+            <p
+              className={`mt-1 leading-relaxed ${
+                isWhitePurple ? "text-emerald-900" : "text-emerald-100/85"
+              }`}
+            >
               {lang === "th" ? (
                 <>
                   ระบบแบบทดสอบเกณฑ์ 70%+ ยืนยันทักษะติวเตอร์อัตโนมัติแล้ว{" "}
@@ -924,29 +1107,35 @@ export default function AdminModerationPage() {
       </section>
 
       {errorMsg && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {errorMsg}
+        <div
+          role="alert"
+          className="mt-4 flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>{errorMsg}</span>
         </div>
       )}
 
       {actionBanner && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {actionBanner}
+        <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{actionBanner}</span>
         </div>
       )}
 
-      {/* Stats Grid */}
+      {/* Editorial KPI Stat Strip (.rmutp-card-3d) */}
       {stats && (
         <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="rounded-2xl border border-teal-200 bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-teal-700">
-              <span>{t("ทักษะที่ยืนยันอัตโนมัติ", "Verified Skills Auto-Approved")}</span>
+          <div className="rmutp-card-3d rounded-2xl border border-teal-200 bg-[var(--bg-surface)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-teal-700">
+              <span>{t("ทักษะที่ยืนยันอัตโนมัติ", "Verified Auto-Approved")}</span>
               <Award className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            <div className="mt-2.5 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
               {stats.verifiedSkillCount}
             </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <div className="rmutp-hairline my-2.5" />
+            <p className="text-xs text-[var(--text-secondary)]">
               {t(
                 `สอบผ่าน ${stats.autoApprovedAttempts} ครั้ง · 0 การตรวจด้วยมือ`,
                 `${stats.autoApprovedAttempts} passed quizzes · 0 manual reviews`
@@ -954,15 +1143,16 @@ export default function AdminModerationPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-amber-700">
+          <div className="rmutp-card-3d rounded-2xl border border-amber-200 bg-[var(--bg-surface)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-700">
               <span>{t("รายงานรอตรวจสอบ", "Open Reports")}</span>
               <Flag className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            <div className="mt-2.5 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
               {stats.openReportsCount}
             </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <div className="rmutp-hairline my-2.5" />
+            <p className="text-xs text-[var(--text-secondary)]">
               {t(
                 `ทั้งหมด ${reports.length} รายงานในระบบ`,
                 `${reports.length} total reports logged`
@@ -970,15 +1160,16 @@ export default function AdminModerationPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-rose-200 bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-rose-700">
+          <div className="rmutp-card-3d rounded-2xl border border-rose-200 bg-[var(--bg-surface)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-rose-700">
               <span>{t("บัญชีที่ถูกแจ้งเตือน", "Flagged Accounts")}</span>
               <AlertTriangle className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            <div className="mt-2.5 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
               {stats.flaggedUsersCount}
             </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <div className="rmutp-hairline my-2.5" />
+            <p className="text-xs text-[var(--text-secondary)]">
               {t(
                 `ถูกระงับใช้งาน ${stats.suspendedUsersCount} บัญชี`,
                 `${stats.suspendedUsersCount} currently suspended`
@@ -986,15 +1177,16 @@ export default function AdminModerationPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[var(--accent-secondary)]">
+          <div className="rmutp-card-3d rounded-2xl border border-[#d8ba8e]/55 bg-[var(--bg-surface)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--gold-eyebrow)]">
               <span>{t("ทักษะที่คนขอสูง", "High-Demand Skills")}</span>
               <ThumbsUp className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            <div className="mt-2.5 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
               {stats.pendingHighDemandCount}
             </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <div className="rmutp-hairline my-2.5" />
+            <p className="text-xs text-[var(--text-secondary)]">
               {t(
                 `≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} โหวต พร้อมอนุมัติในคลิกเดียว`,
                 `≥ ${SKILL_REQUEST_ADMIN_THRESHOLD} votes ready for 1-click approve`
@@ -1002,15 +1194,16 @@ export default function AdminModerationPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+          <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
               <span>{t("ภาพรวมแพลตฟอร์ม", "Platform Activity")}</span>
               <Users className="h-4 w-4 shrink-0" />
             </div>
-            <div className="mt-2 text-3xl font-bold text-[var(--text-primary)]">
+            <div className="mt-2.5 text-3xl font-bold tabular-nums text-[var(--text-primary)]">
               {stats.totalUsers}
             </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            <div className="rmutp-hairline my-2.5" />
+            <p className="text-xs text-[var(--text-secondary)]">
               {t(
                 `ผู้ใช้ · ${stats.totalSessions} นัดหมายติว`,
                 `Users · ${stats.totalSessions} mentoring sessions`
@@ -1020,101 +1213,111 @@ export default function AdminModerationPage() {
         </section>
       )}
 
-      {/* Queue Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab("flagged")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            activeTab === "flagged"
-              ? "bg-[var(--accent-primary)] text-white shadow-sm"
-              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-          }`}
-        >
-          <ShieldAlert className="h-4 w-4" />
-          {t("บัญชีที่ถูกแจ้งเตือน (ตามกฎ)", "Flagged Accounts (Rule-based)")}
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs ${
+      {/* Moderation Queue Tabs (.rmutp-pill-pop + .rmutp-hairline) */}
+      <div className="mt-7">
+        <div className="flex flex-wrap items-center gap-2.5 pb-4">
+          <button
+            type="button"
+            onClick={() => setActiveTab("flagged")}
+            className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm ${
               activeTab === "flagged"
-                ? "bg-white/20 text-white"
-                : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
+                : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             }`}
           >
-            {flaggedUsers.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("reports")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            activeTab === "reports"
-              ? "bg-[var(--accent-primary)] text-white shadow-sm"
-              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-          }`}
-        >
-          <Flag className="h-4 w-4" />
-          {t("คิวข้อร้องเรียนและรายงาน", "Dispute & Report Queue")}
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs ${
-              activeTab === "reports"
-                ? "bg-white/20 text-white"
-                : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-            }`}
-          >
-            {reports.filter((r) => r.status === "OPEN").length}{" "}
-            {t("รอตรวจ", "open")}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("skillRequests")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            activeTab === "skillRequests"
-              ? "bg-[var(--accent-primary)] text-white shadow-sm"
-              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-          }`}
-        >
-          <Layers className="h-4 w-4" />
-          {t("คำขอทักษะใหม่ (Demand-Triggered)", "Skill Requests (Demand-Triggered)")}
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs ${
-              activeTab === "skillRequests"
-                ? "bg-white/20 text-white"
-                : (stats?.pendingHighDemandCount ?? 0) > 0
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-            }`}
-          >
-            {skillRequests.filter((r) => r.status === "PENDING").length}{" "}
-            {t("รอดำเนินการ", "pending")}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("quizBank")}
-          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-            activeTab === "quizBank"
-              ? "bg-[var(--accent-primary)] text-white shadow-sm"
-              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-          }`}
-        >
-          <BookOpen className="h-4 w-4" />
-          {t("เพิ่มคำถามคลังข้อสอบ", "Quiz Bank Importer")}
-          {lowQuizTags.length > 0 && (
+            <ShieldAlert className="h-4 w-4" />
+            <span>
+              {t("บัญชีที่ถูกแจ้งเตือน (ตามกฎ)", "Flagged Accounts")}
+            </span>
             <span
-              className={`rounded-full px-2 py-0.5 text-xs ${
-                activeTab === "quizBank"
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                activeTab === "flagged"
                   ? "bg-white/20 text-white"
-                  : "bg-amber-100 text-amber-800"
+                  : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               }`}
             >
-              {lowQuizTags.length} &lt; 5 {t("ข้อ", "Qs")}
+              {flaggedUsers.length}
             </span>
-          )}
-        </button>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("reports")}
+            className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm ${
+              activeTab === "reports"
+                ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
+                : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <Flag className="h-4 w-4" />
+            <span>{t("คิวข้อร้องเรียนและรายงาน", "Reports")}</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                activeTab === "reports"
+                  ? "bg-white/20 text-white"
+                  : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+              }`}
+            >
+              {reports.filter((r) => r.status === "OPEN").length}{" "}
+              {t("รอตรวจ", "open")}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("skillRequests")}
+            className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm ${
+              activeTab === "skillRequests"
+                ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
+                : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <Layers className="h-4 w-4" />
+            <span>
+              {t(
+                "คำขอทักษะใหม่ (Demand-Triggered)",
+                "High-Demand Skill Requests"
+              )}
+            </span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                activeTab === "skillRequests"
+                  ? "bg-white/20 text-white"
+                  : (stats?.pendingHighDemandCount ?? 0) > 0
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+              }`}
+            >
+              {skillRequests.filter((r) => r.status === "PENDING").length}{" "}
+              {t("รอดำเนินการ", "pending")}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("quizBank")}
+            className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold sm:text-sm ${
+              activeTab === "quizBank"
+                ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
+                : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <BookOpen className="h-4 w-4" />
+            <span>{t("เพิ่มคำถามคลังข้อสอบ", "Quiz Bank Importer")}</span>
+            {lowQuizTags.length > 0 && (
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                  activeTab === "quizBank"
+                    ? "bg-white/20 text-white"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {lowQuizTags.length} &lt; 5 {t("ข้อ", "Qs")}
+              </span>
+            )}
+          </button>
+        </div>
+        <div className="rmutp-hairline" />
       </div>
 
       {/* Tab 1: Flagged Accounts */}
@@ -1140,7 +1343,7 @@ export default function AdminModerationPage() {
             flaggedUsers.map((u) => (
               <div
                 key={u.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]"
+                className="rmutp-card-3d rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="space-y-2">
@@ -1218,7 +1421,7 @@ export default function AdminModerationPage() {
                           type="button"
                           onClick={() => handleUserAction(u.id, "UNSUSPEND")}
                           disabled={busyKey === `user-${u.id}-UNSUSPEND`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
+                          className="rmutp-btn-pop inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
                         >
                           <UserCheck className="h-3.5 w-3.5" />
                           {t("ปลดระงับบัญชี", "Unsuspend")}
@@ -1228,7 +1431,7 @@ export default function AdminModerationPage() {
                           type="button"
                           onClick={() => handleUserAction(u.id, "SUSPEND")}
                           disabled={busyKey === `user-${u.id}-SUSPEND`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                          className="rmutp-btn-pop inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
                         >
                           <Ban className="h-3.5 w-3.5" />
                           {t("ระงับบัญชี", "Suspend")}
@@ -1240,9 +1443,9 @@ export default function AdminModerationPage() {
                           type="button"
                           onClick={() => handleUserAction(u.id, "CLEAR_FLAG")}
                           disabled={busyKey === `user-${u.id}-CLEAR_FLAG`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                          className="rmutp-pill-pop inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                           {t("ล้างการแจ้งเตือน", "Clear Flag")}
                         </button>
                       )}
@@ -1271,10 +1474,10 @@ export default function AdminModerationPage() {
                 key={opt.key}
                 type="button"
                 onClick={() => setReportFilter(opt.key)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rmutp-pill-pop rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                   reportFilter === opt.key
-                    ? "bg-[var(--accent-primary)] text-white"
-                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                    ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {opt.label}
@@ -1296,12 +1499,12 @@ export default function AdminModerationPage() {
                   ? "border-amber-200 bg-amber-50 text-amber-800"
                   : report.status === "RESOLVED"
                     ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                    : "border-slate-200 bg-slate-100 text-slate-600";
+                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]";
 
               return (
                 <div
                   key={report.id}
-                  className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]"
+                  className="rmutp-card-3d rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
                 >
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="flex-1 space-y-2">
@@ -1394,7 +1597,7 @@ export default function AdminModerationPage() {
                             handleReportAction(report.id, "RESOLVED")
                           }
                           disabled={busyKey === `report-${report.id}-RESOLVED`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
+                          className="rmutp-btn-pop inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           {t("ดำเนินการแก้ไข", "Resolve")}
@@ -1405,7 +1608,7 @@ export default function AdminModerationPage() {
                             handleReportAction(report.id, "DISMISSED")
                           }
                           disabled={busyKey === `report-${report.id}-DISMISSED`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                          className="rmutp-pill-pop inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           {t("ยกคำร้อง", "Dismiss")}
@@ -1484,10 +1687,10 @@ export default function AdminModerationPage() {
                 key={f.key}
                 type="button"
                 onClick={() => setRequestFilter(f.key)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rmutp-pill-pop rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                   requestFilter === f.key
-                    ? "bg-[var(--accent-primary)] text-white"
-                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                    ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
+                    : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {f.label}
@@ -1524,14 +1727,14 @@ export default function AdminModerationPage() {
                     ? "border-teal-200 bg-teal-50 text-teal-800"
                     : req.status === "MERGED"
                       ? "border-blue-200 bg-blue-50 text-blue-800"
-                      : "border-slate-200 bg-slate-100 text-slate-600";
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]";
 
               return (
                 <div
                   key={req.id}
-                  className={`rounded-2xl border bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] ${
+                  className={`rmutp-card-3d rounded-3xl border bg-[var(--bg-surface)] p-5 sm:p-6 ${
                     isHighDemand
-                      ? "border-emerald-400 ring-1 ring-emerald-400/30"
+                      ? "border-[#d8ba8e]/75 ring-1 ring-[#d8ba8e]/35"
                       : "border-[var(--border-subtle)]"
                   }`}
                 >
@@ -1642,7 +1845,7 @@ export default function AdminModerationPage() {
                             handleSkillRequestAction(req, "APPROVE")
                           }
                           disabled={busyKey === `skillreq-${req.id}-APPROVE`}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
+                          className="rmutp-btn-gold inline-flex w-full items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold disabled:opacity-50"
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           {t(
@@ -1678,7 +1881,7 @@ export default function AdminModerationPage() {
                               handleSkillRequestAction(req, "MERGE")
                             }
                             disabled={busyKey === `skillreq-${req.id}-MERGE`}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)] disabled:opacity-50"
+                            className="rmutp-pill-pop inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)] disabled:opacity-50"
                           >
                             <GitMerge className="h-3.5 w-3.5" />
                             {t("รวมแท็ก (Merge)", "Merge")}
@@ -1691,7 +1894,7 @@ export default function AdminModerationPage() {
                             handleSkillRequestAction(req, "REJECT")
                           }
                           disabled={busyKey === `skillreq-${req.id}-REJECT`}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
+                          className="rmutp-pill-pop inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                         >
                           <XCircle className="h-3.5 w-3.5 text-rose-500" />
                           {t("ปฏิเสธคำขอ", "Reject")}
@@ -1709,16 +1912,21 @@ export default function AdminModerationPage() {
       {/* Tab 4: Quiz Bank Importer */}
       {activeTab === "quizBank" && (
         <section className="mt-5 space-y-5">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
+          <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                  {t(
-                    "เพิ่มคำถามคลังข้อสอบ (Quiz Bank Importer)",
-                    "Quiz Bank Importer"
-                  )}
+                <div className="rmutp-eyebrow">
+                  {t("VERIFICATION BANK • QUIZ IMPORTER", "VERIFICATION BANK • QUIZ IMPORTER")}
+                </div>
+                <h2 className="rmutp-heading-editorial mt-1.5 text-xl text-[var(--text-primary)] sm:text-2xl">
+                  <span className="font-light">
+                    {t("เพิ่มคำถามคลังข้อสอบ ", "Quiz Bank ")}
+                  </span>
+                  <span className="font-semibold">
+                    {t("(Quiz Bank Importer)", "Importer")}
+                  </span>
                 </h2>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
                   {t(
                     "สำหรับ Admin / อาจารย์ / TA เพิ่มคำถามยืนยันทักษะให้แท็กใหม่หรือแท็กที่มีข้อสอบน้อยกว่า 5 ข้อ (ต้องมีข้อสอบอย่างน้อย 5 ข้อเพื่อสุ่มแบบทดสอบ 5 ข้อได้อย่างสมดุล)",
                     "For Admins / Faculty / TAs to add verification questions to new tags or tags with fewer than 5 questions (at least 5 questions are recommended for balanced 5-question quizzes)."
@@ -1726,11 +1934,11 @@ export default function AdminModerationPage() {
                 </p>
               </div>
 
-              <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
+              <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1">
                 <button
                   type="button"
                   onClick={() => setQuizImportMode("FORM")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                     quizImportMode === "FORM"
                       ? "bg-[var(--accent-primary)] text-white shadow-sm"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -1742,7 +1950,7 @@ export default function AdminModerationPage() {
                 <button
                   type="button"
                   onClick={() => setQuizImportMode("JSON")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
                     quizImportMode === "JSON"
                       ? "bg-[var(--accent-primary)] text-white shadow-sm"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -1753,6 +1961,7 @@ export default function AdminModerationPage() {
                 </button>
               </div>
             </div>
+            <div className="rmutp-hairline mt-5" />
 
             {/* Highlight tags with < 5 questions */}
             {lowQuizTags.length > 0 && (
@@ -1972,7 +2181,7 @@ export default function AdminModerationPage() {
                   <button
                     type="submit"
                     disabled={busyKey === "quiz-import-form"}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                    className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold disabled:opacity-50"
                   >
                     <PlusCircle className="h-4 w-4" />
                     {t("เพิ่มคำถามเข้าคลังข้อสอบ", "Add Question to Bank")}
@@ -1998,7 +2207,7 @@ export default function AdminModerationPage() {
                         )
                       )
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
+                    className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
                   >
                     <Sparkles className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
                     {t(
@@ -2021,7 +2230,7 @@ export default function AdminModerationPage() {
                     type="button"
                     onClick={handleBulkJsonImport}
                     disabled={busyKey === "quiz-import-json"}
-                    className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
+                    className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold disabled:opacity-50"
                   >
                     <FileCode2 className="h-4 w-4" />
                     {t(

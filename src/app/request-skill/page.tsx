@@ -142,7 +142,8 @@ function formatFuzzyMatchBadge(
 type BoardTab = "PENDING" | "RESOLVED";
 
 export default function RequestSkillPage() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -643,15 +644,46 @@ export default function RequestSkillPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Hero Banner */}
-      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-9">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-amber-400/10 blur-3xl" />
+      {/* Unified Editorial Hero Banner */}
+      <section
+        className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+          isWhitePurple
+            ? "border-[var(--border-strong)]"
+            : "border-[#d8ba8e]/25"
+        }`}
+      >
+        {/* Background Twilight Lounge Photo & Dual-Theme Atmospheric Scrim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt=""
+            className="h-full w-full scale-[1.02] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#faf8ff]/95 via-[#f3ecff]/88 to-[#ede6fe]/80" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#080511]/94 via-[#130b26]/78 to-[#0b0718]/58" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
+            </>
+          )}
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/65 to-transparent" />
+        </div>
 
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <span
+                className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                }`}
+              >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
                   {t(
@@ -660,14 +692,8 @@ export default function RequestSkillPage() {
                   )}
                 </span>
               </span>
-              <div
-                className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/70 px-3.5 py-1 text-xs font-bold text-[var(--text-primary)] shadow-sm"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(216, 186, 142, 0.3))",
-                }}
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-[#c9a56b]" />
+              <div className="rmutp-btn-gold rmutp-float inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold shadow-sm">
+                <ShieldCheck className="h-3.5 w-3.5" />
                 <span>
                   {t(
                     `≥ ${demandThreshold} โหวต → Admin`,
@@ -676,15 +702,33 @@ export default function RequestSkillPage() {
                 </span>
               </div>
             </div>
-            <h1 className="rmutp-heading-editorial mt-3 text-3xl text-[var(--text-primary)] sm:text-4xl">
-              <span className="font-light">
+            <h1
+              className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.65rem] ${
+                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+              }`}
+            >
+              <span
+                className={`font-light ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                }`}
+              >
                 {t("เสนอทักษะใหม่ & ", "Request & Vote on ")}
               </span>
-              <span className="font-semibold">
+              <span
+                className={`font-semibold ${
+                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                }`}
+              >
                 {t("ร่วมโหวตเพิ่มหมวดหมู่ทักษะ", "New Skill Categories")}
               </span>
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p
+              className={`mt-3 text-sm leading-relaxed ${
+                isWhitePurple
+                  ? "text-[var(--text-secondary)]"
+                  : "text-white/80"
+              }`}
+            >
               {t(
                 `เพื่อรักษาความแม่นยำในการจับคู่และแบบทดสอบยืนยันความรู้ ระบบใช้ทักษะมาตรฐาน 2 ระดับ — หากหัวข้อย่อยยังไม่มีในหมวดหลัก คุณสามารถเสนอหรือโหวตให้ครบ ${demandThreshold} เสียง เพื่อส่งให้แอดมินเปิดเป็นทักษะใหม่พร้อมคลังข้อสอบได้ทันที`,
                 `To keep mentor matching and skill quizzes accurate, we use a Two-Tier Skills system. Propose a new category tag or vote on peer requests — once a request reaches ${demandThreshold} votes, it enters Admin review.`
@@ -693,27 +737,69 @@ export default function RequestSkillPage() {
           </div>
 
           <div className="grid shrink-0 grid-cols-3 gap-2.5 sm:min-w-[340px]">
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xl font-semibold text-[var(--text-primary)]">
+            <div
+              className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/88"
+                  : "border-white/15 bg-[#120c22]/76"
+              }`}
+            >
+              <div
+                className={`text-xl font-semibold tabular-nums ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                }`}
+              >
                 {pendingRequests.length}
               </div>
-              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <div
+                className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                  isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                }`}
+              >
                 {t("กำลังเปิดโหวต", "Open Voting")}
               </div>
             </div>
-            <div className="rmutp-card-3d rounded-2xl border border-[#d8ba8e]/45 bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xl font-semibold text-[#c9a56b]">
+            <div
+              className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[#b89460]/55 bg-white/90"
+                  : "border-[#d8ba8e]/45 bg-[#120c22]/80"
+              }`}
+            >
+              <div
+                className={`text-xl font-semibold tabular-nums ${
+                  isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                }`}
+              >
                 {readyForAdminCount}
               </div>
-              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <div
+                className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                  isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                }`}
+              >
                 {t("พร้อมส่งแอดมิน", "Ready for Admin")}
               </div>
             </div>
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xl font-semibold text-[var(--accent-secondary)]">
+            <div
+              className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/88"
+                  : "border-white/15 bg-[#120c22]/76"
+              }`}
+            >
+              <div
+                className={`text-xl font-semibold tabular-nums ${
+                  isWhitePurple ? "text-[#6d28d9]" : "text-violet-300"
+                }`}
+              >
                 {resolvedRequests.length}
               </div>
-              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <div
+                className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                  isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                }`}
+              >
                 {t("อนุมัติแล้ว", "Approved")}
               </div>
             </div>
@@ -736,7 +822,7 @@ export default function RequestSkillPage() {
                     "Tier 2: Add Sub-topics Directly in Profile"
                   )}
                 </h2>
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-600">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                   {t("ใช้งานได้ทันที", "Instant")}
                 </span>
               </div>
@@ -809,18 +895,18 @@ export default function RequestSkillPage() {
       {(isAuthenticated === false || requiresAuthPrompt) && (
         <div
           role={requiresAuthPrompt ? "alert" : undefined}
-          className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-400/35 bg-amber-500/10 p-4 sm:flex-row sm:items-center"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-2.5 text-xs">
-            <LogIn className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <LogIn className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
             <div>
-              <div className="font-bold text-[var(--text-primary)]">
+              <div className="font-bold text-amber-950">
                 {t(
                   "เข้าสู่ระบบด้วยบัญชี RMUTP เพื่อเสนอทักษะใหม่หรือกดโหวต +1",
                   "Log in with your RMUTP account to propose skills or cast +1 votes"
                 )}
               </div>
-              <p className="mt-0.5 text-[var(--text-secondary)]">
+              <p className="mt-0.5 text-amber-900">
                 {t(
                   "คุณสามารถดูรายการคำขอและคะแนนโหวตทั้งหมดได้ทันที แต่การเสนอและโหวตต้องยืนยันตัวตนนักศึกษา",
                   "You can browse all proposals and vote counts freely, while submitting or voting requires signing in."
@@ -831,13 +917,13 @@ export default function RequestSkillPage() {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/login"
-              className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+              className="rmutp-btn-gold rounded-full px-4 py-2 text-xs font-semibold"
             >
               {t("เข้าสู่ระบบ", "Log In")}
             </Link>
             <Link
               href="/register"
-              className="rmutp-pill-pop rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="rmutp-pill-pop rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
             >
               {t("สมัครสมาชิก", "Sign Up")}
             </Link>
@@ -848,7 +934,7 @@ export default function RequestSkillPage() {
       {loadError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-400/35 bg-rose-500/10 p-4 text-xs text-rose-400"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
@@ -857,7 +943,7 @@ export default function RequestSkillPage() {
           <button
             type="button"
             onClick={() => void fetchAllData(true)}
-            className="rounded-lg border border-rose-400/40 px-3 py-1 font-semibold hover:bg-rose-500/20"
+            className="rounded-lg border border-rose-300 bg-[var(--bg-surface)] px-3 py-1 font-semibold text-rose-700 hover:bg-rose-100"
           >
             {t("ลองใหม่", "Retry")}
           </button>
@@ -893,7 +979,7 @@ export default function RequestSkillPage() {
             {formError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3 text-xs text-rose-500"
+                className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <div className="flex-1 space-y-2">
@@ -912,7 +998,7 @@ export default function RequestSkillPage() {
             )}
 
             {formSuccess && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3 text-xs text-emerald-500">
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-700">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 <span className="font-medium">{formSuccess}</span>
               </div>
@@ -972,23 +1058,23 @@ export default function RequestSkillPage() {
             {serverConfirmation && (
               <div
                 role="alert"
-                className="rmutp-banner-pop mt-4 space-y-3 rounded-2xl border border-amber-400/45 bg-amber-500/10 p-4 text-xs shadow-sm"
+                className="rmutp-banner-pop mt-4 space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs shadow-sm"
               >
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-[var(--text-primary)]">
+                      <span className="font-bold text-amber-950">
                         {t(
                           "คุณหมายถึงทักษะหรือคำขอเหล่านี้หรือไม่?",
                           "Did you mean one of these existing skills or requests?"
                         )}
                       </span>
-                      <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-500">
+                      <span className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
                         {t("ตรวจพบคำใกล้เคียง", "Fuzzy Match Check")}
                       </span>
                     </div>
-                    <p className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-1 leading-relaxed text-amber-900">
                       {t(
                         serverConfirmation.message,
                         "Rule-based Levenshtein fuzzy matching found close existing skills or pending requests. Review them below or confirm to submit as a distinct new skill."
@@ -1068,7 +1154,7 @@ export default function RequestSkillPage() {
                                 `Similar request already exists: ${req.displayName} (${voteCount}/${demandThreshold} votes)`
                               )}
                             </div>
-                            <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                               {formatFuzzyMatchBadge(
                                 req.matchKind,
                                 req.distance,
@@ -1248,7 +1334,7 @@ export default function RequestSkillPage() {
                                     `Similar request already exists: ${r.item.displayName} (${r.item.requestCount}/${demandThreshold} votes)`
                                   )}
                                 </div>
-                                <span className="rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-500">
+                                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                                   {formatFuzzyMatchBadge(
                                     r.matchKind,
                                     r.distance,
@@ -1374,7 +1460,7 @@ export default function RequestSkillPage() {
               </div>
 
               {homeworkIntegrityWarning && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3 text-xs font-medium text-rose-500">
+                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>
                     {t(
@@ -1406,8 +1492,8 @@ export default function RequestSkillPage() {
 
         {/* Right Column: Community Voting Board & Approved/Merged Tags */}
         <div className="lg:col-span-7">
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
-            <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <section className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
+            <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -1482,14 +1568,15 @@ export default function RequestSkillPage() {
                 </button>
               </div>
             </div>
+            <div className="rmutp-hairline" />
 
             {boardFeedback && (
               <div
                 role={boardFeedback.type === "error" ? "alert" : undefined}
                 className={`mt-4 flex items-center gap-2 rounded-xl border p-3 text-xs font-medium ${
                   boardFeedback.type === "error"
-                    ? "border-rose-400/35 bg-rose-500/10 text-rose-500"
-                    : "border-emerald-400/35 bg-emerald-500/10 text-emerald-500"
+                    ? "border-rose-200 bg-rose-50 text-rose-700"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-700"
                 }`}
               >
                 {boardFeedback.type === "error" ? (
@@ -1568,7 +1655,7 @@ export default function RequestSkillPage() {
 
                             {isPending && isReadyForAdmin && (
                               <span
-                                className="inline-flex items-center gap-1 rounded-full border border-[#d8ba8e]/70 px-2.5 py-0.5 text-[10px] font-bold text-[#b89460]"
+                                className="inline-flex items-center gap-1 rounded-full border border-[#d8ba8e]/70 px-2.5 py-0.5 text-[10px] font-bold text-[var(--gold-eyebrow)]"
                                 style={{
                                   background:
                                     "linear-gradient(135deg, rgba(216, 186, 142, 0.22), rgba(234, 214, 183, 0.28))",
@@ -1580,7 +1667,7 @@ export default function RequestSkillPage() {
                             )}
 
                             {req.status === "APPROVED" && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-500">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
                                 <CheckCircle2 className="h-3 w-3" />
                                 {t("อนุมัติแล้ว", "Approved")}
                               </span>
@@ -1672,7 +1759,7 @@ export default function RequestSkillPage() {
                               <span
                                 className={
                                   isReadyForAdmin
-                                    ? "font-bold text-[#c9a56b]"
+                                    ? "font-bold text-[var(--gold-eyebrow)]"
                                     : "text-[var(--text-muted)]"
                                 }
                               >
@@ -1762,7 +1849,7 @@ export default function RequestSkillPage() {
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className="rmutp-card-3d rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4"
+                className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
               >
                 <div className="text-xs font-bold text-[var(--text-primary)]">
                   {lang === "en" ? cat.name : cat.nameTh ?? cat.name}
@@ -1775,7 +1862,7 @@ export default function RequestSkillPage() {
                     <Link
                       key={skill.id}
                       href={`/match?skill=${encodeURIComponent(skill.slug)}`}
-                      className="rmutp-pill-pop inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                      className="rmutp-pill-pop inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                     >
                       <span>{skill.name}</span>
                     </Link>

@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
-  ExternalLink,
   MapPin,
   MessageSquare,
   ShieldCheck,
@@ -147,7 +147,8 @@ function formatTimeRange(isoStart: string, durationMin: number): string {
 }
 
 export default function SessionsPage() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -336,12 +337,16 @@ export default function SessionsPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--card-shadow)]">
-          <div className="h-6 w-56 animate-pulse rounded bg-slate-200" />
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            <div className="h-44 animate-pulse rounded-xl bg-slate-100" />
-            <div className="h-44 animate-pulse rounded-xl bg-slate-100 md:col-span-2" />
+      <main className="w-full overflow-x-clip">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="rmutp-card-3d rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+            <div className="h-3 w-36 animate-pulse rounded bg-slate-200" />
+            <div className="mt-3 h-7 w-64 animate-pulse rounded bg-slate-200" />
+            <div className="rmutp-hairline my-6" />
+            <div className="grid gap-5 md:grid-cols-3">
+              <div className="h-52 animate-pulse rounded-2xl bg-slate-100" />
+              <div className="h-52 animate-pulse rounded-2xl bg-slate-100 md:col-span-2" />
+            </div>
           </div>
         </div>
       </main>
@@ -350,35 +355,86 @@ export default function SessionsPage() {
 
   if (unauthenticated) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-        <div className="rmutp-banner-pop rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <div className="rmutp-float mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-secondary)] shadow-sm">
-            <Calendar className="h-7 w-7" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
-            {t("ตารางนัดหมาย & ปฏิทินการเรียน", "My Sessions & Schedule Calendar")}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {t(
-              `เข้าสู่ระบบด้วยบัญชีนักศึกษา RMUTP เพื่อดูตารางนัดหมายพี่สอนน้อง แชท เช็คอิน และให้คะแนนรีวิวใน ${BRAND_NAME}`,
-              `Sign in with your RMUTP student account to manage peer mentoring sessions, live chat, check-ins, and reviews on ${BRAND_NAME}.`
+      <main className="w-full overflow-x-clip">
+        {/* Atmospheric Editorial Banner for Unauthenticated State */}
+        <section
+          className={`relative w-full overflow-hidden ${
+            isWhitePurple ? "border-b border-[var(--border-subtle)]" : ""
+          }`}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/images/twilight-lounge.jpg"
+              alt=""
+              className="h-full w-full scale-[1.02] object-cover object-center"
+            />
+            {isWhitePurple ? (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
+              </>
             )}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/login"
-              className="rmutp-btn-pop relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-            >
-              {t("เข้าสู่ระบบ", "Sign In")}
-            </Link>
-            <Link
-              href="/register"
-              className="rmutp-pill-pop inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-            >
-              {t("สมัครสมาชิก", "Create Account")}
-            </Link>
           </div>
-        </div>
+
+          <div className="relative z-10 mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20">
+            <div
+              className={`rmutp-card-3d rounded-[2rem] border p-8 backdrop-blur-xl sm:p-10 ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/90"
+                  : "border-[#d8ba8e]/25 bg-[#120c22]/80"
+              }`}
+            >
+              <div className="rmutp-float mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d8ba8e]/45 bg-[var(--accent-soft)] text-[var(--gold-eyebrow)] shadow-sm">
+                <Calendar className="h-7 w-7" />
+              </div>
+              <p className="rmutp-eyebrow mt-5">
+                {t(
+                  `${BRAND_NAME} • ตารางนัดหมายและปฏิทิน`,
+                  `${BRAND_NAME} • SESSIONS & SCHEDULE`
+                )}
+              </p>
+              <h1 className="rmutp-heading-editorial mt-2 text-2xl text-[var(--text-primary)] sm:text-3xl">
+                <span>{t("ตารางนัดหมาย", "My Sessions")}</span>{" "}
+                <strong
+                  className={
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  }
+                >
+                  {t("& ปฏิทินการเรียน", "& Campus Calendar")}
+                </strong>
+              </h1>
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
+                {t(
+                  `เข้าสู่ระบบด้วยบัญชีนักศึกษา RMUTP เพื่อดูตารางนัดหมายพี่สอนน้อง แชท เช็คอิน และให้คะแนนรีวิวใน ${BRAND_NAME}`,
+                  `Sign in with your RMUTP student account to manage peer mentoring sessions, live chat, check-ins, and reviews on ${BRAND_NAME}.`
+                )}
+              </p>
+              <div className="rmutp-hairline my-6" />
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/login"
+                  className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+                >
+                  {t("เข้าสู่ระบบ", "Sign In")}
+                </Link>
+                <Link
+                  href="/register"
+                  className="rmutp-pill-pop inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                >
+                  {t("สมัครสมาชิก", "Create Account")}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     );
   }
@@ -400,615 +456,753 @@ export default function SessionsPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {/* Header */}
-      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-violet-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-teal-500/10 blur-3xl" />
-
-        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)] shadow-xs">
-                <Calendar className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                {t(`ตารางนัดหมาย ${BRAND_NAME}`, `${BRAND_NAME} Schedule`)}
-              </div>
-              <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-teal-400/40 bg-teal-500/12 px-3 py-1 text-xs font-bold text-teal-600 shadow-sm">
-                <Clock className="h-3.5 w-3.5" />
-                {t(
-                  `${counts.ACCEPTED} กำลังจะถึง • ${counts.PENDING} รอยืนยัน`,
-                  `${counts.ACCEPTED} Upcoming • ${counts.PENDING} Pending`
-                )}
-              </span>
-            </div>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {t("ตารางนัดหมายของฉัน", "My Sessions & Calendar")}
-            </h1>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {t(
-                "จัดการนัดหมายเรียนรู้ร่วมกัน ยืนยันการเช็คอิน แชทนัดหมาย และประเมินผลหลังเรียน",
-                "Manage peer learning appointments, confirm check-ins, coordinate in chat, and submit post-session reviews."
-              )}
-            </p>
-          </div>
-
-          <Link
-            href="/match"
-            className="rmutp-btn-pop group relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
-          >
-            <Sparkles className="h-4 w-4 transition-transform group-hover:rotate-12" />
-            {t("ค้นหาและนัดหมายติวเตอร์", "Find & Book Mentor")}
-          </Link>
-        </div>
-      </div>
-
-      {/* Academic Integrity Banner */}
-      <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 sm:text-sm">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-        <div>
-          <span className="font-semibold">
-            {t(
-              "คำมั่นสัญญาความซื่อสัตย์ทางวิชาการ (Learning-Only): ",
-              "Learning-Only Integrity Pledge: "
-            )}
-          </span>
-          {t(
-            "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
-            ACADEMIC_INTEGRITY_PLEDGE
+    <main className="w-full overflow-x-clip">
+      {/* =====================================================================
+          EDITORIAL HERO BANNER (Twilight Lounge + Dual-Theme Scrim)
+         ===================================================================== */}
+      <section className="relative w-full overflow-hidden border-b border-[var(--border-subtle)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt=""
+            className="h-full w-full scale-[1.02] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
+            </>
           )}
         </div>
-      </div>
 
-      {error && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {error}
-        </div>
-      )}
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p className="rmutp-eyebrow flex items-center gap-2">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    `${BRAND_NAME} • ตารางนัดหมายและปฏิทินการเรียน`,
+                    `${BRAND_NAME} • PEER SCHEDULE & CALENDAR`
+                  )}
+                </span>
+              </p>
 
-      {actionMessage && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {actionMessage}
-        </div>
-      )}
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left Sidebar: Mini Calendar + Upcoming Schedule grouped by date/time */}
-        <aside className="space-y-6 lg:col-span-4">
-          {/* Mini Calendar */}
-          <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                {calendarCursor.toLocaleDateString(
-                  lang === "th" ? "th-TH" : "en-US",
-                  {
-                    month: "long",
-                    year: "numeric",
+              <h1
+                className={`rmutp-heading-editorial mt-3 text-3xl sm:text-4xl lg:text-[2.75rem] ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                }`}
+              >
+                <span
+                  className={
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
                   }
+                >
+                  {t("ตารางนัดหมาย", "My Sessions")}
+                </span>{" "}
+                <strong
+                  className={
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  }
+                >
+                  {t("และปฏิทินการเรียนรู้", "& Mentoring Calendar")}
+                </strong>
+              </h1>
+
+              <p
+                className={`mt-3 text-sm leading-relaxed sm:text-base ${
+                  isWhitePurple ? "text-[var(--text-secondary)]" : "text-white/80"
+                }`}
+              >
+                {t(
+                  "จัดการนัดหมายเรียนรู้ร่วมกัน ยืนยันการเช็คอิน แชทนัดหมาย และประเมินผลหลังเรียน",
+                  "Manage peer learning appointments, confirm check-ins, coordinate in chat, and submit post-session reviews."
                 )}
-              </h2>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCalendarCursor(
-                      (prev) =>
-                        new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
-                    )
-                  }
-                  aria-label={t("เดือนก่อนหน้า", "Previous month")}
-                  className="rmutp-pill-pop rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+              </p>
+
+              {/* Editorial Status Summary Chips */}
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md ${
+                    isWhitePurple
+                      ? "border-[var(--border-strong)] bg-white/88 text-[#4c1d95] shadow-xs"
+                      : "border-[#d8ba8e]/45 bg-[#120c22]/75 text-[#f5e7cf]"
+                  }`}
                 >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCalendarCursor(
-                      (prev) =>
-                        new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-                    )
-                  }
-                  aria-label={t("เดือนถัดไป", "Next month")}
-                  className="rmutp-pill-pop rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                  <Clock className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
+                  {t(`${counts.ACCEPTED} กำลังจะถึง`, `${counts.ACCEPTED} Upcoming`)}
+                </span>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md ${
+                    isWhitePurple
+                      ? "border-amber-300/80 bg-amber-50/90 text-amber-900"
+                      : "border-amber-400/35 bg-amber-500/15 text-amber-200"
+                  }`}
                 >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t(`${counts.PENDING} รอยืนยัน`, `${counts.PENDING} Pending`)}
+                </span>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md ${
+                    isWhitePurple
+                      ? "border-emerald-300/80 bg-emerald-50/90 text-emerald-900"
+                      : "border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
+                  }`}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {t(`${counts.COMPLETED} เสร็จสิ้น`, `${counts.COMPLETED} Completed`)}
+                </span>
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {weekdayHeaders.map((wd) => (
-                <div key={wd} className="py-1">
-                  {wd}
-                </div>
-              ))}
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <Link
+                href="/match"
+                className="rmutp-btn-gold group inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
+              >
+                <Sparkles className="h-4 w-4 transition-transform group-hover:rotate-12" />
+                <span>{t("ค้นหาและนัดหมายติวเตอร์", "Find & Book Mentor")}</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <div className="mt-1 grid grid-cols-7 gap-1">
-              {calendarDays.map((cell, idx) => {
-                if (!cell.dateKey || !cell.dayNumber) {
-                  return <div key={`empty-${idx}`} className="h-9" />;
-                }
-                const isSelected = selectedDateKey === cell.dateKey;
-                const isToday = cell.dateKey === todayKey;
-                const hasPending = cell.daySessions.some(
-                  (s) => s.status === "PENDING"
-                );
-                const hasAccepted = cell.daySessions.some(
-                  (s) => s.status === "ACCEPTED"
-                );
-                const hasAny = cell.daySessions.length > 0;
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        {/* Academic Integrity Banner */}
+        <div
+          className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-xs sm:text-sm ${
+            isWhitePurple
+              ? "border-[#d8ba8e]/65 bg-[#fbf6ec] text-[#5c3d12]"
+              : "border-[#d8ba8e]/30 bg-[#d8ba8e]/10 text-[#f5e7cf]"
+          }`}
+        >
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]" />
+          <div>
+            <span className="font-semibold">
+              {t(
+                "คำมั่นสัญญาความซื่อสัตย์ทางวิชาการ (Learning-Only): ",
+                "Learning-Only Integrity Pledge: "
+              )}
+            </span>
+            {t(
+              "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
+              ACADEMIC_INTEGRITY_PLEDGE
+            )}
+          </div>
+        </div>
 
-                return (
+        {error && (
+          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            {error}
+          </div>
+        )}
+
+        {actionMessage && (
+          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            {actionMessage}
+          </div>
+        )}
+
+        <div className="mt-7 grid gap-6 lg:grid-cols-12">
+          {/* Left Sidebar: Mini Calendar + Upcoming Schedule grouped by date/time */}
+          <aside className="space-y-6 lg:col-span-4">
+            {/* Mini Calendar */}
+            <section className="rmutp-card-3d rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="rmutp-eyebrow">
+                    {t("ปฏิทินนัดหมาย", "CALENDAR")}
+                  </p>
+                  <h2 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
+                    {calendarCursor.toLocaleDateString(
+                      lang === "th" ? "th-TH" : "en-US",
+                      {
+                        month: "long",
+                        year: "numeric",
+                      }
+                    )}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-1.5">
                   <button
-                    key={cell.dateKey}
                     type="button"
                     onClick={() =>
-                      setSelectedDateKey((prev) =>
-                        prev === cell.dateKey ? null : cell.dateKey
+                      setCalendarCursor(
+                        (prev) =>
+                          new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
                       )
                     }
-                    className={`relative flex h-9 flex-col items-center justify-center rounded-lg text-xs font-medium transition ${
-                      isSelected
-                        ? "bg-[var(--accent-primary)] text-white"
-                        : isToday
-                          ? "border border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
-                          : hasAny
-                            ? "bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-                            : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                    aria-label={t("เดือนก่อนหน้า", "Previous month")}
+                    className="rmutp-pill-pop rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCalendarCursor(
+                        (prev) =>
+                          new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                      )
+                    }
+                    aria-label={t("เดือนถัดไป", "Next month")}
+                    className="rmutp-pill-pop rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="rmutp-hairline my-4" />
+
+              <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
+                {weekdayHeaders.map((wd) => (
+                  <div key={wd} className="py-1">
+                    {wd}
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-1 grid grid-cols-7 gap-1">
+                {calendarDays.map((cell, idx) => {
+                  if (!cell.dateKey || !cell.dayNumber) {
+                    return <div key={`empty-${idx}`} className="h-9" />;
+                  }
+                  const isSelected = selectedDateKey === cell.dateKey;
+                  const isToday = cell.dateKey === todayKey;
+                  const hasPending = cell.daySessions.some(
+                    (s) => s.status === "PENDING"
+                  );
+                  const hasAccepted = cell.daySessions.some(
+                    (s) => s.status === "ACCEPTED"
+                  );
+                  const hasAny = cell.daySessions.length > 0;
+
+                  return (
+                    <button
+                      key={cell.dateKey}
+                      type="button"
+                      onClick={() =>
+                        setSelectedDateKey((prev) =>
+                          prev === cell.dateKey ? null : cell.dateKey
+                        )
+                      }
+                      className={`relative flex h-9 flex-col items-center justify-center rounded-xl text-xs font-medium transition ${
+                        isSelected
+                          ? "rmutp-btn-gold font-bold"
+                          : isToday
+                            ? "border border-[#d8ba8e]/65 bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)]"
+                            : hasAny
+                              ? "bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                              : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
+                      }`}
+                    >
+                      <span>{cell.dayNumber}</span>
+                      {hasAny && (
+                        <span className="mt-0.5 flex items-center gap-0.5">
+                          {hasAccepted && (
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                isSelected ? "bg-[#1a1228]" : "bg-teal-500"
+                              }`}
+                            />
+                          )}
+                          {hasPending && (
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                isSelected ? "bg-[#5b21b6]" : "bg-amber-400"
+                              }`}
+                            />
+                          )}
+                          {!hasAccepted && !hasPending && (
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                isSelected
+                                  ? "bg-[#1a1228]/70"
+                                  : "bg-[var(--text-muted)]"
+                              }`}
+                            />
+                          )}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {selectedDateKey && (
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--text-primary)]">
+                  <span>
+                    {t("กรองวันที่:", "Filtered:")}{" "}
+                    <strong>{formatDateHeader(selectedDateKey, lang)}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedDateKey(null)}
+                    className="font-semibold text-[var(--accent-secondary)] underline hover:text-[var(--accent-primary-hover)]"
+                  >
+                    {t("ล้างตัวกรอง", "Clear")}
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* Upcoming Schedule grouped by date/time */}
+            <section className="rmutp-card-3d rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <p className="rmutp-eyebrow">
+                {t("กำหนดการถัดไป", "UPCOMING TIMELINE")}
+              </p>
+              <h2 className="mt-0.5 flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
+                <Clock className="h-4 w-4 text-[var(--gold-eyebrow)]" />
+                {t("ตารางนัดหมายที่กำลังจะถึง", "Upcoming Schedule")}
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                {t(
+                  "นัดหมายที่รอยืนยันและยืนยันแล้ว แยกตามวันเวลา",
+                  "Pending & accepted sessions grouped by date"
+                )}
+              </p>
+
+              <div className="rmutp-hairline my-4" />
+
+              {groupedSchedule.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
+                  {t(
+                    "ยังไม่มีนัดหมายที่รอยืนยันหรือกำลังจะถึง",
+                    "No upcoming pending or accepted sessions."
+                  )}
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {groupedSchedule.map(([dateKey, items], groupIdx) => (
+                    <div key={dateKey}>
+                      {groupIdx > 0 && <div className="rmutp-hairline mb-4" />}
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                        {formatDateHeader(dateKey, lang)}
+                      </div>
+                      <div className="mt-2 space-y-2">
+                        {items.map((item) => {
+                          const partner =
+                            item.myRole === "MENTOR"
+                              ? item.requester
+                              : item.mentor;
+                          const statusInfo = STATUS_BADGE_MAP[item.status];
+                          return (
+                            <Link
+                              key={item.id}
+                              href={`/sessions/${item.id}`}
+                              className="group block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 transition hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)]"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                                  {formatTimeRange(
+                                    item.scheduledStart,
+                                    item.durationMin
+                                  )}
+                                </span>
+                                <span
+                                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusInfo.className}`}
+                                >
+                                  {lang === "th"
+                                    ? statusInfo.labelTh
+                                    : statusInfo.label}
+                                </span>
+                              </div>
+                              <div className="mt-1 flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                                <span className="truncate">
+                                  {lang === "th" && item.skillTag.nameTh
+                                    ? `${item.skillTag.nameTh} (${item.skillTag.name})`
+                                    : item.skillTag.name}
+                                </span>
+                                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--gold-eyebrow)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              </div>
+                              <div className="mt-0.5 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
+                                <span className="truncate">
+                                  {t("กับ", "with")} {partner.displayName}
+                                </span>
+                                <span className="ml-2 shrink-0 font-medium text-[var(--text-muted)]">
+                                  {item.mode === "ONLINE"
+                                    ? t("ออนไลน์", "ONLINE")
+                                    : t("ออนไซต์", "ONSITE")}
+                                </span>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </aside>
+
+          {/* Right Main Column: Status Filter Tabs + Session Cards */}
+          <section className="space-y-4 lg:col-span-8">
+            {/* Tabs */}
+            <div className="rmutp-card-3d flex flex-wrap gap-2 rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
+              {tabs.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold sm:text-sm ${
+                      active
+                        ? "rmutp-btn-gold"
+                        : "border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                     }`}
                   >
-                    <span>{cell.dayNumber}</span>
-                    {hasAny && (
-                      <span className="mt-0.5 flex items-center gap-0.5">
-                        {hasAccepted && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              isSelected ? "bg-teal-300" : "bg-teal-500"
-                            }`}
-                          />
-                        )}
-                        {hasPending && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              isSelected ? "bg-amber-300" : "bg-amber-400"
-                            }`}
-                          />
-                        )}
-                        {!hasAccepted && !hasPending && (
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${
-                              isSelected
-                                ? "bg-white/80"
-                                : "bg-[var(--text-muted)]"
-                            }`}
-                          />
-                        )}
-                      </span>
-                    )}
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        active
+                          ? "bg-[#1a1228]/15 text-[#1a1228]"
+                          : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {selectedDateKey && (
-              <div className="mt-3 flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-3 py-2 text-xs text-[var(--text-primary)]">
-                <span>
-                  {t("กรองวันที่:", "Filtered:")}{" "}
-                  {formatDateHeader(selectedDateKey, lang)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedDateKey(null)}
-                  className="font-semibold text-[var(--accent-secondary)] underline hover:text-[var(--accent-primary-hover)]"
-                >
-                  {t("ล้างตัวกรอง", "Clear")}
-                </button>
+            {/* Session List */}
+            {filteredSessions.length === 0 ? (
+              <div className="rmutp-card-3d rounded-[1.5rem] border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center">
+                <Users className="mx-auto h-10 w-10 text-[var(--gold-eyebrow)]" />
+                <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+                  {t(
+                    "ไม่พบนัดหมายที่ตรงกับตัวกรอง",
+                    "No sessions match this filter"
+                  )}
+                </h3>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
+                  {selectedDateKey
+                    ? t(
+                        "ลองล้างตัวกรองวันที่บนปฏิทิน หรือสลับแท็บสถานะด้านบน",
+                        "Try clearing the selected calendar date or switch status tabs."
+                      )
+                    : t(
+                        "ค้นหาติวเตอร์ที่ผ่านการยืนยันทักษะและนัดหมายเรียนครั้งแรกได้เลย",
+                        "Browse verified CS mentors and book your first peer learning session."
+                      )}
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-3">
+                  {selectedDateKey && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDateKey(null)}
+                      className="rmutp-pill-pop rounded-full border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                    >
+                      {t("ล้างตัวกรองวันที่", "Clear Date Filter")}
+                    </button>
+                  )}
+                  <Link
+                    href="/match"
+                    className="rmutp-btn-gold inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-semibold"
+                  >
+                    {t("ค้นหาติวเตอร์", "Browse Mentors")}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </div>
               </div>
-            )}
-          </section>
-
-          {/* Upcoming Schedule grouped by date/time */}
-          <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
-              <Clock className="h-4 w-4 text-teal-600" />
-              {t("ตารางนัดหมายที่กำลังจะถึง", "Upcoming Schedule")}
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              {t(
-                "นัดหมายที่รอยืนยันและยืนยันแล้ว แยกตามวันเวลา",
-                "Pending & accepted sessions grouped by date"
-              )}
-            </p>
-
-            {groupedSchedule.length === 0 ? (
-              <p className="mt-4 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-center text-xs text-[var(--text-muted)]">
-                {t(
-                  "ยังไม่มีนัดหมายที่รอยืนยันหรือกำลังจะถึง",
-                  "No upcoming pending or accepted sessions."
-                )}
-              </p>
             ) : (
-              <div className="mt-4 space-y-4">
-                {groupedSchedule.map(([dateKey, items]) => (
-                  <div key={dateKey}>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                      {formatDateHeader(dateKey, lang)}
-                    </div>
-                    <div className="mt-1.5 space-y-2">
-                      {items.map((item) => {
-                        const partner =
-                          item.myRole === "MENTOR"
-                            ? item.requester
-                            : item.mentor;
-                        const statusInfo = STATUS_BADGE_MAP[item.status];
-                        return (
-                          <Link
-                            key={item.id}
-                            href={`/sessions/${item.id}`}
-                            className="block rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 transition hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)]"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[var(--text-primary)]">
-                                {formatTimeRange(
-                                  item.scheduledStart,
-                                  item.durationMin
-                                )}
-                              </span>
-                              <span
-                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusInfo.className}`}
-                              >
-                                {lang === "th"
-                                  ? statusInfo.labelTh
-                                  : statusInfo.label}
-                              </span>
-                            </div>
-                            <div className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
-                              {lang === "th" && item.skillTag.nameTh
-                                ? `${item.skillTag.nameTh} (${item.skillTag.name})`
-                                : item.skillTag.name}
-                            </div>
-                            <div className="mt-0.5 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                              <span className="truncate">
-                                {t("กับ", "with")} {partner.displayName}
-                              </span>
-                              <span className="ml-2 shrink-0 font-medium text-[var(--text-muted)]">
-                                {item.mode === "ONLINE"
-                                  ? t("ออนไลน์", "ONLINE")
-                                  : t("ออนไซต์", "ONSITE")}
-                              </span>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-        </aside>
+              <div className="space-y-4">
+                {filteredSessions.map((session) => {
+                  const statusMeta = STATUS_BADGE_MAP[session.status];
+                  const partner =
+                    session.myRole === "MENTOR"
+                      ? session.requester
+                      : session.mentor;
+                  const isBusy = busySessionId === session.id;
+                  const myCheckedIn =
+                    session.myRole === "MENTOR"
+                      ? session.mentorCheckedIn
+                      : session.requesterCheckedIn;
+                  const partnerCheckedIn =
+                    session.myRole === "MENTOR"
+                      ? session.requesterCheckedIn
+                      : session.mentorCheckedIn;
 
-        {/* Right Main Column: Status Filter Tabs + Session Cards */}
-        <section className="space-y-4 lg:col-span-8">
-          {/* Tabs */}
-          <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-[var(--card-shadow)]">
-            {tabs.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold sm:text-sm ${
-                    active
-                      ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25"
-                      : "bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Session List */}
-          {filteredSessions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center shadow-[var(--card-shadow)]">
-              <Users className="mx-auto h-10 w-10 text-[var(--text-muted)]" />
-              <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
-                {t("ไม่พบนัดหมายที่ตรงกับตัวกรอง", "No sessions match this filter")}
-              </h3>
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
-                {selectedDateKey
-                  ? t(
-                      "ลองล้างตัวกรองวันที่บนปฏิทิน หรือสลับแท็บสถานะด้านบน",
-                      "Try clearing the selected calendar date or switch status tabs."
-                    )
-                  : t(
-                      "ค้นหาติวเตอร์ที่ผ่านการยืนยันทักษะและนัดหมายเรียนครั้งแรกได้เลย",
-                      "Browse verified CS mentors and book your first peer learning session."
-                    )}
-              </p>
-              <div className="mt-5 flex justify-center gap-3">
-                {selectedDateKey && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDateKey(null)}
-                    className="rmutp-pill-pop rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
-                  >
-                    {t("ล้างตัวกรองวันที่", "Clear Date Filter")}
-                  </button>
-                )}
-                <Link
-                  href="/match"
-                  className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-                >
-                  {t("ค้นหาติวเตอร์", "Browse Mentors")}
-                </Link>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {filteredSessions.map((session) => {
-                const statusMeta = STATUS_BADGE_MAP[session.status];
-                const partner =
-                  session.myRole === "MENTOR"
-                    ? session.requester
-                    : session.mentor;
-                const isBusy = busySessionId === session.id;
-                const myCheckedIn =
-                  session.myRole === "MENTOR"
-                    ? session.mentorCheckedIn
-                    : session.requesterCheckedIn;
-                const partnerCheckedIn =
-                  session.myRole === "MENTOR"
-                    ? session.requesterCheckedIn
-                    : session.mentorCheckedIn;
-
-                return (
-                  <article
-                    key={session.id}
-                    className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.className}`}
-                          >
-                            {lang === "th"
-                              ? statusMeta.labelTh
-                              : statusMeta.label}
-                          </span>
-
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                              session.myRole === "MENTOR"
-                                ? "border-teal-200 bg-teal-50 text-teal-800"
-                                : "border-indigo-200 bg-indigo-50 text-indigo-800"
-                            }`}
-                          >
-                            {session.myRole === "MENTOR"
-                              ? t("บทบาท: พี่เลี้ยง (Mentor)", "Role: Mentor")
-                              : t("บทบาท: ผู้เรียน (Learner)", "Role: Learner")}
-                          </span>
-
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                            {session.mode === "ONLINE" ? (
-                              <Video className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                            ) : (
-                              <MapPin className="h-3.5 w-3.5 text-teal-600" />
-                            )}
-                            {session.mode === "ONLINE"
-                              ? t("ออนไลน์ (Online)", "ONLINE")
-                              : t("ออนไซต์ (On-Site)", "ONSITE")}
-                          </span>
-                        </div>
-
-                        <h3 className="pt-1 text-lg font-bold text-[var(--text-primary)]">
-                          {lang === "th" && session.skillTag.nameTh
-                            ? session.skillTag.nameTh
-                            : session.skillTag.name}
-                          {session.skillTag.nameTh && (
-                            <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">
-                              ({lang === "th"
-                                ? session.skillTag.name
-                                : session.skillTag.nameTh})
+                  return (
+                    <article
+                      key={session.id}
+                      className="rmutp-card-3d group rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
+                    >
+                      {/* Top Header Row */}
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusMeta.className}`}
+                            >
+                              {lang === "th"
+                                ? statusMeta.labelTh
+                                : statusMeta.label}
                             </span>
-                          )}
-                        </h3>
-                      </div>
 
-                      <div className="text-right text-xs text-[var(--text-secondary)]">
-                        <div className="font-semibold text-[var(--text-primary)]">
-                          {formatDateHeader(
-                            toDateKey(session.scheduledStart),
-                            lang
-                          )}
-                        </div>
-                        <div className="mt-0.5 flex items-center justify-end gap-1">
-                          <Clock className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                          {formatTimeRange(
-                            session.scheduledStart,
-                            session.durationMin
-                          )}{" "}
-                          ({session.durationMin} {t("นาที", "m")})
-                        </div>
-                      </div>
-                    </div>
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                                session.myRole === "MENTOR"
+                                  ? isWhitePurple
+                                    ? "border-[#d8ba8e]/75 bg-[#fbf4e7] text-[#7c5620]"
+                                    : "border-[#d8ba8e]/45 bg-[#d8ba8e]/15 text-[#f5e7cf]"
+                                  : "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-secondary)]"
+                              }`}
+                            >
+                              {session.myRole === "MENTOR"
+                                ? t("บทบาท: พี่เลี้ยง (Mentor)", "Role: Mentor")
+                                : t("บทบาท: ผู้เรียน (Learner)", "Role: Learner")}
+                            </span>
 
-                    {/* Partner & Location Details */}
-                    <div className="mt-4 grid gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-xs sm:grid-cols-2">
-                      <div>
-                        <div className="font-medium text-[var(--text-muted)]">
-                          {session.myRole === "MENTOR"
-                            ? t("ผู้ขอเรียน (Learner)", "Learner")
-                            : t("พี่เลี้ยง (Mentor)", "Mentor")}
-                        </div>
-                        <div className="mt-0.5 font-semibold text-[var(--text-primary)]">
-                          {partner.displayName}
-                        </div>
-                        <div className="mt-0.5 text-[var(--text-secondary)]">
-                          {partner.major} · {t("ชั้นปีที่", "Year")}{" "}
-                          {partner.yearLevel} · ★ {partner.avgRating.toFixed(1)}{" "}
-                          ({Math.round(partner.punctualityScore)}%{" "}
-                          {t("ตรงต่อเวลา", "punctual")})
-                        </div>
-                      </div>
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
+                              {session.mode === "ONLINE" ? (
+                                <Video className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                              ) : (
+                                <MapPin className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
+                              )}
+                              {session.mode === "ONLINE"
+                                ? t("ออนไลน์ (Online)", "ONLINE")
+                                : t("ออนไซต์ (On-Site)", "ONSITE")}
+                            </span>
+                          </div>
 
-                      <div>
-                        <div className="font-medium text-[var(--text-muted)]">
-                          {session.mode === "ONLINE"
-                            ? t("ลิงก์ห้องเรียนออนไลน์", "Meeting Link")
-                            : t("สถานที่นัดพบบนวิทยาเขต", "Campus Spot")}
-                        </div>
-                        <div className="mt-0.5 break-all font-medium text-[var(--text-primary)]">
-                          {session.locationOrLink ||
-                            t(
-                              "รอตกลงเพิ่มเติมในห้องแชท",
-                              "To be confirmed in room"
+                          <h3 className="pt-1 text-lg font-semibold tracking-tight text-[var(--text-primary)] sm:text-xl">
+                            {lang === "th" && session.skillTag.nameTh
+                              ? session.skillTag.nameTh
+                              : session.skillTag.name}
+                            {session.skillTag.nameTh && (
+                              <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">
+                                (
+                                {lang === "th"
+                                  ? session.skillTag.name
+                                  : session.skillTag.nameTh}
+                                )
+                              </span>
                             )}
+                          </h3>
+                        </div>
+
+                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-right text-xs">
+                          <div className="font-semibold text-[var(--text-primary)]">
+                            {formatDateHeader(
+                              toDateKey(session.scheduledStart),
+                              lang
+                            )}
+                          </div>
+                          <div className="mt-0.5 flex items-center justify-end gap-1 text-[var(--text-secondary)]">
+                            <Clock className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
+                            <span>
+                              {formatTimeRange(
+                                session.scheduledStart,
+                                session.durationMin
+                              )}{" "}
+                              ({session.durationMin} {t("นาที", "m")})
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {session.topicNote && (
-                      <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                        <span className="font-semibold text-[var(--text-primary)]">
-                          {t("หัวข้อที่เรียน:", "Topic:")}{" "}
-                        </span>
-                        {session.topicNote}
-                      </p>
-                    )}
+                      <div className="rmutp-hairline my-4" />
 
-                    {/* Check-in status & latest chat */}
-                    <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
-                      {session.status === "ACCEPTED" ||
-                      session.status === "COMPLETED" ? (
-                        <div className="inline-flex items-center gap-2 text-[var(--text-secondary)]">
-                          <UserCheck className="h-3.5 w-3.5 text-teal-600" />
-                          <span>
-                            {t("คุณ:", "You:")}{" "}
-                            <strong
-                              className={
-                                myCheckedIn
-                                  ? "text-emerald-600"
-                                  : "text-[var(--text-muted)]"
-                              }
-                            >
-                              {myCheckedIn
-                                ? t("เช็คอินแล้ว ✓", "Checked In ✓")
-                                : t("ยังไม่เช็คอิน", "Not yet")}
-                            </strong>
-                          </span>
-                          <span>·</span>
-                          <span>
-                            {t("คู่เรียน:", "Partner:")}{" "}
-                            <strong
-                              className={
-                                partnerCheckedIn
-                                  ? "text-emerald-600"
-                                  : "text-[var(--text-muted)]"
-                              }
-                            >
-                              {partnerCheckedIn
-                                ? t("เช็คอินแล้ว ✓", "Checked In ✓")
-                                : t("ยังไม่เช็คอิน", "Not yet")}
-                            </strong>
-                          </span>
+                      {/* 3-Column Editorial Metadata Strip */}
+                      <div className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                        {/* Column 1: Partner */}
+                        <div className="p-3.5">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                            {session.myRole === "MENTOR"
+                              ? t("ผู้ขอเรียน (LEARNER)", "LEARNER")
+                              : t("พี่เลี้ยง (MENTOR)", "MENTOR")}
+                          </p>
+                          <p className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
+                            {partner.displayName}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                            {partner.major} · {t("ปี", "Yr")}{" "}
+                            {partner.yearLevel} · ★ {partner.avgRating.toFixed(1)}{" "}
+                            ({Math.round(partner.punctualityScore)}%)
+                          </p>
                         </div>
-                      ) : null}
+
+                        {/* Column 2: Location / Link */}
+                        <div className="p-3.5">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                            {session.mode === "ONLINE"
+                              ? t("ลิงก์ห้องเรียน", "MEETING LINK")
+                              : t("จุดนัดพบวิทยาเขต", "CAMPUS SPOT")}
+                          </p>
+                          <p className="mt-1 line-clamp-2 break-all text-xs font-medium text-[var(--text-primary)]">
+                            {session.locationOrLink ||
+                              t(
+                                "รอตกลงเพิ่มเติมในห้องแชท",
+                                "To be confirmed in room"
+                              )}
+                          </p>
+                        </div>
+
+                        {/* Column 3: Check-in / Progress */}
+                        <div className="p-3.5">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                            {t("สถานะเช็คอิน", "CHECK-IN STATUS")}
+                          </p>
+                          {session.status === "ACCEPTED" ||
+                          session.status === "COMPLETED" ? (
+                            <div className="mt-1 space-y-0.5 text-xs">
+                              <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                                <UserCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" />
+                                <span>
+                                  {t("คุณ:", "You:")}{" "}
+                                  <strong
+                                    className={
+                                      myCheckedIn
+                                        ? "text-emerald-600"
+                                        : "text-[var(--text-muted)]"
+                                    }
+                                  >
+                                    {myCheckedIn
+                                      ? t("เช็คอินแล้ว ✓", "Checked In ✓")
+                                      : t("ยังไม่เช็คอิน", "Pending")}
+                                  </strong>
+                                </span>
+                              </div>
+                              <div className="pl-5 text-[11px] text-[var(--text-secondary)]">
+                                {t("คู่เรียน:", "Partner:")}{" "}
+                                <strong
+                                  className={
+                                    partnerCheckedIn
+                                      ? "text-emerald-600"
+                                      : "text-[var(--text-muted)]"
+                                  }
+                                >
+                                  {partnerCheckedIn
+                                    ? t("เช็คอินแล้ว ✓", "Checked In ✓")
+                                    : t("ยังไม่เช็คอิน", "Pending")}
+                                </strong>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="mt-1 text-xs font-medium text-[var(--text-muted)]">
+                              {session.status === "PENDING"
+                                ? t("เปิดเมื่อพี่เลี้ยงตอบรับ", "Unlocks once accepted")
+                                : lang === "th"
+                                  ? statusMeta.labelTh
+                                  : statusMeta.label}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {session.topicNote && (
+                        <p className="mt-3.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {t("หัวข้อที่เรียน:", "Topic:")}{" "}
+                          </span>
+                          {session.topicNote}
+                        </p>
+                      )}
 
                       {session.latestMessage && (
-                        <div className="inline-flex max-w-full items-center gap-1.5 truncate text-[var(--text-muted)]">
+                        <div className="mt-2.5 inline-flex max-w-full items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs text-[var(--text-muted)]">
                           <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[var(--accent-secondary)]" />
                           <span className="truncate">
-                            <strong className="text-[var(--text-secondary)]">
+                            <strong className="text-[var(--text-primary)]">
                               {session.latestMessage.sender.displayName}:
                             </strong>{" "}
                             {session.latestMessage.content}
                           </span>
                         </div>
                       )}
-                    </div>
 
-                    {/* Action Footer */}
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {session.status === "PENDING" &&
-                          session.myRole === "MENTOR" && (
+                      <div className="rmutp-hairline my-4" />
+
+                      {/* Action Footer */}
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {session.status === "PENDING" &&
+                            session.myRole === "MENTOR" && (
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() =>
+                                  void handleQuickAction(session.id, "ACCEPT")
+                                }
+                                className="rmutp-btn-gold inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                {isBusy
+                                  ? t("กำลังอัปเดต...", "Updating...")
+                                  : t("ตอบรับนัดหมาย", "Accept Session")}
+                              </button>
+                            )}
+
+                          {(session.status === "PENDING" ||
+                            session.status === "ACCEPTED") && (
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() =>
-                                void handleQuickAction(session.id, "ACCEPT")
+                                void handleQuickAction(session.id, "CANCEL")
                               }
-                              className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-500 disabled:opacity-50"
+                              className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
                             >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              {isBusy
-                                ? t("กำลังอัปเดต...", "Updating...")
-                                : t("ตอบรับนัดหมาย", "Accept Session")}
+                              <XCircle className="h-3.5 w-3.5 text-rose-500" />
+                              {t("ยกเลิกนัดหมาย", "Cancel")}
                             </button>
                           )}
 
-                        {(session.status === "PENDING" ||
-                          session.status === "ACCEPTED") && (
-                          <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() =>
-                              void handleQuickAction(session.id, "CANCEL")
-                            }
-                            className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] disabled:opacity-50"
-                          >
-                            <XCircle className="h-3.5 w-3.5 text-rose-500" />
-                            {t("ยกเลิกนัดหมาย", "Cancel")}
-                          </button>
-                        )}
+                          {session.status === "COMPLETED" && (
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                                session.hasReviewed
+                                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                                  : "border-amber-200 bg-amber-50 text-amber-800"
+                              }`}
+                            >
+                              <Star className="h-3.5 w-3.5" />
+                              {session.hasReviewed
+                                ? t("ส่งรีวิวแล้ว", "Review Submitted")
+                                : t("พร้อมให้คะแนนรีวิว", "Ready for Review")}
+                            </span>
+                          )}
+                        </div>
 
-                        {session.status === "COMPLETED" && (
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold ${
-                              session.hasReviewed
-                                ? "bg-emerald-50 text-emerald-800"
-                                : "bg-amber-50 text-amber-800"
-                            }`}
-                          >
-                            <Star className="h-3.5 w-3.5" />
-                            {session.hasReviewed
-                              ? t("ส่งรีวิวแล้ว", "Review Submitted")
-                              : t("พร้อมให้คะแนนรีวิว", "Ready for Review")}
+                        <Link
+                          href={`/sessions/${session.id}`}
+                          className="inline-flex items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:text-[var(--accent-secondary)]"
+                        >
+                          <span className="tracking-[0.04em]">
+                            {t("เข้าห้องนัดหมาย & แชท", "Open Room & Chat")}
                           </span>
-                        )}
+                          <span
+                            aria-hidden="true"
+                            className="rmutp-circle-arrow"
+                          >
+                            <ArrowUpRight className="h-4 w-4" />
+                          </span>
+                        </Link>
                       </div>
-
-                      <Link
-                        href={`/sessions/${session.id}`}
-                        className="rmutp-btn-pop group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
-                      >
-                        <span>
-                          {t("เข้าห้องนัดหมาย & แชท", "Open Room & Chat")}
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );

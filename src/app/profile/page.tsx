@@ -5,13 +5,14 @@ import Link from "next/link";
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowRight,
+  ArrowUpRight,
   Award,
   BookOpen,
   CalendarClock,
   CheckCircle2,
   ExternalLink,
   FolderGit2,
+  GraduationCap,
   KeyRound,
   Plus,
   RefreshCw,
@@ -133,7 +134,8 @@ interface SelectedSkillState {
 }
 
 export default function ProfilePage() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -524,53 +526,124 @@ export default function ProfilePage() {
     }
   };
 
+  const verifiedSkillsCount = useMemo(
+    () => Object.values(teachMap).filter((item) => item.isVerified).length,
+    [teachMap]
+  );
+
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="h-64 animate-pulse rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
+        <div className="h-64 animate-pulse rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-14 sm:px-6">
+      <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3.5 text-xs text-rose-500"
+            className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
-        <div className="rmutp-banner-pop rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <UserIcon className="mx-auto h-10 w-10 text-[var(--accent-secondary)]" />
-          <h1 className="mt-3 text-xl font-bold text-[var(--text-primary)]">
-            {t(
-              "กรุณาเข้าสู่ระบบเพื่อจัดการโปรไฟล์",
-              "Please Log In to Manage Your Profile"
+        <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/images/hero-campus.jpg"
+              alt=""
+              className="h-full w-full scale-[1.03] object-cover object-center"
+            />
+            {isWhitePurple ? (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/84 to-[#faf8ff]/96" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/70 to-[#090612]/94" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.5)_70%)]" />
+              </>
             )}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {t(
-              "ตั้งค่าทักษะที่สอน/อยากเรียน เวลาว่างหลัง 19:00 น. หรือวันเสาร์–อาทิตย์ และ Portfolio",
-              "Configure your teach/learn skills, evening & weekend availability, and portfolio."
-            )}
-          </p>
-          <div className="mt-6 flex justify-center gap-3">
-            <Link
-              href="/login"
-              className="rmutp-btn-pop relative overflow-hidden rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+          </div>
+
+          <div className="relative z-10 p-8 text-center sm:p-10">
+            <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl rmutp-crest-frame p-1.5">
+              <img
+                src="/university-logo.jpg"
+                alt="RMUTP University Crest"
+                className="h-full w-full rounded-xl object-contain"
+              />
+            </div>
+
+            <div className="mt-4 flex justify-center">
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    "RMUTP STUDENT DOSSIER • MEMBER ACCESS",
+                    "RMUTP STUDENT DOSSIER • MEMBER ACCESS"
+                  )}
+                </span>
+              </span>
+            </div>
+
+            <h1
+              className={`rmutp-heading-editorial mt-3 text-2xl sm:text-3xl ${
+                isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+              }`}
             >
-              {t("เข้าสู่ระบบ", "Log In")}
-            </Link>
-            <Link
-              href="/register"
-              className="rmutp-pill-pop rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              <span className="font-light">
+                {t("กรุณาเข้าสู่ระบบ ", "Please Log In ")}
+              </span>
+              <span
+                className={`font-semibold ${
+                  isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                }`}
+              >
+                {t("เพื่อจัดการโปรไฟล์", "to Manage Your Profile")}
+              </span>
+            </h1>
+
+            <p
+              className={`mx-auto mt-3 max-w-md text-sm leading-relaxed ${
+                isWhitePurple ? "text-[var(--text-secondary)]" : "text-white/80"
+              }`}
             >
-              {t("สมัครสมาชิก", "Sign Up")}
-            </Link>
+              {t(
+                "ตั้งค่าทักษะที่สอน/อยากเรียน เวลาว่างหลัง 19:00 น. หรือวันเสาร์–อาทิตย์ และ Portfolio เพื่อแสดงสถานะ 3-Tier Trust",
+                "Configure your teach/learn skills, evening & weekend availability, and portfolio to build your 3-Tier Trust profile."
+              )}
+            </p>
+
+            <div className="rmutp-hairline mx-auto my-6 max-w-xs" />
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/login"
+                className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+              >
+                <UserIcon className="h-4 w-4" />
+                <span>{t("เข้าสู่ระบบ", "Log In")}</span>
+              </Link>
+              <Link
+                href="/register"
+                className={`rmutp-pill-pop rounded-full border px-6 py-2.5 text-sm font-semibold backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/85 text-[var(--text-primary)] hover:bg-white"
+                    : "border-[#d8ba8e]/35 bg-[#120c22]/75 text-white hover:border-[#d8ba8e]/65"
+                }`}
+              >
+                {t("สมัครสมาชิก", "Sign Up")}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -579,61 +652,216 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Header Summary Card */}
-      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-7">
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-violet-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-emerald-500/10 blur-3xl" />
+      {/* Editorial Hero Banner */}
+      <section
+        className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+          isWhitePurple
+            ? "border-[var(--border-subtle)]"
+            : "border-[#d8ba8e]/25"
+        }`}
+      >
+        {/* Background Photo & Exact Dual-Theme Atmospheric Scrim from HomeClient */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <img
+            src="/images/hero-campus.jpg"
+            alt=""
+            className="h-full w-full scale-[1.02] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
+            </>
+          )}
+        </div>
 
-        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                {user.displayName}
-              </h1>
-              {user.emailVerified ? (
-                <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500 shadow-sm">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {t("ยืนยันอีเมล RMUTP แล้ว", "RMUTP Verified")}
-                </span>
-              ) : (
-                <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-500 shadow-sm">
-                  <AlertTriangle className="h-3.5 w-3.5" />
-                  {t("ยังไม่ยืนยันอีเมล", "Email Unverified")}
-                </span>
-              )}
-              {user.role === "ADMIN" && (
-                <span className="rmutp-float-delayed rounded-full bg-[var(--accent-primary)] px-2.5 py-0.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/30">
-                  ADMIN
-                </span>
-              )}
-            </div>
-            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              {user.email} • {user.major} (
-              {t(`ชั้นปีที่ ${user.yearLevel}`, `Year ${user.yearLevel}`)})
-            </p>
-          </div>
+        <div className="relative z-10 p-6 sm:p-8 lg:p-9">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex items-start gap-4">
+              <div
+                className={`rmutp-crest-frame relative hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 sm:inline-flex ${
+                  isWhitePurple
+                    ? "shadow-md shadow-violet-900/10 ring-2 ring-[#b89460]/55"
+                    : "shadow-xl ring-2 ring-[#d8ba8e]/70"
+                }`}
+              >
+                <img
+                  src="/university-logo.jpg"
+                  alt="RMUTP University Crest"
+                  className="h-full w-full rounded-xl object-contain"
+                />
+              </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-center">
-              <div className="flex items-center justify-center gap-1 text-sm font-extrabold text-[var(--text-primary)]">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-                <span>{user.avgRating.toFixed(1)}</span>
-              </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {user.reviewCount} {t("รีวิว", "reviews")}
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    <span>
+                      {t(
+                        "RMUTP CS PROFILE • MENTOR & LEARNER DOSSIER",
+                        "RMUTP CS PROFILE • MENTOR & LEARNER DOSSIER"
+                      )}
+                    </span>
+                  </span>
+                </div>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                  <h1
+                    className={`rmutp-heading-editorial text-2xl sm:text-3xl lg:text-4xl ${
+                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    }`}
+                  >
+                    <span className="font-light">
+                      {t("โปรไฟล์ของ ", "Student Profile • ")}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                      }`}
+                    >
+                      {user.displayName}
+                    </span>
+                  </h1>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {user.emailVerified ? (
+                    <span
+                      className={`rmutp-float inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-md ${
+                        isWhitePurple
+                          ? "border-emerald-300 bg-emerald-50/90 text-emerald-800"
+                          : "border-emerald-400/45 bg-emerald-500/20 text-emerald-200"
+                      }`}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      {t("ยืนยันอีเมล RMUTP แล้ว", "RMUTP Verified")}
+                    </span>
+                  ) : (
+                    <span
+                      className={`rmutp-float inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-md ${
+                        isWhitePurple
+                          ? "border-amber-300 bg-amber-50/95 text-amber-800"
+                          : "border-amber-400/45 bg-amber-500/20 text-amber-200"
+                      }`}
+                    >
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      {t("ยังไม่ยืนยันอีเมล", "Email Unverified")}
+                    </span>
+                  )}
+
+                  {user.role === "ADMIN" && (
+                    <span className="rmutp-float-delayed rounded-full bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-semibold text-white shadow-sm shadow-violet-600/30">
+                      ADMIN
+                    </span>
+                  )}
+
+                  <span
+                    className={`text-xs sm:text-sm ${
+                      isWhitePurple
+                        ? "text-[var(--text-secondary)]"
+                        : "text-white/80"
+                    }`}
+                  >
+                    {user.email} • {user.major} (
+                    {t(`ชั้นปีที่ ${user.yearLevel}`, `Year ${user.yearLevel}`)})
+                  </span>
+                </div>
               </div>
             </div>
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-center">
-              <div className="text-sm font-extrabold text-[var(--accent-secondary)]">
-                {Math.round(user.punctualityScore)}%
+
+            {/* 3-Column Architectural Stat Strip */}
+            <div
+              className={`grid shrink-0 grid-cols-3 divide-x rounded-2xl border backdrop-blur-md ${
+                isWhitePurple
+                  ? "divide-[var(--border-subtle)] border-[var(--border-strong)] bg-white/85 shadow-sm"
+                  : "divide-white/15 border-[#d8ba8e]/30 bg-[#120c22]/75 shadow-xl"
+              }`}
+            >
+              <div className="px-4 py-3 text-center">
+                <div
+                  className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("คะแนนเฉลี่ย", "Avg Rating")}
+                </div>
+                <div
+                  className={`mt-1 flex items-center justify-center gap-1 text-base font-bold ${
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  }`}
+                >
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  <span>{user.avgRating.toFixed(1)}</span>
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {user.reviewCount} {t("รีวิว", "reviews")}
+                </div>
               </div>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {t("ความตรงเวลา", "Punctuality")}
+
+              <div className="px-4 py-3 text-center">
+                <div
+                  className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("ตรงเวลา", "Punctuality")}
+                </div>
+                <div
+                  className={`mt-1 text-base font-bold ${
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ead6b7]"
+                  }`}
+                >
+                  {Math.round(user.punctualityScore)}%
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {t("ความตรงเวลา", "On-time")}
+                </div>
+              </div>
+
+              <div className="px-4 py-3 text-center">
+                <div
+                  className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("สกิลยืนยัน", "Verified Skills")}
+                </div>
+                <div
+                  className={`mt-1 flex items-center justify-center gap-1 text-base font-bold ${
+                    isWhitePurple ? "text-teal-700" : "text-emerald-300"
+                  }`}
+                >
+                  <Award className="h-3.5 w-3.5" />
+                  <span>{verifiedSkillsCount}</span>
+                </div>
+                <div
+                  className={`text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  }`}
+                >
+                  {t("ผ่านควิซแล้ว", "Quiz-Verified")}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Email Verification Widget if Unverified */}
       {!user.emailVerified && (
@@ -714,7 +942,7 @@ export default function ProfilePage() {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-rose-400/35 bg-rose-500/10 p-3.5 text-xs text-rose-500"
+          className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -722,7 +950,7 @@ export default function ProfilePage() {
       )}
 
       {successMessage && (
-        <div className="flex items-start gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-3.5 text-xs text-emerald-500">
+        <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{successMessage}</span>
         </div>
@@ -731,17 +959,23 @@ export default function ProfilePage() {
       <form onSubmit={handleSaveProfile} className="space-y-6">
         {/* Section 1: Basic Info */}
         <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-            <UserIcon className="h-4 w-4 text-[var(--accent-secondary)]" />
-            <span>
-              {t(
-                "ข้อมูลส่วนตัวและประวัติการเรียน",
-                "Academic Profile & Basic Info"
-              )}
+          <div>
+            <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <UserIcon className="h-3.5 w-3.5" />
+              <span>{t("01 • ACADEMIC IDENTITY", "01 • ACADEMIC IDENTITY")}</span>
             </span>
-          </h2>
+            <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+              <span className="font-light">
+                {t("ข้อมูลส่วนตัวและ ", "Academic Profile & ")}
+              </span>
+              <span className="font-semibold">
+                {t("ประวัติการเรียน", "Basic Info")}
+              </span>
+            </h2>
+          </div>
+          <div className="rmutp-hairline my-4" />
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="prof-displayName"
@@ -836,24 +1070,33 @@ export default function ProfilePage() {
 
         {/* Section 2: Portfolio URL & Portfolio Items */}
         <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-              <FolderGit2 className="h-4 w-4 text-[var(--accent-secondary)]" />
-              <span>
-                {t("ผลงานและแฟ้มสะสมงาน", "Portfolio & Projects")}
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <FolderGit2 className="h-3.5 w-3.5" />
+                <span>{t("02 • TIER 1 PORTFOLIO PROOF", "02 • TIER 1 PORTFOLIO PROOF")}</span>
               </span>
-            </h2>
+              <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+                <span className="font-light">
+                  {t("ผลงานและ ", "Portfolio & ")}
+                </span>
+                <span className="font-semibold">
+                  {t("แฟ้มสะสมงาน", "Projects")}
+                </span>
+              </h2>
+            </div>
             <button
               type="button"
               onClick={addPortfolioItem}
-              className="rmutp-btn-pop relative inline-flex items-center gap-1 overflow-hidden rounded-lg border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
+              className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>{t("เพิ่มรายการผลงาน", "Add Project")}</span>
             </button>
           </div>
+          <div className="rmutp-hairline my-4" />
 
-          <div className="mt-4">
+          <div>
             <label
               htmlFor="prof-portfolioUrl"
               className="block text-xs font-semibold text-[var(--text-secondary)]"
@@ -957,23 +1200,29 @@ export default function ProfilePage() {
 
         {/* Section 3: Standardized Availability Slot Picker */}
         <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-            <CalendarClock className="h-4 w-4 text-[var(--accent-secondary)]" />
-            <span>
-              {t(
-                "ตารางเวลาว่างและรูปแบบการติว",
-                "Standardized Availability & Preferred Mode"
-              )}
+          <div>
+            <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <CalendarClock className="h-3.5 w-3.5" />
+              <span>{t("03 • CAMPUS SCHEDULE", "03 • CAMPUS SCHEDULE")}</span>
             </span>
-          </h2>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            {t(
-              "ออกแบบให้เหมาะกับตารางเรียน CS: ช่วงค่ำวันธรรมดา (≥ 19:00 น.) และวันเสาร์–อาทิตย์ ครั้งละ 1–2 ชั่วโมง",
-              "Designed around CS schedules: weekday evenings (≥ 19:00) and weekends in 1–2 hour sessions."
-            )}
-          </p>
+            <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+              <span className="font-light">
+                {t("ตารางเวลาว่างและ ", "Standardized Availability & ")}
+              </span>
+              <span className="font-semibold">
+                {t("รูปแบบการติว", "Preferred Mode")}
+              </span>
+            </h2>
+            <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+              {t(
+                "ออกแบบให้เหมาะกับตารางเรียน CS: ช่วงค่ำวันธรรมดา (≥ 19:00 น.) และวันเสาร์–อาทิตย์ ครั้งละ 1–2 ชั่วโมง",
+                "Designed around CS schedules: weekday evenings (≥ 19:00) and weekends in 1–2 hour sessions."
+              )}
+            </p>
+          </div>
+          <div className="rmutp-hairline my-4" />
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <span className="block text-xs font-semibold text-[var(--text-secondary)]">
                 {t("รูปแบบการเรียนที่สะดวก", "Preferred Session Mode")}
@@ -1124,18 +1373,21 @@ export default function ProfilePage() {
           id="teach-skills-section"
           className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-                <Award className="h-4 w-4 text-[var(--accent-secondary)]" />
-                <span>
-                  {t(
-                    "ทักษะที่ฉันพร้อมสอนและแนะแนว (TEACH)",
-                    "Skills I Can Mentor (TEACH)"
-                  )}
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <Award className="h-3.5 w-3.5" />
+                <span>{t("04 • 3-TIER TRUST MENTORING", "04 • 3-TIER TRUST MENTORING")}</span>
+              </span>
+              <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+                <span className="font-light">
+                  {t("ทักษะที่ฉันพร้อมสอน ", "Skills I Can Mentor ")}
+                </span>
+                <span className="font-semibold">
+                  {t("และแนะแนว (TEACH)", "(TEACH)")}
                 </span>
               </h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
                 {t(
                   "เลือกทักษะที่คุณถนัด และทำแบบทดสอบยืนยันความรู้ (≥ 70%) เพื่อรับ ",
                   "Select skills you can mentor and pass the verification quiz (≥ 70%) to earn your "
@@ -1146,14 +1398,18 @@ export default function ProfilePage() {
             </div>
             <Link
               href="/quiz"
-              className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
+              className="group/quiz inline-flex items-center gap-2.5 text-xs font-semibold text-[var(--text-primary)] hover:text-[var(--accent-secondary)]"
             >
-              {t("ไปที่ศูนย์ทดสอบสกิล →", "Go to Skill Quiz Center →")}
+              <span>{t("ไปที่ศูนย์ทดสอบสกิล", "Skill Quiz Center")}</span>
+              <span className="rmutp-circle-arrow">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
             </Link>
           </div>
+          <div className="rmutp-hairline my-4" />
 
           {/* 3-Tier Trust Architecture Legend */}
-          <div className="mt-3 grid gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-[11px] text-[var(--text-secondary)] sm:grid-cols-3">
+          <div className="grid gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-[11px] text-[var(--text-secondary)] sm:grid-cols-3">
             <div>
               <span className="font-bold text-[var(--text-primary)]">
                 {t(
@@ -1167,7 +1423,7 @@ export default function ProfilePage() {
               )}
             </div>
             <div>
-              <span className="font-bold text-emerald-500">
+              <span className="font-bold text-teal-700">
                 {t("Tier 2 • ผ่านแบบทดสอบ:", "Tier 2 • Quiz-Verified:")}
               </span>{" "}
               {t(
@@ -1262,7 +1518,7 @@ export default function ProfilePage() {
                             <div className="flex flex-col items-end gap-1">
                               {trust.tier === "PEER_PROVEN" ? (
                                 <span
-                                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-500"
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800"
                                   title={t(trust.labelTh, trust.label)}
                                 >
                                   <ShieldCheck className="h-3 w-3" />
@@ -1271,7 +1527,7 @@ export default function ProfilePage() {
                                   {t("ครั้ง", "sessions")})
                                 </span>
                               ) : trust.tier === "QUIZ_VERIFIED" ? (
-                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-500">
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800">
                                   <CheckCircle2 className="h-3 w-3" />
                                   {t(trust.labelTh, trust.label)}{" "}
                                   {selected?.verifiedScore !== null &&
@@ -1294,13 +1550,25 @@ export default function ProfilePage() {
                                 trust.tier !== "PEER_PROVEN" &&
                                 trust.tier !== "QUIZ_VERIFIED" &&
                                 skill.quizQuestionCount > 0 && (
-                                  <Link
-                                    href={`/quiz/${skill.slug}`}
-                                    className="rmutp-pill-pop inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-500 hover:bg-amber-500/25"
-                                  >
-                                    <Award className="h-3 w-3" />
-                                    {t("ทดสอบเพื่อยืนยัน", "Take Quiz")}
-                                  </Link>
+                                  <div className="flex items-center gap-1.5">
+                                    <Link
+                                      href={`/quiz/${skill.slug}`}
+                                      className="rmutp-pill-pop inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"
+                                    >
+                                      <Award className="h-3 w-3" />
+                                      {t("ทดสอบเพื่อยืนยัน", "Take Quiz")}
+                                    </Link>
+                                    <Link
+                                      href={`/quiz/${skill.slug}`}
+                                      aria-label={t(
+                                        `ทำแบบทดสอบ ${skill.name}`,
+                                        `Take ${skill.name} quiz`
+                                      )}
+                                      className="rmutp-circle-arrow !h-7 !w-7 !min-h-7 !min-w-7"
+                                    >
+                                      <ArrowUpRight className="h-3.5 w-3.5" />
+                                    </Link>
+                                  </div>
                                 )}
                             </div>
                           )}
@@ -1376,36 +1644,49 @@ export default function ProfilePage() {
           id="learn-skills-section"
           className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6"
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text-primary)]">
-                <BookOpen className="h-4 w-4 text-[var(--accent-secondary)]" />
-                <span>
-                  {t(
-                    "ทักษะที่ฉันอยากเรียนรู้เพิ่มเติม (LEARN)",
-                    "Skills I Want to Learn (LEARN)"
-                  )}
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <BookOpen className="h-3.5 w-3.5" />
+                <span>{t("05 • TIER 2 SUB-TOPICS", "05 • TIER 2 SUB-TOPICS")}</span>
+              </span>
+              <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+                <span className="font-light">
+                  {t("ทักษะที่ฉันอยากเรียนรู้ ", "Skills I Want to ")}
+                </span>
+                <span className="font-semibold">
+                  {t("เพิ่มเติม (LEARN)", "Learn (LEARN)")}
                 </span>
               </h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
                 {t(
                   "เลือกทักษะหลักแล้วระบุหัวข้อย่อย (Sub-topic) หรือคลิกเลือกหัวข้อยอดนิยม เพื่อให้พี่ติวเตอร์เตรียมตัวช่วยได้ตรงจุด",
                   "Select a main skill and specify Tier 2 Sub-topics or preset chips so peer mentors can prepare for your exact goals."
                 )}
               </p>
             </div>
-            <Link
-              href="/request-skill"
-              className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {t("เสนอ / โหวตทักษะใหม่", "Request / Vote New Skill")}
-              </span>
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/request-skill"
+                className="rmutp-btn-pop relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft-hover)]"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {t("เสนอ / โหวตทักษะใหม่", "Request / Vote New Skill")}
+                </span>
+              </Link>
+              <Link
+                href="/request-skill"
+                aria-label={t("ไปที่หน้าเสนอทักษะใหม่", "Open Request Skill page")}
+                className="rmutp-circle-arrow shrink-0"
+              >
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
+          <div className="rmutp-hairline my-4" />
 
-          <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 md:grid-cols-2">
             {categories
               .flatMap((cat) => cat.skills)
               .map((skill) => {
@@ -1556,17 +1837,22 @@ export default function ProfilePage() {
         </section>
 
         {/* Save Button */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-[var(--card-shadow)]">
-          <span className="text-xs text-[var(--text-muted)]">
-            {t(
-              "การบันทึกโปรไฟล์จะไม่ลบผลคะแนน Verified Skill ที่คุณสอบผ่านแล้ว",
-              "Saving your profile preserves all Verified Skill quiz results you have passed."
-            )}
-          </span>
+        <div className="rmutp-card-3d flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
+          <div>
+            <div className="rmutp-eyebrow">
+              {t("COMMIT PROFILE CHANGES", "COMMIT PROFILE CHANGES")}
+            </div>
+            <span className="mt-0.5 block text-xs text-[var(--text-secondary)]">
+              {t(
+                "การบันทึกโปรไฟล์จะไม่ลบผลคะแนน Verified Skill ที่คุณสอบผ่านแล้ว",
+                "Saving your profile preserves all Verified Skill quiz results you have passed."
+              )}
+            </span>
+          </div>
           <button
             type="submit"
             disabled={saving}
-            className="rmutp-btn-pop relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+            className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Save className="h-4 w-4" />
             <span>
@@ -1579,20 +1865,25 @@ export default function ProfilePage() {
       </form>
 
       {/* Compact Callout Card Linking to Dedicated /request-skill Page */}
-      <section className="rmutp-card-3d group rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5">
+      <section className="rmutp-card-3d group rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)] transition-transform group-hover:scale-105 group-hover:-rotate-3">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)] transition-transform group-hover:scale-105 group-hover:-rotate-3">
               <Sparkles className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                {t(
-                  "ต้องการเพิ่มหมวดทักษะใหม่? ไปที่หน้า เสนอทักษะใหม่",
-                  "Need a New Skill Category? Visit the Request Skill Page"
-                )}
+              <span className="rmutp-eyebrow">
+                {t("COMMUNITY TAXONOMY • ≥ 3 VOTES", "COMMUNITY TAXONOMY • ≥ 3 VOTES")}
+              </span>
+              <h2 className="rmutp-heading-editorial mt-0.5 text-lg text-[var(--text-primary)]">
+                <span className="font-light">
+                  {t("ต้องการเพิ่มหมวดทักษะใหม่? ", "Need a New Skill Category? ")}
+                </span>
+                <span className="font-semibold">
+                  {t("เสนอทักษะใหม่", "Request a Skill")}
+                </span>
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 {t(
                   "เสนอหมวดทักษะใหม่หรือร่วมโหวต +1 ให้เพื่อนนักศึกษาในหน้าเฉพาะ — เมื่อครบ 3 โหวต แอดมินจะพิจารณาเปิดแท็กและแบบทดสอบให้",
                   "Propose new skill tags or upvote community requests on our dedicated board — 3 votes send a request to Admin review."
@@ -1600,32 +1891,56 @@ export default function ProfilePage() {
               </p>
             </div>
           </div>
-          <Link
-            href="/request-skill"
-            className="rmutp-btn-pop relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
-          >
-            <span>
-              {t("ไปที่หน้า เสนอทักษะใหม่", "Go to Request Skill")}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/request-skill"
+              className="rmutp-btn-gold inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
+            >
+              <span>
+                {t("ไปที่หน้า เสนอทักษะใหม่", "Request Skill")}
+              </span>
+            </Link>
+            <Link
+              href="/request-skill"
+              aria-label={t("ไปที่หน้า เสนอทักษะใหม่", "Go to Request Skill")}
+              className="rmutp-circle-arrow shrink-0"
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* Recent Quiz Attempts Summary */}
       {user.quizAttempts.length > 0 && (
         <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
-            {t(
-              "ประวัติการทดสอบยืนยันสกิลล่าสุด",
-              "Recent Skill Quiz Attempts"
-            )}
-          </h2>
-          <div className="mt-3 divide-y divide-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <span className="rmutp-eyebrow">
+                {t("VERIFICATION LEDGER", "VERIFICATION LEDGER")}
+              </span>
+              <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+                <span className="font-light">
+                  {t("ประวัติการทดสอบ ", "Recent Skill Quiz ")}
+                </span>
+                <span className="font-semibold">
+                  {t("ยืนยันสกิลล่าสุด", "Attempts")}
+                </span>
+              </h2>
+            </div>
+            <Link
+              href="/quiz"
+              className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
+            >
+              {t("ดูศูนย์ทดสอบทั้งหมด →", "Open Quiz Hub →")}
+            </Link>
+          </div>
+          <div className="rmutp-hairline my-4" />
+          <div className="divide-y divide-[var(--border-subtle)]">
             {user.quizAttempts.map((attempt) => (
               <div
                 key={attempt.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
               >
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">
@@ -1639,12 +1954,12 @@ export default function ProfilePage() {
                     )
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                    className={`rounded-full border px-2.5 py-0.5 font-semibold ${
                       attempt.passed
-                        ? "bg-emerald-500/15 text-emerald-500"
-                        : "bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+                        ? "border-teal-200 bg-teal-50 text-teal-800"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                     }`}
                   >
                     {attempt.scorePercent}% •{" "}
@@ -1657,6 +1972,16 @@ export default function ProfilePage() {
                     className="font-semibold text-[var(--accent-secondary)] hover:underline"
                   >
                     {t("สอบอีกครั้ง", "Retake")}
+                  </Link>
+                  <Link
+                    href={`/quiz/${attempt.skillTag.slug}`}
+                    aria-label={t(
+                      `สอบอีกครั้ง ${attempt.skillTag.name}`,
+                      `Retake ${attempt.skillTag.name} quiz`
+                    )}
+                    className="rmutp-circle-arrow !h-8 !w-8 !min-h-8 !min-w-8"
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>

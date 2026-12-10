@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowUpRight,
   Award,
   CheckCircle2,
   Clock,
+  GraduationCap,
   Layers,
   Lock,
   RotateCcw,
@@ -254,7 +256,8 @@ export default function TimedQuizRunnerPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = use(params);
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [quiz, setQuiz] = useState<QuizLoadPayload | null>(null);
   const [attemptId, setAttemptId] = useState<string | null>(null);
@@ -506,41 +509,112 @@ export default function TimedQuizRunnerPage({
   if (unauthenticated) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-700">
-            <Lock className="h-6 w-6" />
+        <div
+          className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+            isWhitePurple
+              ? "border-[var(--border-subtle)]"
+              : "border-[#d8ba8e]/25"
+          }`}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/images/twilight-lounge.jpg"
+              alt=""
+              className="h-full w-full scale-[1.03] object-cover object-center"
+            />
+            {isWhitePurple ? (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/84 to-[#faf8ff]/96" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/86 via-[#120b24]/70 to-[#090612]/94" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.5)_70%)]" />
+              </>
+            )}
           </div>
-          <h1 className="mt-4 text-xl font-bold text-[var(--text-primary)]">
-            {t(
-              "กรุณาเข้าสู่ระบบก่อนทำแบบทดสอบยืนยันทักษะ",
-              "Please log in before starting a skill verification quiz"
-            )}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--text-secondary)]">
-            {t(
-              "ระบบต้องเชื่อมโยงผลคะแนนกับบัญชีนักศึกษา RMUTP ของคุณเพื่อออกป้าย Verified Skill แบบอัตโนมัติ (Auto-Approve)",
-              "Your score must be linked to your RMUTP student account to award your Verified Skill badge automatically."
-            )}
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/login"
-              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
+
+          <div className="relative z-10 p-8 text-center sm:p-10">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700 shadow-sm">
+              <Lock className="h-6 w-6" />
+            </div>
+            <div className="mt-4 flex justify-center">
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <GraduationCap className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    "RMUTP VERIFIED ASSESSMENT • AUTHENTICATION REQUIRED",
+                    "RMUTP VERIFIED ASSESSMENT • AUTHENTICATION REQUIRED"
+                  )}
+                </span>
+              </span>
+            </div>
+            <h1
+              className={`rmutp-heading-editorial mt-2.5 text-2xl sm:text-3xl ${
+                isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+              }`}
             >
-              {t("เข้าสู่ระบบ", "Log In")}
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
+              <span className="font-light">
+                {t("กรุณาเข้าสู่ระบบ ", "Please Log In ")}
+              </span>
+              <span
+                className={`font-semibold ${
+                  isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                }`}
+              >
+                {t(
+                  "ก่อนทำแบบทดสอบยืนยันทักษะ",
+                  "Before Starting a Skill Quiz"
+                )}
+              </span>
+            </h1>
+            <p
+              className={`mx-auto mt-2.5 max-w-md text-sm leading-relaxed ${
+                isWhitePurple ? "text-[var(--text-secondary)]" : "text-white/80"
+              }`}
             >
-              {t("สมัครสมาชิก", "Sign Up")}
-            </Link>
-            <Link
-              href="/quiz"
-              className="rounded-xl px-4 py-2.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            >
-              {t("← กลับหน้าศูนย์ทดสอบ", "← Back to Quiz Hub")}
-            </Link>
+              {t(
+                "ระบบต้องเชื่อมโยงผลคะแนนกับบัญชีนักศึกษา RMUTP ของคุณเพื่อออกป้าย Verified Skill แบบอัตโนมัติ (Auto-Approve)",
+                "Your score must be linked to your RMUTP student account to award your Verified Skill badge automatically."
+              )}
+            </p>
+            <div
+              className={`rmutp-hairline mx-auto my-6 max-w-xs ${
+                isWhitePurple ? "" : "!bg-white/15"
+              }`}
+            />
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/login"
+                className="rmutp-btn-gold inline-flex items-center rounded-full px-6 py-2.5 text-sm font-semibold"
+              >
+                {t("เข้าสู่ระบบ", "Log In")}
+              </Link>
+              <Link
+                href="/register"
+                className={`rmutp-pill-pop rounded-full border px-5 py-2.5 text-sm font-semibold backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/86 text-[var(--text-primary)] hover:bg-white"
+                    : "border-[#d8ba8e]/35 bg-[#120c22]/75 text-white hover:border-[#d8ba8e]/65"
+                }`}
+              >
+                {t("สมัครสมาชิก", "Sign Up")}
+              </Link>
+              <Link
+                href="/quiz"
+                className={`rounded-full px-4 py-2.5 text-sm font-medium ${
+                  isWhitePurple
+                    ? "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    : "text-white/70 hover:text-white"
+                }`}
+              >
+                {t("← กลับหน้าศูนย์ทดสอบ", "← Back to Quiz Hub")}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -559,89 +633,147 @@ export default function TimedQuizRunnerPage({
 
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-amber-200 bg-[var(--bg-surface)] p-8 shadow-[var(--card-shadow)]">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-800">
-              <Lock className="h-6 w-6" />
+        <div
+          className={`rmutp-banner-pop overflow-hidden rounded-3xl border bg-[var(--bg-surface)] shadow-[var(--card-shadow)] ${
+            isWhitePurple
+              ? "border-[var(--border-strong)]"
+              : "border-[#d8ba8e]/30"
+          }`}
+        >
+          {/* Editorial Atmospheric Cooldown Header */}
+          <div className="relative overflow-hidden p-6 sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <img
+                src="/images/twilight-lounge.jpg"
+                alt=""
+                className="h-full w-full scale-[1.03] object-cover object-center"
+              />
+              {isWhitePurple ? (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/84 to-[#faf8ff]/96" />
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+                </>
+              ) : (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/86 via-[#120b24]/70 to-[#090612]/94" />
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.5)_70%)]" />
+                </>
+              )}
             </div>
-            <div>
-              <div className="text-xs font-bold uppercase tracking-wider text-amber-800">
-                {t(
-                  `ระบบป้องกันการปั่นคะแนน • Cooldown ${QUIZ_COOLDOWN_HOURS} ชม.`,
-                  `Anti-Farming Quiz Cooldown (${QUIZ_COOLDOWN_HOURS} Hours)`
-                )}
+
+            <div className="relative z-10 flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber-300 bg-amber-50 text-amber-800 shadow-sm">
+                <Lock className="h-6 w-6" />
               </div>
-              <h1 className="mt-1 text-xl font-bold text-[var(--text-primary)]">
-                {t(cooldownBlocked.messageTh, cooldownBlocked.messageEn)}
-              </h1>
-              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-                {t(
-                  `คุณใช้สิทธิ์สอบไม่ผ่านครบ ${cooldownBlocked.cooldown.failedCountInWindow} ครั้งภายในรอบ ${QUIZ_COOLDOWN_HOURS} ชั่วโมงสำหรับทักษะ ${slug} ระบบจึงล็อกการสอบซ้ำชั่วคราวเพื่อให้ผู้เรียนได้ทบทวนเนื้อหาจริงก่อนลองใหม่`,
-                  `You have reached ${cooldownBlocked.cooldown.failedCountInWindow} failed attempts within ${QUIZ_COOLDOWN_HOURS} hours for skill "${slug}". Retakes are paused so you can review the concepts before trying again.`
-                )}
-              </p>
+              <div>
+                <div className="rmutp-eyebrow">
+                  {t(
+                    `ANTI-FARMING GUARD • COOLDOWN ${QUIZ_COOLDOWN_HOURS} ชม.`,
+                    `ANTI-FARMING GUARD • ${QUIZ_COOLDOWN_HOURS}H COOLDOWN`
+                  )}
+                </div>
+                <h1
+                  className={`rmutp-heading-editorial mt-1.5 text-xl sm:text-2xl ${
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  }`}
+                >
+                  <span className="font-semibold">
+                    {t(cooldownBlocked.messageTh, cooldownBlocked.messageEn)}
+                  </span>
+                </h1>
+                <p
+                  className={`mt-2 text-sm leading-relaxed ${
+                    isWhitePurple
+                      ? "text-[var(--text-secondary)]"
+                      : "text-white/80"
+                  }`}
+                >
+                  {t(
+                    `คุณใช้สิทธิ์สอบไม่ผ่านครบ ${cooldownBlocked.cooldown.failedCountInWindow} ครั้งภายในรอบ ${QUIZ_COOLDOWN_HOURS} ชั่วโมงสำหรับทักษะ ${slug} ระบบจึงล็อกการสอบซ้ำชั่วคราวเพื่อให้ผู้เรียนได้ทบทวนเนื้อหาจริงก่อนลองใหม่`,
+                    `You have reached ${cooldownBlocked.cooldown.failedCountInWindow} failed attempts within ${QUIZ_COOLDOWN_HOURS} hours for skill "${slug}". Retakes are paused so you can review the concepts before trying again.`
+                  )}
+                </p>
+              </div>
             </div>
           </div>
 
-          {cooldownBlocked.cooldown.nextRetryAt && (
-            <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <Clock className="h-4 w-4 text-amber-700" />
-                  {cooldownFinished
-                    ? t(
-                        "ครบกำหนด Cooldown แล้ว สามารถลองเริ่มแบบทดสอบใหม่ได้",
-                        "Cooldown complete! You can start a new quiz attempt now."
-                      )
-                    : t(
-                        `เหลือเวลาอีก ${remaining.countdownText}`,
-                        `Time remaining: ${remaining.countdownText}`
-                      )}
-                </span>
-                {remaining.retryDateText && (
-                  <span className="text-xs text-amber-800">
-                    {t(
-                      `สอบใหม่ได้ตั้งแต่: ${remaining.retryDateText}`,
-                      `Available at: ${remaining.retryDateText}`
-                    )}
+          <div className="rmutp-hairline" />
+
+          <div className="p-6 sm:p-8">
+            {cooldownBlocked.cooldown.nextRetryAt && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
+                    <Clock className="h-4 w-4 text-amber-700" />
+                    {cooldownFinished
+                      ? t(
+                          "ครบกำหนด Cooldown แล้ว สามารถลองเริ่มแบบทดสอบใหม่ได้",
+                          "Cooldown complete! You can start a new quiz attempt now."
+                        )
+                      : t(
+                          `เหลือเวลาอีก ${remaining.countdownText}`,
+                          `Time remaining: ${remaining.countdownText}`
+                        )}
                   </span>
-                )}
+                  {remaining.retryDateText && (
+                    <span className="text-xs font-medium text-amber-800">
+                      {t(
+                        `สอบใหม่ได้ตั้งแต่: ${remaining.retryDateText}`,
+                        `Available at: ${remaining.retryDateText}`
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {t(
+                "หมายเหตุ: ระหว่างรอ Cooldown คุณยังสามารถเพิ่มพอร์ตโฟลิโอ (GitHub / Figma) ที่หน้าโปรไฟล์เพื่อแสดงป้าย Tier 1 Portfolio-Declared หรือค้นหาเพื่อนติวเตอร์ที่ /match ได้ตามปกติ",
+                "Note: While waiting for cooldown, you can still add portfolio links (GitHub / Figma) on your Profile for a Tier 1 Portfolio-Declared badge or browse peer mentors on /match."
+              )}
+            </p>
+
+            <div className="rmutp-hairline my-5" />
+
+            <div className="flex flex-wrap items-center gap-3">
+              {cooldownFinished && (
+                <button
+                  type="button"
+                  onClick={() => void loadQuiz()}
+                  className="rmutp-btn-gold inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {t("เริ่มทำแบบทดสอบใหม่", "Start Fresh Quiz")}
+                </button>
+              )}
+              <Link
+                href="/quiz"
+                className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {t("กลับหน้าศูนย์ทดสอบทักษะ", "Back to Skill Verification Hub")}
+              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/match?skill=${encodeURIComponent(slug)}`}
+                  className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t("ไปหน้าจับคู่ติวเตอร์ (/match)", "Go to Mentor Matching (/match)")}
+                </Link>
+                <Link
+                  href={`/match?skill=${encodeURIComponent(slug)}`}
+                  aria-label={t("ไปหน้าจับคู่ติวเตอร์", "Go to Mentor Matching")}
+                  className="rmutp-circle-arrow shrink-0"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
-          )}
-
-          <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            {t(
-              "หมายเหตุ: ระหว่างรอ Cooldown คุณยังสามารถเพิ่มพอร์ตโฟลิโอ (GitHub / Figma) ที่หน้าโปรไฟล์เพื่อแสดงป้าย Tier 1 Portfolio-Declared หรือค้นหาเพื่อนติวเตอร์ที่ /match ได้ตามปกติ",
-              "Note: While waiting for cooldown, you can still add portfolio links (GitHub / Figma) on your Profile for a Tier 1 Portfolio-Declared badge or browse peer mentors on /match."
-            )}
-          </p>
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {cooldownFinished && (
-              <button
-                type="button"
-                onClick={() => void loadQuiz()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                {t("เริ่มทำแบบทดสอบใหม่", "Start Fresh Quiz")}
-              </button>
-            )}
-            <Link
-              href="/quiz"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              {t("กลับหน้าศูนย์ทดสอบทักษะ", "Back to Skill Verification Hub")}
-            </Link>
-            <Link
-              href={`/match?skill=${encodeURIComponent(slug)}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-900 transition hover:bg-teal-100"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {t("ไปหน้าจับคู่ติวเตอร์ (/match)", "Go to Mentor Matching (/match)")}
-            </Link>
           </div>
         </div>
       </div>
@@ -651,24 +783,28 @@ export default function TimedQuizRunnerPage({
   if (error || !quiz) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-rose-200 bg-rose-50 p-6 text-rose-900">
-          <h1 className="text-lg font-bold">
+        <div className="rmutp-card-3d rounded-3xl border border-rose-200 bg-rose-50 p-7 text-rose-900">
+          <div className="rmutp-eyebrow !text-rose-700">
+            {t("QUIZ LOAD ERROR", "QUIZ LOAD ERROR")}
+          </div>
+          <h1 className="rmutp-heading-editorial mt-1 text-xl font-semibold">
             {t("ไม่สามารถโหลดแบบทดสอบได้", "Unable to load quiz")}
           </h1>
-          <p className="mt-1 text-sm">
+          <p className="mt-1.5 text-sm">
             {error || t("ไม่พบแบบทดสอบที่ต้องการ", "Quiz not found.")}
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <div className="rmutp-hairline my-5" />
+          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/quiz"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-elevated)]"
+              className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-sm hover:bg-[var(--bg-elevated)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {t("กลับไปที่ศูนย์ทดสอบทักษะ", "Back to Skill Verification Hub")}
             </Link>
             <Link
               href={`/match?skill=${encodeURIComponent(slug)}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+              className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-100"
             >
               {t("ไปหน้าจับคู่ติวเตอร์ (/match)", "Go to Mentor Matching (/match)")}
             </Link>
@@ -719,171 +855,292 @@ export default function TimedQuizRunnerPage({
           {t("กลับไปหน้าศูนย์ทดสอบยืนยันทักษะ", "Back to Skill Verification Hub")}
         </Link>
 
-        {/* Auto-Approve or Retry Banner */}
+        {/* Auto-Approve or Retry Editorial Hero Banner */}
         <section
-          className={`mt-4 rounded-3xl border p-6 shadow-[var(--card-shadow)] sm:p-8 ${
+          className={`rmutp-banner-pop relative mt-4 overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
             autoApproved
-              ? "border-teal-200 bg-teal-50/70"
-              : "border-amber-200 bg-amber-50/70"
+              ? isWhitePurple
+                ? "border-teal-300"
+                : "border-teal-400/35"
+              : isWhitePurple
+                ? "border-amber-300"
+                : "border-[#d8ba8e]/35"
           }`}
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3.5">
-              <div
-                className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
-                  autoApproved
-                    ? "bg-teal-700 text-white"
-                    : "bg-amber-600 text-white"
-                }`}
-              >
-                {autoApproved ? (
-                  <Award className="h-6 w-6" />
-                ) : (
-                  <AlertTriangle className="h-6 w-6" />
-                )}
-              </div>
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  {autoApproved
-                    ? t(
-                        "อนุมัติป้าย Verified Skill อัตโนมัติ",
-                        "Auto-Approved Verified Skill Badge"
-                      )
-                    : t(
-                        "ยังไม่ผ่านเกณฑ์การยืนยันทักษะ",
-                        "Verification Threshold Not Met"
-                      )}
-                </div>
-                <h1 className="mt-1 text-2xl font-bold text-[var(--text-primary)]">
-                  {autoApproved
-                    ? t(
-                        `ยินดีด้วย! คุณผ่านการยืนยันทักษะ ${skillDisplayName} แล้ว`,
-                        `Congratulations! You verified ${skillDisplayName}`
-                      )
-                    : t(
-                        `ยังไม่ผ่านเกณฑ์ ${quiz.passThreshold}% สำหรับ ${skillDisplayName}`,
-                        `Score below ${quiz.passThreshold}% threshold for ${skillDisplayName}`
-                      )}
-                </h1>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  {autoApproved
-                    ? t(
-                        "ระบบอนุมัติป้าย Verified Skill (TEACH) ให้อัตโนมัติทันทีโดยไม่ต้องรอแอดมิน และโปรไฟล์ของคุณจะได้รับคะแนนโบนัสในการจับคู่ติวเตอร์",
-                        "Your TEACH skill is now Verified automatically without admin review, and your profile receives a mentor matching score bonus."
-                      )
-                    : isCooldownActive
-                      ? t(
-                          `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) และครบโควตาสอบไม่ผ่าน ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งใน ${QUIZ_COOLDOWN_HOURS} ชม. แล้ว กรุณารอครบ Cooldown ก่อนลองใหม่`,
-                          `You scored ${gradingResult.scorePercent}% (pass threshold: ${quiz.passThreshold}%) and reached ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} failed attempts in ${QUIZ_COOLDOWN_HOURS}h. Please wait for cooldown before retrying.`
-                        )
-                      : t(
-                          `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) สามารถทบทวนแนวคิดด้านล่างแล้วกดทำแบบทดสอบใหม่ได้ (เหลือโอกาสอีก ${remainingRetries} ครั้งในรอบ ${QUIZ_COOLDOWN_HOURS} ชม.)`,
-                          `You scored ${gradingResult.scorePercent}% (pass threshold: ${quiz.passThreshold}%). Review the explanations below and try a fresh randomized set (${remainingRetries} attempt remaining in this ${QUIZ_COOLDOWN_HOURS}h window).`
-                        )}
-                </p>
-                {timedOutAutoSubmitted && (
-                  <p className="mt-1.5 text-xs font-semibold text-amber-800">
-                    {t(
-                      "* หมดเวลาทำแบบทดสอบ ระบบส่งคำตอบที่มีอยู่ให้อัตโนมัติ",
-                      "* Time expired — your saved answers were submitted automatically."
-                    )}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 py-4 text-center shadow-sm">
-              <div className="text-xs font-medium text-[var(--text-muted)]">
-                {t("คะแนนรวม", "Final Score")}
-              </div>
-              <div
-                className={`mt-1 text-3xl font-extrabold ${
-                  autoApproved ? "text-teal-700" : "text-rose-700"
-                }`}
-              >
-                {gradingResult.scorePercent}%
-              </div>
-              <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
-                {t(
-                  `${gradingResult.earnedPoints} / ${gradingResult.totalQuestions} คะแนน • ${formatTimer(attempt.durationSec)}`,
-                  `${gradingResult.earnedPoints} / ${gradingResult.totalQuestions} pts • ${formatTimer(attempt.durationSec)}`
-                )}
-              </div>
-            </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            <img
+              src="/images/twilight-lounge.jpg"
+              alt=""
+              className="h-full w-full scale-[1.03] object-cover object-center"
+            />
+            {isWhitePurple ? (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/84 to-[#faf8ff]/96" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+              </>
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/86 via-[#120b24]/68 to-[#090612]/94" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
+              </>
+            )}
           </div>
 
-          {!autoApproved && isCooldownActive && cooldown?.nextRetryAt && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
-              <span className="inline-flex items-center gap-1.5 font-semibold">
-                <Lock className="h-3.5 w-3.5" />
-                {t(
-                  `ติด Cooldown ${QUIZ_COOLDOWN_HOURS} ชม. — เหลือเวลา ${cooldownRemaining.countdownText}`,
-                  `Cooldown ${QUIZ_COOLDOWN_HOURS}h active — ${cooldownRemaining.countdownText} remaining`
-                )}
-              </span>
-              {cooldownRemaining.retryDateText && (
-                <span>
+          <div className="relative z-10 p-6 sm:p-8">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-4">
+                <div
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-md ${
+                    autoApproved
+                      ? "bg-teal-700 text-white"
+                      : "bg-amber-600 text-white"
+                  }`}
+                >
+                  {autoApproved ? (
+                    <Award className="h-6 w-6" />
+                  ) : (
+                    <AlertTriangle className="h-6 w-6" />
+                  )}
+                </div>
+                <div>
+                  <div className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>
+                      {autoApproved
+                        ? t(
+                            "AUTO-APPROVED VERIFIED SKILL BADGE",
+                            "AUTO-APPROVED VERIFIED SKILL BADGE"
+                          )
+                        : t(
+                            "VERIFICATION THRESHOLD NOT MET",
+                            "VERIFICATION THRESHOLD NOT MET"
+                          )}
+                    </span>
+                  </div>
+                  <h1
+                    className={`rmutp-heading-editorial mt-1.5 text-2xl sm:text-3xl ${
+                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    }`}
+                  >
+                    {autoApproved ? (
+                      <>
+                        <span className="font-light">
+                          {t("ยินดีด้วย! คุณผ่านการยืนยัน ", "Congratulations! You verified ")}
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                          }`}
+                        >
+                          {skillDisplayName}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-light">
+                          {t(
+                            `ยังไม่ผ่านเกณฑ์ ${quiz.passThreshold}% สำหรับ `,
+                            `Score below ${quiz.passThreshold}% for `
+                          )}
+                        </span>
+                        <span
+                          className={`font-semibold ${
+                            isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                          }`}
+                        >
+                          {skillDisplayName}
+                        </span>
+                      </>
+                    )}
+                  </h1>
+                  <p
+                    className={`mt-2 text-sm leading-relaxed ${
+                      isWhitePurple
+                        ? "text-[var(--text-secondary)]"
+                        : "text-white/80"
+                    }`}
+                  >
+                    {autoApproved
+                      ? t(
+                          "ระบบอนุมัติป้าย Verified Skill (TEACH) ให้อัตโนมัติทันทีโดยไม่ต้องรอแอดมิน และโปรไฟล์ของคุณจะได้รับคะแนนโบนัสในการจับคู่ติวเตอร์",
+                          "Your TEACH skill is now Verified automatically without admin review, and your profile receives a mentor matching score bonus."
+                        )
+                      : isCooldownActive
+                        ? t(
+                            `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) และครบโควตาสอบไม่ผ่าน ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งใน ${QUIZ_COOLDOWN_HOURS} ชม. แล้ว กรุณารอครบ Cooldown ก่อนลองใหม่`,
+                            `You scored ${gradingResult.scorePercent}% (pass threshold: ${quiz.passThreshold}%) and reached ${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} failed attempts in ${QUIZ_COOLDOWN_HOURS}h. Please wait for cooldown before retrying.`
+                          )
+                        : t(
+                            `คุณได้ ${gradingResult.scorePercent}% (เกณฑ์ผ่านคือ ${quiz.passThreshold}%) สามารถทบทวนแนวคิดด้านล่างแล้วกดทำแบบทดสอบใหม่ได้ (เหลือโอกาสอีก ${remainingRetries} ครั้งในรอบ ${QUIZ_COOLDOWN_HOURS} ชม.)`,
+                            `You scored ${gradingResult.scorePercent}% (pass threshold: ${quiz.passThreshold}%). Review the explanations below and try a fresh randomized set (${remainingRetries} attempt remaining in this ${QUIZ_COOLDOWN_HOURS}h window).`
+                          )}
+                  </p>
+                  {timedOutAutoSubmitted && (
+                    <p
+                      className={`mt-2 text-xs font-semibold ${
+                        isWhitePurple ? "text-amber-800" : "text-amber-300"
+                      }`}
+                    >
+                      {t(
+                        "* หมดเวลาทำแบบทดสอบ ระบบส่งคำตอบที่มีอยู่ให้อัตโนมัติ",
+                        "* Time expired — your saved answers were submitted automatically."
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div
+                className={`rmutp-card-3d shrink-0 rounded-2xl border px-6 py-4 text-center backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/88 shadow-sm"
+                    : "border-[#d8ba8e]/30 bg-[#120c22]/80 shadow-xl"
+                }`}
+              >
+                <div
+                  className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                  }`}
+                >
+                  {t("คะแนนรวม", "Final Score")}
+                </div>
+                <div
+                  className={`mt-1 text-3xl font-extrabold tabular-nums ${
+                    autoApproved
+                      ? isWhitePurple
+                        ? "text-teal-700"
+                        : "text-teal-300"
+                      : isWhitePurple
+                        ? "text-rose-700"
+                        : "text-rose-300"
+                  }`}
+                >
+                  {gradingResult.scorePercent}%
+                </div>
+                <div
+                  className={`mt-0.5 text-[11px] ${
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-white/70"
+                  }`}
+                >
                   {t(
-                    `ลองใหม่ได้ตั้งแต่: ${cooldownRemaining.retryDateText}`,
-                    `Retry available: ${cooldownRemaining.retryDateText}`
+                    `${gradingResult.earnedPoints} / ${gradingResult.totalQuestions} คะแนน • ${formatTimer(attempt.durationSec)}`,
+                    `${gradingResult.earnedPoints} / ${gradingResult.totalQuestions} pts • ${formatTimer(attempt.durationSec)}`
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {!autoApproved && isCooldownActive && cooldown?.nextRetryAt && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+                <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
+                  <Lock className="h-3.5 w-3.5" />
+                  {t(
+                    `ติด Cooldown ${QUIZ_COOLDOWN_HOURS} ชม. — เหลือเวลา ${cooldownRemaining.countdownText}`,
+                    `Cooldown ${QUIZ_COOLDOWN_HOURS}h active — ${cooldownRemaining.countdownText} remaining`
+                  )}
+                </span>
+                {cooldownRemaining.retryDateText && (
+                  <span>
+                    {t(
+                      `ลองใหม่ได้ตั้งแต่: ${cooldownRemaining.retryDateText}`,
+                      `Retry available: ${cooldownRemaining.retryDateText}`
+                    )}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div
+              className={`rmutp-hairline my-5 ${
+                isWhitePurple ? "" : "!bg-white/15"
+              }`}
+            />
+
+            <div className="flex flex-wrap items-center gap-3">
+              {!isCooldownActive ? (
+                <button
+                  type="button"
+                  onClick={() => void loadQuiz()}
+                  className="rmutp-btn-gold inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-semibold"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  {t(
+                    "ทำแบบทดสอบอีกครั้ง (สุ่มชุดใหม่)",
+                    "Retake Quiz (New Random Set)"
+                  )}
+                </button>
+              ) : (
+                <span className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-muted)]">
+                  <Lock className="h-3.5 w-3.5" />
+                  {t(
+                    `ติด Cooldown ${QUIZ_COOLDOWN_HOURS} ชม.`,
+                    `Cooldown ${QUIZ_COOLDOWN_HOURS}h Active`
                   )}
                 </span>
               )}
-            </div>
-          )}
-
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            {!isCooldownActive ? (
-              <button
-                type="button"
-                onClick={() => void loadQuiz()}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-primary-hover)]"
+              <Link
+                href="/profile"
+                className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/88 text-[var(--text-primary)] hover:bg-white"
+                    : "border-[#d8ba8e]/35 bg-[#120c22]/75 text-white hover:border-[#d8ba8e]/65"
+                }`}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                {t(
-                  "ทำแบบทดสอบอีกครั้ง (สุ่มชุดใหม่)",
-                  "Retake Quiz (New Random Set)"
-                )}
-              </button>
-            ) : (
-              <span className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-semibold text-[var(--text-muted)]">
-                <Lock className="h-3.5 w-3.5" />
-                {t(
-                  `ติด Cooldown ${QUIZ_COOLDOWN_HOURS} ชม.`,
-                  `Cooldown ${QUIZ_COOLDOWN_HOURS}h Active`
-                )}
-              </span>
-            )}
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
-            >
-              {t("ดูป้าย Verified ในโปรไฟล์", "View Badge on Profile")}
-            </Link>
-            <Link
-              href={`/match?skill=${quiz.skillTag.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-900 transition hover:bg-teal-100"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {t("ไปหน้าจับคู่ติวเตอร์ (/match)", "Go to Mentor Matching (/match)")}
-            </Link>
+                {t("ดูป้าย Verified ในโปรไฟล์", "View Badge on Profile")}
+              </Link>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/match?skill=${quiz.skillTag.slug}`}
+                  className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-semibold text-teal-900 hover:bg-teal-100"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {t("ไปหน้าจับคู่ติวเตอร์ (/match)", "Go to Mentor Matching (/match)")}
+                </Link>
+                <Link
+                  href={`/match?skill=${quiz.skillTag.slug}`}
+                  aria-label={t("ไปหน้าจับคู่ติวเตอร์", "Go to Mentor Matching")}
+                  className="rmutp-circle-arrow shrink-0"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* Per-question Breakdown */}
-        <section className="mt-6 space-y-4">
-          <h2 className="text-base font-bold text-[var(--text-primary)]">
-            {autoApproved
-              ? t(
-                  "เฉลยและคำอธิบายรายข้อ (Question-by-Question Review)",
-                  "Question-by-Question Answer Key & Explanations"
-                )
-              : t(
-                  "ผลการตรวจและแนวทางทบทวนรายข้อ (Score Breakdown)",
-                  "Question-by-Question Score Breakdown"
-                )}
-          </h2>
+        <section className="mt-8 space-y-4">
+          <div>
+            <span className="rmutp-eyebrow">
+              {autoApproved
+                ? t("VERIFIED ANSWER KEY", "VERIFIED ANSWER KEY")
+                : t("ANTI-FARMING REVIEW MODE", "ANTI-FARMING REVIEW MODE")}
+            </span>
+            <h2 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)]">
+              {autoApproved ? (
+                <>
+                  <span className="font-light">
+                    {t("เฉลยและคำอธิบายรายข้อ ", "Question-by-Question ")}
+                  </span>
+                  <span className="font-semibold">
+                    {t("(Question-by-Question Review)", "Answer Key & Explanations")}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="font-light">
+                    {t("ผลการตรวจและแนวทางทบทวน ", "Question-by-Question ")}
+                  </span>
+                  <span className="font-semibold">
+                    {t("รายข้อ (Score Breakdown)", "Score Breakdown")}
+                  </span>
+                </>
+              )}
+            </h2>
+          </div>
           {gradingResult.results.map((item, idx) => {
             const q = questionById.get(item.questionId);
             if (!q) return null;
@@ -891,13 +1148,13 @@ export default function TimedQuizRunnerPage({
             return (
               <div
                 key={item.questionId}
-                className={`rounded-2xl border bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] ${
+                className={`rmutp-card-3d rounded-2xl border bg-[var(--bg-surface)] p-5 sm:p-6 ${
                   item.isCorrect ? "border-teal-300/70" : "border-rose-300/70"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold text-[var(--text-primary)]">
+                    <span className="rounded-lg bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-bold text-[var(--text-primary)]">
                       {t(`ข้อที่ ${idx + 1}`, `Question ${idx + 1}`)}
                     </span>
                     <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
@@ -905,7 +1162,7 @@ export default function TimedQuizRunnerPage({
                     </span>
                   </div>
                   {item.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {t(
                         `ถูกต้อง (+${item.earnedPoints})`,
@@ -913,7 +1170,7 @@ export default function TimedQuizRunnerPage({
                       )}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
                       <XCircle className="h-3.5 w-3.5" />
                       {t(
                         `ไม่ครบถ้วน (+${item.earnedPoints})`,
@@ -923,12 +1180,14 @@ export default function TimedQuizRunnerPage({
                   )}
                 </div>
 
-                <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
+                <p className="mt-3 text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
                   {q.prompt}
                 </p>
 
-                <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3">
+                <div className="rmutp-hairline my-3.5" />
+
+                <div className="grid gap-2.5 text-xs sm:grid-cols-2">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5">
                     <div className="font-semibold text-[var(--text-muted)]">
                       {t("คำตอบของคุณ:", "Your answer:")}
                     </div>
@@ -937,7 +1196,7 @@ export default function TimedQuizRunnerPage({
                     </div>
                   </div>
                   {item.correctAnswer !== null ? (
-                    <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3">
+                    <div className="rounded-xl border border-teal-200 bg-teal-50 p-3.5">
                       <div className="font-semibold text-teal-800">
                         {t("คำตอบที่ถูกต้อง:", "Correct answer:")}
                       </div>
@@ -946,7 +1205,7 @@ export default function TimedQuizRunnerPage({
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
                       <div className="flex items-center gap-1.5 font-semibold text-amber-900">
                         <Lock className="h-3.5 w-3.5" />
                         {t("คำตอบที่ถูกต้อง:", "Correct answer:")}
@@ -982,75 +1241,200 @@ export default function TimedQuizRunnerPage({
   // ================= ACTIVE QUIZ VIEW =================
   const isCriticalTime = timeLeftSec <= 60;
   const isWarningTime = timeLeftSec <= 300 && timeLeftSec > 60;
+  const progressPercent =
+    quiz.questions.length > 0
+      ? Math.round((answeredCount / quiz.questions.length) * 100)
+      : 0;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      {/* Sticky Countdown & Progress Bar */}
-      <div className="sticky top-[65px] z-30 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-4 shadow-[var(--card-shadow)] backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/quiz"
-                className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--accent-secondary)]"
-              >
-                {t("← ศูนย์ทดสอบทักษะ", "← Quiz Hub")}
-              </Link>
-              <span className="text-[var(--text-muted)]">/</span>
-              <span className="text-xs font-semibold text-[var(--accent-secondary)]">
-                {categoryDisplayName}
+      {/* Editorial Atmospheric Top Banner */}
+      <section
+        className={`rmutp-banner-pop relative mb-5 overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
+          isWhitePurple
+            ? "border-[var(--border-subtle)]"
+            : "border-[#d8ba8e]/25"
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt=""
+            className="h-full w-full scale-[1.03] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/86 via-[#120b24]/68 to-[#090612]/94" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.48)_70%)]" />
+            </>
+          )}
+        </div>
+
+        <div className="relative z-10 p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Link
+              href="/quiz"
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                isWhitePurple
+                  ? "text-[var(--text-secondary)] hover:text-[#5b21b6]"
+                  : "text-white/75 hover:text-[#ead6b7]"
+              }`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {t("ศูนย์ทดสอบทักษะ", "Quiz Hub")}
+            </Link>
+            <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>
+                {categoryDisplayName} •{" "}
+                {t("TIMED ASSESSMENT", "TIMED ASSESSMENT")}
               </span>
-            </div>
-            <h1 className="mt-0.5 text-lg font-bold text-[var(--text-primary)] sm:text-xl">
+            </span>
+          </div>
+
+          <h1
+            className={`rmutp-heading-editorial mt-2.5 text-2xl sm:text-3xl ${
+              isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+            }`}
+          >
+            <span className="font-light">
+              {t("แบบทดสอบยืนยันทักษะ ", "Skill Verification • ")}
+            </span>
+            <span
+              className={`font-semibold ${
+                isWhitePurple ? "text-[#5b21b6]" : "text-white"
+              }`}
+            >
               {skillDisplayName}
-              {lang === "th" && quiz.skillTag.nameTh && (
-                <span className="ml-2 text-sm font-medium text-[var(--text-muted)]">
-                  ({quiz.skillTag.name})
-                </span>
-              )}
-              {lang === "en" && quiz.skillTag.nameTh && (
-                <span className="ml-2 text-sm font-medium text-[var(--text-muted)]">
-                  ({quiz.skillTag.nameTh})
-                </span>
-              )}
-            </h1>
-            <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
-              <Layers className="h-3 w-3 text-[var(--accent-secondary)]" />
+            </span>
+            {lang === "th" && quiz.skillTag.nameTh && (
+              <span
+                className={`ml-2 text-sm font-normal ${
+                  isWhitePurple ? "text-[var(--text-muted)]" : "text-white/70"
+                }`}
+              >
+                ({quiz.skillTag.name})
+              </span>
+            )}
+            {lang === "en" && quiz.skillTag.nameTh && (
+              <span
+                className={`ml-2 text-sm font-normal ${
+                  isWhitePurple ? "text-[var(--text-muted)]" : "text-white/70"
+                }`}
+              >
+                ({quiz.skillTag.nameTh})
+              </span>
+            )}
+          </h1>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[#b89460]/55 bg-white/88 text-[#1e1338]"
+                  : "border-[#d8ba8e]/50 bg-[#120c22]/75 text-[#f5e7cf]"
+              }`}
+            >
+              <Layers
+                className={`h-3 w-3 ${
+                  isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                }`}
+              />
               {t(
                 `${perAttemptCount} ข้อ / รอบ (คลัง ${totalBankCount} ข้อ • สำรอง ${reserveCount} ข้อ) • เวลา ${timeLimitMin} นาที`,
                 `${perAttemptCount} questions / attempt (${totalBankCount} in bank • ${reserveCount} reserve) • ${timeLimitMin} min`
               )}
-            </div>
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/82 text-[#5b21b6]"
+                  : "border-[#a78bfa]/40 bg-[#1b1730]/75 text-[#ddd6fe]"
+              }`}
+            >
+              <Award className="h-3 w-3" />
+              {t(
+                `เกณฑ์ผ่านอัตโนมัติ ≥ ${quiz.passThreshold}%`,
+                `Auto-Approve ≥ ${quiz.passThreshold}%`
+              )}
+            </span>
           </div>
+        </div>
+      </section>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden text-right text-xs text-[var(--text-muted)] sm:block">
-              <div>
+      {/* Sticky Editorial Countdown & Progress Bar */}
+      <div
+        className={`sticky top-[65px] z-30 rounded-2xl border p-4 shadow-[var(--card-shadow)] backdrop-blur-md ${
+          isWhitePurple
+            ? "border-[var(--border-strong)] bg-white/92"
+            : "border-[#d8ba8e]/30 bg-[#131122]/92"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="rmutp-eyebrow">
+              {t("LIVE SERVER-LOCKED TIMER", "LIVE SERVER-LOCKED TIMER")}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <span>
                 {t("ตอบแล้ว", "Answered")}{" "}
                 <strong className="text-[var(--text-primary)]">
                   {answeredCount}/{quiz.questions.length}
                 </strong>{" "}
-                {t("ข้อ", "questions")}
-              </div>
-              <div>
+                {t("ข้อ", "questions")} ({progressPercent}%)
+              </span>
+              <span className="text-[var(--text-muted)]">•</span>
+              <span>
                 {t("เกณฑ์ผ่าน", "Pass mark")} &ge; {quiz.passThreshold}%
-              </div>
-            </div>
-
-            <div
-              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold tabular-nums ${
-                isCriticalTime
-                  ? "animate-pulse border-rose-300 bg-rose-50 text-rose-700"
-                  : isWarningTime
-                    ? "border-amber-300 bg-amber-50 text-amber-800"
-                    : "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
-              }`}
-              aria-live="polite"
-            >
-              <Clock className="h-4 w-4 text-[var(--accent-secondary)]" />
-              {formatTimer(timeLeftSec)}
+              </span>
             </div>
           </div>
+
+          <div
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold tabular-nums shadow-xs ${
+              isCriticalTime
+                ? "animate-pulse border-rose-300 bg-rose-50 text-rose-700"
+                : isWarningTime
+                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                  : isWhitePurple
+                    ? "border-[#b89460]/60 bg-[#faf8ff] text-[#1e1338]"
+                    : "border-[#d8ba8e]/50 bg-[#1b1730] text-[#f5e7cf]"
+            }`}
+            aria-live="polite"
+          >
+            <Clock
+              className={`h-4 w-4 ${
+                isCriticalTime
+                  ? "text-rose-600"
+                  : isWarningTime
+                    ? "text-amber-600"
+                    : isWhitePurple
+                      ? "text-[#9a743f]"
+                      : "text-[#ead6b7]"
+              }`}
+            />
+            {formatTimer(timeLeftSec)}
+          </div>
+        </div>
+
+        {/* Thin Editorial Progress Track */}
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+          <div
+            className="h-full rounded-full transition-all duration-300"
+            style={{
+              width: `${progressPercent}%`,
+              background:
+                "linear-gradient(90deg, var(--accent-primary) 0%, var(--gold-start) 100%)",
+            }}
+          />
         </div>
 
         {/* Question completion pills */}
@@ -1061,10 +1445,10 @@ export default function TimedQuizRunnerPage({
               <a
                 key={q.id}
                 href={`#question-${idx + 1}`}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                   done
-                    ? "bg-teal-100 text-teal-900"
-                    : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:bg-[var(--accent-soft-hover)]"
+                    ? "border-teal-200 bg-teal-50 text-teal-800"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {t(`ข้อ ${idx + 1}`, `Q${idx + 1}`)}
@@ -1103,35 +1487,44 @@ export default function TimedQuizRunnerPage({
       >
         {quiz.questions.map((q, idx) => {
           const currentAnswer = answers[q.id];
+          const answered = isQuestionAnswered(q, currentAnswer);
 
           return (
             <div
               key={q.id}
               id={`question-${idx + 1}`}
-              className="scroll-mt-40 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] sm:p-6"
+              className="rmutp-card-3d scroll-mt-44 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-bold text-white">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${
+                      answered
+                        ? "bg-teal-700 text-white"
+                        : "bg-[var(--accent-primary)] text-white"
+                    }`}
+                  >
                     {t(`ข้อที่ ${idx + 1}`, `Question ${idx + 1}`)}
                   </span>
-                  <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                  <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
                     {getQuestionTypeLabel(q.questionType, t)}
                   </span>
                 </div>
-                <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                <span className="rmutp-eyebrow !text-[10px]">
                   {getDifficultyLabel(q.difficulty, t)}
                 </span>
               </div>
 
-              <h2 className="mt-3 text-base font-semibold leading-snug text-[var(--text-primary)]">
+              <h2 className="mt-3.5 text-base font-semibold leading-relaxed text-[var(--text-primary)]">
                 {q.prompt}
               </h2>
+
+              <div className="rmutp-hairline my-4" />
 
               {/* SINGLE_CHOICE */}
               {q.questionType === "SINGLE_CHOICE" &&
                 Array.isArray(q.options) && (
-                  <div className="mt-4 space-y-2.5">
+                  <div className="space-y-2.5">
                     {q.options.map((opt) => {
                       const selected = currentAnswer === opt.id;
                       return (
@@ -1139,8 +1532,10 @@ export default function TimedQuizRunnerPage({
                           key={opt.id}
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${
                             selected
-                              ? "border-[var(--accent-primary-hover)] bg-[var(--accent-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-primary-hover)]"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                              ? isWhitePurple
+                                ? "border-[#6d28d9] bg-[#f3effe] text-[#1e1338] ring-1 ring-[#6d28d9]/35"
+                                : "border-[#d8ba8e] bg-[#231b3c] text-[#f5f3ff] ring-1 ring-[#d8ba8e]/45"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
                           <input
@@ -1149,13 +1544,21 @@ export default function TimedQuizRunnerPage({
                             value={opt.id}
                             checked={selected}
                             onChange={() => handleSingleChoice(q.id, opt.id)}
-                            className="mt-0.5 h-4 w-4 accent-[var(--accent-primary)]"
+                            className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent-primary)]"
                           />
-                          <span>
-                            <strong className="mr-1.5 font-semibold uppercase text-[var(--text-muted)]">
-                              {opt.id}.
-                            </strong>
-                            {opt.label}
+                          <span className="flex items-start gap-2.5 leading-relaxed">
+                            <span
+                              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold uppercase ${
+                                selected
+                                  ? isWhitePurple
+                                    ? "bg-[#6d28d9] text-white"
+                                    : "bg-[#d8ba8e] text-[#1a1228]"
+                                  : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                              }`}
+                            >
+                              {opt.id}
+                            </span>
+                            <span className="font-medium">{opt.label}</span>
                           </span>
                         </label>
                       );
@@ -1166,7 +1569,7 @@ export default function TimedQuizRunnerPage({
               {/* MULTI_CHOICE */}
               {q.questionType === "MULTI_CHOICE" &&
                 Array.isArray(q.options) && (
-                  <div className="mt-4 space-y-2.5">
+                  <div className="space-y-2.5">
                     <p className="text-xs font-medium text-[var(--text-muted)]">
                       {t(
                         "เลือกคำตอบที่ถูกต้องทั้งหมด (สามารถเลือกได้มากกว่า 1 ข้อ)",
@@ -1183,21 +1586,31 @@ export default function TimedQuizRunnerPage({
                           key={opt.id}
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${
                             selected
-                              ? "border-[var(--accent-primary-hover)] bg-[var(--accent-soft)] text-[var(--text-primary)] ring-1 ring-[var(--accent-primary-hover)]"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                              ? isWhitePurple
+                                ? "border-[#6d28d9] bg-[#f3effe] text-[#1e1338] ring-1 ring-[#6d28d9]/35"
+                                : "border-[#d8ba8e] bg-[#231b3c] text-[#f5f3ff] ring-1 ring-[#d8ba8e]/45"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={selected}
                             onChange={() => handleMultiChoice(q.id, opt.id)}
-                            className="mt-0.5 h-4 w-4 rounded accent-[var(--accent-primary)]"
+                            className="mt-1 h-4 w-4 shrink-0 rounded accent-[var(--accent-primary)]"
                           />
-                          <span>
-                            <strong className="mr-1.5 font-semibold uppercase text-[var(--text-muted)]">
-                              {opt.id}.
-                            </strong>
-                            {opt.label}
+                          <span className="flex items-start gap-2.5 leading-relaxed">
+                            <span
+                              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold uppercase ${
+                                selected
+                                  ? isWhitePurple
+                                    ? "bg-[#6d28d9] text-white"
+                                    : "bg-[#d8ba8e] text-[#1a1228]"
+                                  : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                              }`}
+                            >
+                              {opt.id}
+                            </span>
+                            <span className="font-medium">{opt.label}</span>
                           </span>
                         </label>
                       );
@@ -1208,7 +1621,7 @@ export default function TimedQuizRunnerPage({
               {/* MATCHING */}
               {q.questionType === "MATCHING" &&
                 isMatchingOptions(q.options) && (
-                  <div className="mt-4 space-y-3">
+                  <div className="space-y-3">
                     <p className="text-xs font-medium text-[var(--text-muted)]">
                       {t(
                         "จับคู่หัวข้อด้านซ้ายให้ตรงกับคำอธิบายที่ถูกต้องด้านขวา",
@@ -1222,16 +1635,31 @@ export default function TimedQuizRunnerPage({
                         !Array.isArray(currentAnswer)
                           ? currentAnswer[leftItem.id] || ""
                           : "";
+                      const isMatched = Boolean(mapVal);
                       return (
                         <div
                           key={leftItem.id}
-                          className="grid gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 sm:grid-cols-12 sm:items-center"
+                          className={`grid gap-2.5 rounded-xl border p-3.5 transition sm:grid-cols-12 sm:items-center ${
+                            isMatched
+                              ? isWhitePurple
+                                ? "border-[#6d28d9]/50 bg-[#f3effe]/75"
+                                : "border-[#d8ba8e]/50 bg-[#231b3c]/80"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
+                          }`}
                         >
-                          <div className="sm:col-span-5">
-                            <span className="mr-2 inline-block rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--text-muted)]">
+                          <div className="flex items-start gap-2 sm:col-span-5">
+                            <span
+                              className={`mt-0.5 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md px-1.5 text-[11px] font-bold ${
+                                isMatched
+                                  ? isWhitePurple
+                                    ? "bg-[#6d28d9] text-white"
+                                    : "bg-[#d8ba8e] text-[#1a1228]"
+                                  : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                              }`}
+                            >
                               {leftItem.id}
                             </span>
-                            <span className="text-sm font-semibold text-[var(--text-primary)]">
+                            <span className="text-sm font-semibold leading-snug text-[var(--text-primary)]">
                               {leftItem.label}
                             </span>
                           </div>
@@ -1249,7 +1677,7 @@ export default function TimedQuizRunnerPage({
                                 `จับคู่สำหรับ ${leftItem.label}`,
                                 `Match for ${leftItem.label}`
                               )}
-                              className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2 text-xs font-medium text-[var(--input-text)] focus:border-[var(--accent-primary-hover)] focus:outline-none sm:text-sm"
+                              className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-xs font-medium text-[var(--input-text)] focus:border-[var(--accent-primary-hover)] focus:outline-none sm:text-sm"
                             >
                               <option value="">
                                 {t(
@@ -1278,34 +1706,41 @@ export default function TimedQuizRunnerPage({
         })}
 
         {/* Submit Footer */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)] sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-xs text-[var(--text-secondary)]">
-            {t("ตอบครบ", "Completed")}{" "}
-            <strong className="text-[var(--text-primary)]">
-              {t(
-                `${answeredCount} จาก ${quiz.questions.length} ข้อ`,
-                `${answeredCount} of ${quiz.questions.length} questions`
-              )}
-            </strong>{" "}
-            •{" "}
-            {t(
-              `เมื่อกดส่งระบบจะตรวจคะแนนและอนุมัติ Verified Skill ให้อัตโนมัติหากได้ ≥ ${quiz.passThreshold}%`,
-              `Submitting auto-grades immediately and grants Verified Skill status if you score ≥ ${quiz.passThreshold}%.`
-            )}
-          </div>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Send className="h-4 w-4" />
-            {submitting
-              ? t("กำลังตรวจคำตอบ...", "Grading answers...")
-              : t(
-                  "ส่งคำตอบและตรวจผลทันที",
-                  "Submit & Auto-Grade"
+        <div className="rmutp-card-3d rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="rmutp-eyebrow">
+                {t("FINAL SUBMISSION • AUTO-GRADE", "FINAL SUBMISSION • AUTO-GRADE")}
+              </div>
+              <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {t("ตอบครบ", "Completed")}{" "}
+                <strong className="text-[var(--text-primary)]">
+                  {t(
+                    `${answeredCount} จาก ${quiz.questions.length} ข้อ`,
+                    `${answeredCount} of ${quiz.questions.length} questions`
+                  )}
+                </strong>{" "}
+                •{" "}
+                {t(
+                  `เมื่อกดส่งระบบจะตรวจคะแนนและอนุมัติ Verified Skill ให้อัตโนมัติหากได้ ≥ ${quiz.passThreshold}%`,
+                  `Submitting auto-grades immediately and grants Verified Skill status if you score ≥ ${quiz.passThreshold}%.`
                 )}
-          </button>
+              </div>
+            </div>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="rmutp-btn-gold inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Send className="h-4 w-4" />
+              {submitting
+                ? t("กำลังตรวจคำตอบ...", "Grading answers...")
+                : t(
+                    "ส่งคำตอบและตรวจผลทันที",
+                    "Submit & Auto-Grade"
+                  )}
+            </button>
+          </div>
         </div>
       </form>
     </div>

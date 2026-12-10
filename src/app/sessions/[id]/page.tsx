@@ -187,7 +187,8 @@ function isHttpUrl(value: string): boolean {
 }
 
 export default function SessionDetailPage() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
   const params = useParams<{ id: string }>();
   const sessionId = params?.id;
 
@@ -566,12 +567,16 @@ export default function SessionDetailPage() {
 
   if (loading) {
     return (
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 shadow-[var(--card-shadow)]">
-          <div className="h-7 w-64 animate-pulse rounded bg-slate-200" />
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            <div className="h-72 animate-pulse rounded-xl bg-slate-100 lg:col-span-5" />
-            <div className="h-72 animate-pulse rounded-xl bg-slate-100 lg:col-span-7" />
+      <main className="w-full overflow-x-clip">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+          <div className="rmutp-card-3d rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8">
+            <div className="h-3 w-40 animate-pulse rounded bg-slate-200" />
+            <div className="mt-3 h-7 w-72 animate-pulse rounded bg-slate-200" />
+            <div className="rmutp-hairline my-6" />
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="h-72 animate-pulse rounded-2xl bg-slate-100 lg:col-span-5" />
+              <div className="h-72 animate-pulse rounded-2xl bg-slate-100 lg:col-span-7" />
+            </div>
           </div>
         </div>
       </main>
@@ -580,11 +585,19 @@ export default function SessionDetailPage() {
 
   if (authState === "unauthenticated") {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <ShieldAlert className="mx-auto h-12 w-12 text-[var(--accent-secondary)]" />
-          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
-            {t("กรุณาเข้าสู่ระบบ", "Sign in required")}
+      <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div className="rmutp-card-3d rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#d8ba8e]/45 bg-[var(--accent-soft)] text-[var(--gold-eyebrow)]">
+            <ShieldAlert className="h-7 w-7" />
+          </div>
+          <p className="rmutp-eyebrow mt-5">
+            {t("สิทธิ์การเข้าถึงห้องนัดหมาย", "SESSION ROOM ACCESS")}
+          </p>
+          <h1 className="rmutp-heading-editorial mt-2 text-2xl text-[var(--text-primary)]">
+            <span>{t("กรุณา", "Sign In")}</span>{" "}
+            <strong className={isWhitePurple ? "text-[#5b21b6]" : "text-white"}>
+              {t("เข้าสู่ระบบ", "Required")}
+            </strong>
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {t(
@@ -592,16 +605,17 @@ export default function SessionDetailPage() {
               `Please sign in to access this session room, chat, and check in on ${BRAND_NAME}.`
             )}
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="rmutp-hairline my-6" />
+          <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/login"
-              className="rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+              className="rmutp-btn-gold rounded-full px-6 py-2.5 text-sm font-semibold"
             >
               {t("เข้าสู่ระบบ", "Sign In")}
             </Link>
             <Link
               href="/sessions"
-              className="rounded-xl border border-[var(--border-strong)] px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+              className="rmutp-pill-pop rounded-full border border-[var(--border-strong)] px-6 py-2.5 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
             >
               {t("กลับไปหน้านัดหมาย", "Back to Sessions")}
             </Link>
@@ -613,13 +627,20 @@ export default function SessionDetailPage() {
 
   if (authState === "forbidden" || authState === "not_found" || !session) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-14 sm:px-6">
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--card-shadow)]">
-          <AlertTriangle className="mx-auto h-12 w-12 text-amber-500" />
-          <h1 className="mt-4 text-2xl font-bold text-[var(--text-primary)]">
-            {authState === "forbidden"
-              ? t("จำกัดสิทธิ์การเข้าถึง", "Access Restricted")
-              : t("ไม่พบข้อมูลนัดหมาย", "Session Not Found")}
+      <main className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <div className="rmutp-card-3d rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-500/12 text-amber-500">
+            <AlertTriangle className="h-7 w-7" />
+          </div>
+          <p className="rmutp-eyebrow mt-5">
+            {t("สถานะห้องนัดหมาย", "SESSION STATUS")}
+          </p>
+          <h1 className="rmutp-heading-editorial mt-2 text-2xl text-[var(--text-primary)]">
+            <strong>
+              {authState === "forbidden"
+                ? t("จำกัดสิทธิ์การเข้าถึง", "Access Restricted")
+                : t("ไม่พบข้อมูลนัดหมาย", "Session Not Found")}
+            </strong>
           </h1>
           <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {pageError ??
@@ -633,15 +654,14 @@ export default function SessionDetailPage() {
                     "This mentoring session does not exist or has been removed."
                   ))}
           </p>
-          <div className="mt-6">
-            <Link
-              href="/sessions"
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {t("กลับไปตารางนัดหมาย", "Back to My Sessions")}
-            </Link>
-          </div>
+          <div className="rmutp-hairline my-6" />
+          <Link
+            href="/sessions"
+            className="rmutp-btn-gold inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t("กลับไปตารางนัดหมาย", "Back to My Sessions")}
+          </Link>
         </div>
       </main>
     );
@@ -664,149 +684,269 @@ export default function SessionDetailPage() {
     : undefined;
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/sessions"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] transition hover:text-[var(--accent-primary-hover)]"
+    <main className="w-full overflow-x-clip">
+      {/* =====================================================================
+          EDITORIAL SESSION ROOM HERO HEADER
+         ===================================================================== */}
+      <section className="relative w-full overflow-hidden border-b border-[var(--border-subtle)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <ArrowLeft className="h-4 w-4" />
-          {t("กลับไปตารางนัดหมาย & ปฏิทิน", "Back to My Sessions & Calendar")}
-        </Link>
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt=""
+            className="h-full w-full scale-[1.02] object-cover object-center"
+          />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/92 via-[#f4efff]/86 to-[#faf8ff]/97" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.3)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/88 via-[#120b24]/70 to-[#090612]/94" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
+            </>
+          )}
+        </div>
 
-        {isParticipant && partner && (
-          <button
-            type="button"
-            onClick={() => {
-              setReportError(null);
-              setReportOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-          >
-            <Flag className="h-3.5 w-3.5" />
-            {t("แจ้งปัญหา / รายงานผู้ใช้", "Report Issue / User")}
-          </button>
-        )}
-      </div>
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+          {/* Top Navigation Row */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href="/sessions"
+              className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/85 text-[#4c1d95] hover:bg-white"
+                  : "border-white/15 bg-[#120c22]/75 text-white/90 hover:border-[#d8ba8e]/50 hover:text-[#ead6b7]"
+              }`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              {t("กลับไปตารางนัดหมาย & ปฏิทิน", "Back to My Sessions & Calendar")}
+            </Link>
 
-      {/* Header Card */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusInfo.className}`}
+            {isParticipant && partner && (
+              <button
+                type="button"
+                onClick={() => {
+                  setReportError(null);
+                  setReportOpen(true);
+                }}
+                className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
+                  isWhitePurple
+                    ? "border-rose-300 bg-rose-50/90 text-rose-700 hover:bg-rose-100"
+                    : "border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
+                }`}
               >
-                {lang === "th" ? statusInfo.labelTh : statusInfo.label}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                {session.mode === "ONLINE" ? (
-                  <Video className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                ) : (
-                  <MapPin className="h-3.5 w-3.5 text-teal-600" />
-                )}
-                {session.mode === "ONLINE"
-                  ? t("ออนไลน์ (Online)", "ONLINE")
-                  : t("ออนไซต์ (On-Site)", "ONSITE")}
-              </span>
-              {myRole ? (
-                <span className="inline-flex items-center rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
-                  {myRole === "MENTOR"
-                    ? t("คุณคือพี่เลี้ยง (Mentor)", "You are Mentor")
-                    : t("คุณคือผู้เรียน (Learner)", "You are Learner")}
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                  {t("มุมมองผู้ดูแลระบบ (อ่านอย่างเดียว)", "Admin Read-Only View")}
-                </span>
-              )}
-            </div>
-
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              {lang === "th" && session.skillTag.nameTh
-                ? session.skillTag.nameTh
-                : session.skillTag.name}
-              {session.skillTag.nameTh && (
-                <span className="ml-2 text-base font-medium text-[var(--text-muted)]">
-                  ({lang === "th"
-                    ? session.skillTag.name
-                    : session.skillTag.nameTh})
-                </span>
-              )}
-            </h1>
-            {session.skillTag.category && (
-              <p className="mt-0.5 text-xs font-medium text-[var(--text-muted)]">
-                {t("หมวดหมู่:", "Category:")}{" "}
-                {lang === "th" && session.skillTag.category.nameTh
-                  ? session.skillTag.category.nameTh
-                  : session.skillTag.category.name}
-              </p>
+                <Flag className="h-3.5 w-3.5" />
+                {t("แจ้งปัญหา / รายงานผู้ใช้", "Report Issue / User")}
+              </button>
             )}
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-sm">
-            <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
-              <Calendar className="h-4 w-4 text-[var(--accent-secondary)]" />
-              {dateText}
-            </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-              <Clock className="h-3.5 w-3.5 text-teal-600" />
-              {timeText} ({session.durationMin} {t("นาที", "minutes")})
-            </div>
-          </div>
-        </div>
-
-        {/* Location / Link + Topic */}
-        <div className="mt-5 grid gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 sm:grid-cols-2">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {session.mode === "ONLINE"
-                ? t("ลิงก์ห้องเรียนออนไลน์", "Online Meeting Link")
-                : t("จุดนัดพบบนวิทยาเขต", "On-Campus Meeting Spot")}
-            </div>
-            <div className="mt-1 text-sm font-medium text-[var(--text-primary)]">
-              {session.locationOrLink ? (
-                isHttpUrl(session.locationOrLink) ? (
-                  <a
-                    href={session.locationOrLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 break-all text-[var(--accent-secondary)] underline hover:text-[var(--accent-primary-hover)]"
-                  >
-                    {session.locationOrLink}
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                  </a>
-                ) : (
-                  <span>{session.locationOrLink}</span>
-                )
-              ) : (
-                <span className="text-[var(--text-muted)]">
-                  {t(
-                    "ยังไม่ได้ระบุ — สามารถตกลงกันในแชทด้านล่าง",
-                    "Not specified yet — coordinate in chat below."
-                  )}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-              {t("หัวข้อที่ต้องการเรียนรู้", "Learning Topic")}
-            </div>
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {session.topicNote ||
-                t(
-                  "ติวและแลกเปลี่ยนแนวคิดการเรียนรู้ร่วมกัน",
-                  "Peer mentoring & concept walkthrough."
+          {/* Editorial Title + Schedule Summary */}
+          <div className="mt-6 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+            <div className="min-w-0 flex-1">
+              <p className="rmutp-eyebrow">
+                {t(
+                  `${BRAND_NAME} • ห้องเรียนรู้พี่สอนน้อง`,
+                  `${BRAND_NAME} • PEER SESSION ROOM`
                 )}
-            </p>
+                {session.skillTag.category
+                  ? ` · ${
+                      lang === "th" && session.skillTag.category.nameTh
+                        ? session.skillTag.category.nameTh
+                        : session.skillTag.category.name
+                    }`
+                  : ""}
+              </p>
+
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusInfo.className}`}
+                >
+                  {lang === "th" ? statusInfo.labelTh : statusInfo.label}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${
+                    isWhitePurple
+                      ? "border-[var(--border-strong)] bg-white/85 text-[var(--text-secondary)]"
+                      : "border-white/15 bg-[#120c22]/75 text-white/90"
+                  }`}
+                >
+                  {session.mode === "ONLINE" ? (
+                    <Video className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
+                  ) : (
+                    <MapPin className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
+                  )}
+                  {session.mode === "ONLINE"
+                    ? t("ออนไลน์ (Online)", "ONLINE")
+                    : t("ออนไซต์ (On-Site)", "ONSITE")}
+                </span>
+                {myRole ? (
+                  <span
+                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${
+                      myRole === "MENTOR"
+                        ? isWhitePurple
+                          ? "border-[#d8ba8e]/75 bg-[#fbf4e7] text-[#7c5620]"
+                          : "border-[#d8ba8e]/45 bg-[#d8ba8e]/16 text-[#f5e7cf]"
+                        : "border-teal-300/60 bg-teal-50 text-teal-800"
+                    }`}
+                  >
+                    {myRole === "MENTOR"
+                      ? t("คุณคือพี่เลี้ยง (Mentor)", "You are Mentor")
+                      : t("คุณคือผู้เรียน (Learner)", "You are Learner")}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+                    {t("มุมมองผู้ดูแลระบบ (อ่านอย่างเดียว)", "Admin Read-Only View")}
+                  </span>
+                )}
+              </div>
+
+              <h1
+                className={`rmutp-heading-editorial mt-3 text-2xl sm:text-3xl lg:text-4xl ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                }`}
+              >
+                <strong
+                  className={
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  }
+                >
+                  {lang === "th" && session.skillTag.nameTh
+                    ? session.skillTag.nameTh
+                    : session.skillTag.name}
+                </strong>
+                {session.skillTag.nameTh && (
+                  <span
+                    className={`ml-2.5 text-lg font-light sm:text-2xl ${
+                      isWhitePurple
+                        ? "text-[var(--text-muted)]"
+                        : "text-white/75"
+                    }`}
+                  >
+                    (
+                    {lang === "th"
+                      ? session.skillTag.name
+                      : session.skillTag.nameTh}
+                    )
+                  </span>
+                )}
+              </h1>
+            </div>
+
+            <div
+              className={`shrink-0 rounded-2xl border px-4 py-3.5 text-sm backdrop-blur-md ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/90 text-[var(--text-primary)] shadow-sm"
+                  : "border-[#d8ba8e]/30 bg-[#120c22]/80 text-white"
+              }`}
+            >
+              <div className="flex items-center gap-2 font-semibold">
+                <Calendar className="h-4 w-4 text-[var(--gold-eyebrow)]" />
+                <span>{dateText}</span>
+              </div>
+              <div
+                className={`mt-1 flex items-center gap-2 text-xs ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/80"
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
+                <span>
+                  {timeText} ({session.durationMin} {t("นาที", "minutes")})
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="rmutp-hairline my-6" />
+
+          {/* Architectural Session Details Bar */}
+          <div
+            className={`grid gap-4 divide-y rounded-2xl border p-4 backdrop-blur-md sm:grid-cols-2 sm:divide-x sm:divide-y-0 ${
+              isWhitePurple
+                ? "divide-[var(--border-subtle)] border-[var(--border-subtle)] bg-white/88"
+                : "divide-white/10 border-white/12 bg-[#120c22]/75"
+            }`}
+          >
+            <div className="sm:pr-4">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                {session.mode === "ONLINE"
+                  ? t("ลิงก์ห้องเรียนออนไลน์", "ONLINE MEETING LINK")
+                  : t("จุดนัดพบบนวิทยาเขต", "ON-CAMPUS MEETING SPOT")}
+              </div>
+              <div
+                className={`mt-1 text-sm font-medium ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                }`}
+              >
+                {session.locationOrLink ? (
+                  isHttpUrl(session.locationOrLink) ? (
+                    <a
+                      href={session.locationOrLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 break-all text-[var(--accent-secondary)] underline hover:text-[var(--accent-primary-hover)]"
+                    >
+                      {session.locationOrLink}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    </a>
+                  ) : (
+                    <span>{session.locationOrLink}</span>
+                  )
+                ) : (
+                  <span
+                    className={
+                      isWhitePurple
+                        ? "text-[var(--text-muted)]"
+                        : "text-white/60"
+                    }
+                  >
+                    {t(
+                      "ยังไม่ได้ระบุ — สามารถตกลงกันในแชทด้านล่าง",
+                      "Not specified yet — coordinate in chat below."
+                    )}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="pt-3 sm:pl-4 sm:pt-0">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                {t("หัวข้อที่ต้องการเรียนรู้", "LEARNING TOPIC")}
+              </div>
+              <p
+                className={`mt-1 text-sm ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/85"
+                }`}
+              >
+                {session.topicNote ||
+                  t(
+                    "ติวและแลกเปลี่ยนแนวคิดการเรียนรู้ร่วมกัน",
+                    "Peer mentoring & concept walkthrough."
+                  )}
+              </p>
+            </div>
           </div>
         </div>
+      </section>
 
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         {/* Learning-Only Integrity Pledge Banner */}
-        <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900 sm:text-sm">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+        <div
+          className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-xs sm:text-sm ${
+            isWhitePurple
+              ? "border-[#d8ba8e]/65 bg-[#fbf6ec] text-[#5c3d12]"
+              : "border-[#d8ba8e]/30 bg-[#d8ba8e]/10 text-[#f5e7cf]"
+          }`}
+        >
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]" />
           <div>
             <span className="font-semibold">
               {t(
@@ -824,598 +964,655 @@ export default function SessionDetailPage() {
             )}
           </div>
         </div>
-      </section>
 
-      {pageError && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {pageError}
-        </div>
-      )}
+        {pageError && (
+          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            {pageError}
+          </div>
+        )}
 
-      {actionBanner && (
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          {actionBanner}
-        </div>
-      )}
+        {actionBanner && (
+          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            {actionBanner}
+          </div>
+        )}
 
-      {reportResultMsg && (
-        <div className="mt-4 rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--text-primary)]">
-          {reportResultMsg}
-        </div>
-      )}
+        {reportResultMsg && (
+          <div className="mt-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-3 text-sm text-[var(--text-primary)]">
+            {reportResultMsg}
+          </div>
+        )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        {/* Left Column: Participants, Status/Check-in Controls, Review Form */}
-        <div className="space-y-6 lg:col-span-5">
-          {/* Participants & Check-in Status */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-            <h2 className="text-base font-semibold text-[var(--text-primary)]">
-              {t("ผู้เข้าร่วม & สถานะการเช็คอิน", "Participants & Check-In Status")}
-            </h2>
-
-            <div className="mt-4 space-y-3">
-              {[
-                {
-                  roleLabel: t("พี่เลี้ยง (Mentor)", "Mentor"),
-                  person: session.mentor,
-                  checkedIn: session.mentorCheckedIn,
-                },
-                {
-                  roleLabel: t("ผู้เรียน (Learner)", "Learner"),
-                  person: session.requester,
-                  checkedIn: session.requesterCheckedIn,
-                },
-              ].map(({ roleLabel, person, checkedIn }) => (
-                <div
-                  key={person.id}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                        {roleLabel}
-                        {currentUser?.id === person.id ? t(" · คุณ", " · You") : ""}
-                      </div>
-                      <div className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
-                        {person.displayName}
-                      </div>
-                      <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                        {person.major} · {t("ชั้นปีที่", "Year")}{" "}
-                        {person.yearLevel}
-                      </div>
-                      <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-                        <span>★ {person.avgRating.toFixed(1)}</span>
-                        <span>·</span>
-                        <span>
-                          {Math.round(person.punctualityScore)}%{" "}
-                          {t("ตรงต่อเวลา", "punctual")}
-                        </span>
-                        {person.isFlagged && (
-                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
-                            {t("ถูกแจ้งเตือน", "Flagged")}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                        checkedIn
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"
-                      }`}
-                    >
-                      <UserCheck className="h-3 w-3" />
-                      {checkedIn
-                        ? t("เช็คอินแล้ว", "Checked In")
-                        : t("รอเช็คอิน", "Pending Check-In")}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Session Controls */}
-          {isParticipant && (
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-              <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                {t("การจัดการนัดหมาย & เช็คอิน", "Session & Check-In Controls")}
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          {/* Left Column: Participants, Status/Check-in Controls, Review Form */}
+          <div className="space-y-6 lg:col-span-5">
+            {/* Participants & Check-in Status */}
+            <section className="rmutp-card-3d rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <p className="rmutp-eyebrow">
+                {t("คู่เรียนรู้", "SESSION PARTICIPANTS")}
+              </p>
+              <h2 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
+                {t("ผู้เข้าร่วม & สถานะการเช็คอิน", "Participants & Check-In Status")}
               </h2>
 
-              {session.status === "PENDING" && (
-                <div className="mt-4 space-y-3">
-                  {myRole === "MENTOR" ? (
-                    <>
+              <div className="rmutp-hairline my-4" />
+
+              <div className="space-y-3">
+                {[
+                  {
+                    roleLabel: t("พี่เลี้ยง (Mentor)", "Mentor"),
+                    person: session.mentor,
+                    checkedIn: session.mentorCheckedIn,
+                  },
+                  {
+                    roleLabel: t("ผู้เรียน (Learner)", "Learner"),
+                    person: session.requester,
+                    checkedIn: session.requesterCheckedIn,
+                  },
+                ].map(({ roleLabel, person, checkedIn }) => (
+                  <div
+                    key={person.id}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
                       <div>
-                        <label
-                          htmlFor="acceptLocation"
-                          className="block text-xs font-semibold text-[var(--text-secondary)]"
-                        >
-                          {session.mode === "ONLINE"
-                            ? t(
-                                "ยืนยัน / แก้ไขลิงก์ห้องเรียน (Google Meet / Zoom)",
-                                "Confirm / Update Meeting Link (Google Meet / Zoom)"
-                              )
-                            : t(
-                                "ยืนยัน / แก้ไขสถานที่นัดพบในวิทยาเขต",
-                                "Confirm / Update Campus Spot"
-                              )}
-                        </label>
-                        <input
-                          id="acceptLocation"
-                          type="text"
-                          value={acceptLocationInput}
-                          onChange={(e) =>
-                            setAcceptLocationInput(e.target.value)
-                          }
-                          placeholder={
-                            session.mode === "ONLINE"
-                              ? "https://meet.google.com/..."
-                              : ONSITE_CAMPUS_SPOTS[0]
-                          }
-                          className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
-                        />
-                        {session.mode === "ONSITE" && (
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {ONSITE_CAMPUS_SPOTS.map((spot) => (
-                              <button
-                                key={spot}
-                                type="button"
-                                onClick={() => setAcceptLocationInput(spot)}
-                                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1 text-[11px] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-                              >
-                                {spot.split("(")[0].trim()}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                          {roleLabel}
+                          {currentUser?.id === person.id
+                            ? t(" · คุณ", " · YOU")
+                            : ""}
+                        </div>
+                        <div className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                          {person.displayName}
+                        </div>
+                        <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                          {person.major} · {t("ชั้นปีที่", "Year")}{" "}
+                          {person.yearLevel}
+                        </div>
+                        <div className="mt-1 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                          <span className="font-semibold text-amber-500">
+                            ★ {person.avgRating.toFixed(1)}
+                          </span>
+                          <span>·</span>
+                          <span>
+                            {Math.round(person.punctualityScore)}%{" "}
+                            {t("ตรงต่อเวลา", "punctual")}
+                          </span>
+                          {person.isFlagged && (
+                            <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                              {t("ถูกแจ้งเตือน", "Flagged")}
+                            </span>
+                          )}
+                        </div>
                       </div>
 
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                          checkedIn
+                            ? isWhitePurple
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                              : "border-emerald-400/35 bg-emerald-500/18 text-emerald-200"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+                        }`}
+                      >
+                        <UserCheck className="h-3 w-3" />
+                        {checkedIn
+                          ? t("เช็คอินแล้ว", "Checked In")
+                          : t("รอเช็คอิน", "Pending Check-In")}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Session Controls */}
+            {isParticipant && (
+              <section className="rmutp-card-3d rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+                <p className="rmutp-eyebrow">
+                  {t("แผงควบคุมห้องเรียน", "ROOM CONTROLS")}
+                </p>
+                <h2 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
+                  {t("การจัดการนัดหมาย & เช็คอิน", "Session & Check-In Controls")}
+                </h2>
+
+                <div className="rmutp-hairline my-4" />
+
+                {session.status === "PENDING" && (
+                  <div className="space-y-3">
+                    {myRole === "MENTOR" ? (
+                      <>
+                        <div>
+                          <label
+                            htmlFor="acceptLocation"
+                            className="block text-xs font-semibold text-[var(--text-secondary)]"
+                          >
+                            {session.mode === "ONLINE"
+                              ? t(
+                                  "ยืนยัน / แก้ไขลิงก์ห้องเรียน (Google Meet / Zoom)",
+                                  "Confirm / Update Meeting Link (Google Meet / Zoom)"
+                                )
+                              : t(
+                                  "ยืนยัน / แก้ไขสถานที่นัดพบในวิทยาเขต",
+                                  "Confirm / Update Campus Spot"
+                                )}
+                          </label>
+                          <input
+                            id="acceptLocation"
+                            type="text"
+                            value={acceptLocationInput}
+                            onChange={(e) =>
+                              setAcceptLocationInput(e.target.value)
+                            }
+                            placeholder={
+                              session.mode === "ONLINE"
+                                ? "https://meet.google.com/..."
+                                : ONSITE_CAMPUS_SPOTS[0]
+                            }
+                            className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] px-3.5 py-2.5 text-sm"
+                          />
+                          {session.mode === "ONSITE" && (
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {ONSITE_CAMPUS_SPOTS.map((spot) => (
+                                <button
+                                  key={spot}
+                                  type="button"
+                                  onClick={() => setAcceptLocationInput(spot)}
+                                  className="rmutp-pill-pop rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+                                >
+                                  {spot.split("(")[0].trim()}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={actionBusy}
+                          onClick={() => void handleSessionAction("ACCEPT")}
+                          className="rmutp-btn-gold flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                          {actionBusy
+                            ? t("กำลังดำเนินการ...", "Processing...")
+                            : t("ตอบรับนัดหมาย", "Accept Session")}
+                        </button>
+                      </>
+                    ) : (
+                      <p className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
+                        {t(
+                          `กำลังรอให้ ${session.mentor.displayName} ตอบรับนัดหมายนี้ คุณสามารถส่งข้อความคุยในกล่องแชทด้านข้างได้ระหว่างรอ`,
+                          `Waiting for ${session.mentor.displayName} to accept this appointment. You can message them in the chat panel while waiting.`
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {session.status === "ACCEPTED" && (
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      disabled={actionBusy || myCheckedIn}
+                      onClick={() => void handleSessionAction("CHECK_IN")}
+                      className={`flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+                        myCheckedIn
+                          ? isWhitePurple
+                            ? "cursor-default border border-emerald-300 bg-emerald-50 text-emerald-800"
+                            : "cursor-default border border-emerald-400/40 bg-emerald-500/18 text-emerald-200"
+                          : "rmutp-btn-gold disabled:opacity-50"
+                      }`}
+                    >
+                      <UserCheck className="h-4 w-4" />
+                      {myCheckedIn
+                        ? t("คุณเช็คอินแล้ว ✓", "You Checked In ✓")
+                        : actionBusy
+                          ? t("กำลังเช็คอิน...", "Checking In...")
+                          : t("เช็คอินเข้าเรียนตอนนี้", "Check In Now")}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => void handleSessionAction("COMPLETE")}
+                      className="rmutp-btn-pop flex w-full items-center justify-center gap-2 rounded-full bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500 disabled:opacity-50"
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      {t("ยืนยันเสร็จสิ้นการเรียน", "Mark Completed")}
+                    </button>
+
+                    {!confirmNoShow ? (
                       <button
                         type="button"
                         disabled={actionBusy}
-                        onClick={() => void handleSessionAction("ACCEPT")}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500 disabled:opacity-50"
+                        onClick={() => setConfirmNoShow(true)}
+                        className="rmutp-pill-pop flex w-full items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
                       >
-                        <CheckCircle2 className="h-4 w-4" />
-                        {actionBusy
-                          ? t("กำลังดำเนินการ...", "Processing...")
-                          : t("ตอบรับนัดหมาย", "Accept Session")}
+                        <UserX className="h-4 w-4" />
+                        {t("แจ้งไม่มาตามนัด (No-Show)", "Report No-Show")}
                       </button>
-                    </>
-                  ) : (
-                    <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                      {t(
-                        `กำลังรอให้ ${session.mentor.displayName} ตอบรับนัดหมายนี้ คุณสามารถส่งข้อความคุยในกล่องแชทด้านข้างได้ระหว่างรอ`,
-                        `Waiting for ${session.mentor.displayName} to accept this appointment. You can message them in the chat panel while waiting.`
-                      )}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              {session.status === "ACCEPTED" && (
-                <div className="mt-4 space-y-2.5">
-                  <button
-                    type="button"
-                    disabled={actionBusy || myCheckedIn}
-                    onClick={() => void handleSessionAction("CHECK_IN")}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-                      myCheckedIn
-                        ? "cursor-default border border-emerald-200 bg-emerald-50 text-emerald-800"
-                        : "bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
-                    }`}
-                  >
-                    <UserCheck className="h-4 w-4" />
-                    {myCheckedIn
-                      ? t("คุณเช็คอินแล้ว ✓", "You Checked In ✓")
-                      : actionBusy
-                        ? t("กำลังเช็คอิน...", "Checking In...")
-                        : t("เช็คอินเข้าเรียนตอนนี้", "Check In Now")}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={actionBusy}
-                    onClick={() => void handleSessionAction("COMPLETE")}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500 disabled:opacity-50"
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    {t("ยืนยันเสร็จสิ้นการเรียน", "Mark Completed")}
-                  </button>
-
-                  {!confirmNoShow ? (
-                    <button
-                      type="button"
-                      disabled={actionBusy}
-                      onClick={() => setConfirmNoShow(true)}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
-                    >
-                      <UserX className="h-4 w-4" />
-                      {t("แจ้งไม่มาตามนัด (No-Show)", "Report No-Show")}
-                    </button>
-                  ) : (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
-                      <p className="font-semibold">
-                        {t(
-                          "ยืนยันว่าคู่เรียนไม่มาตามนัด? ระบบจะปรับลดคะแนนความตรงต่อเวลาของอีกฝ่าย",
-                          "Confirm partner did not show up? This updates their punctuality score."
-                        )}
-                      </p>
-                      <div className="mt-2 flex gap-2">
-                        <button
-                          type="button"
-                          disabled={actionBusy}
-                          onClick={() =>
-                            void handleSessionAction("MARK_NO_SHOW")
-                          }
-                          className="rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-500"
-                        >
-                          {t("ยืนยันไม่มาตามนัด", "Confirm No-Show")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmNoShow(false)}
-                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
-                        >
-                          {t("ย้อนกลับ", "Back")}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {(session.status === "PENDING" ||
-                session.status === "ACCEPTED") && (
-                <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
-                  {!confirmCancel ? (
-                    <button
-                      type="button"
-                      disabled={actionBusy}
-                      onClick={() => setConfirmCancel(true)}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
-                    >
-                      <XCircle className="h-4 w-4 text-[var(--text-muted)]" />
-                      {t("ยกเลิกนัดหมาย", "Cancel Session")}
-                    </button>
-                  ) : (
-                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-primary)]">
-                      <p className="font-semibold">
-                        {t(
-                          "คุณแน่ใจหรือไม่ว่าต้องการยกเลิกนัดหมายนี้?",
-                          "Are you sure you want to cancel this session?"
-                        )}
-                      </p>
-                      <div className="mt-2 flex gap-2">
-                        <button
-                          type="button"
-                          disabled={actionBusy}
-                          onClick={() => void handleSessionAction("CANCEL")}
-                          className="rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-500"
-                        >
-                          {t("ยืนยันการยกเลิก", "Yes, Cancel")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmCancel(false)}
-                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
-                        >
-                          {t("คงนัดหมายไว้", "Keep Session")}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {(session.status === "COMPLETED" ||
-                session.status === "CANCELLED" ||
-                session.status === "NO_SHOW") && (
-                <p className="mt-3 text-xs text-[var(--text-muted)]">
-                  {t("นัดหมายนี้สิ้นสุดสถานะแล้ว", "This session is finalized")} (
-                  {lang === "th" ? statusInfo.labelTh : statusInfo.label}).
-                </p>
-              )}
-            </section>
-          )}
-
-          {/* Post-Session Peer Review Form */}
-          {session.status === "COMPLETED" && (
-            <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--card-shadow)]">
-              <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
-                <Star className="h-4 w-4 text-amber-500" />
-                {t("ให้คะแนนรีวิวและความตรงต่อเวลา", "Peer Review & Punctuality")}
-              </h2>
-
-              {reviewError && (
-                <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
-                  {reviewError}
-                </div>
-              )}
-
-              {reviewSuccess && (
-                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-                  {reviewSuccess}
-                </div>
-              )}
-
-              {isParticipant && !myExistingReview && (
-                <form onSubmit={handleSubmitReview} className="mt-4 space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                      {t(
-                        "คะแนนการสอน / การเรียนรู้ร่วมกัน (1–5)",
-                        "Mentoring / Learning Rating (1–5)"
-                      )}
-                    </label>
-                    <div className="mt-1.5 flex items-center gap-1.5">
-                      {[1, 2, 3, 4, 5].map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setRating(value)}
-                          className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-semibold transition ${
-                            value <= rating
-                              ? "border-amber-300 bg-amber-50 text-amber-600"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)]"
-                          }`}
-                          aria-label={t(`ให้ ${value} ดาว`, `Rate ${value} stars`)}
-                        >
-                          ★
-                        </button>
-                      ))}
-                      <span className="ml-2 text-xs font-medium text-[var(--text-secondary)]">
-                        {rating}/5
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[var(--text-secondary)]">
-                      {t(
-                        "คะแนนความตรงต่อเวลา (1–5)",
-                        "Punctuality Rating (1–5)"
-                      )}
-                    </label>
-                    <div className="mt-1.5 flex items-center gap-1.5">
-                      {[1, 2, 3, 4, 5].map((value) => (
-                        <button
-                          key={value}
-                          type="button"
-                          onClick={() => setPunctualityRating(value)}
-                          className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border text-sm font-semibold transition ${
-                            value <= punctualityRating
-                              ? "border-teal-300 bg-teal-50 text-teal-700"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)]"
-                          }`}
-                          aria-label={t(
-                            `ความตรงต่อเวลา ${value} จาก 5`,
-                            `Punctuality ${value} out of 5`
+                    ) : (
+                      <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-900">
+                        <p className="font-semibold">
+                          {t(
+                            "ยืนยันว่าคู่เรียนไม่มาตามนัด? ระบบจะปรับลดคะแนนความตรงต่อเวลาของอีกฝ่าย",
+                            "Confirm partner did not show up? This updates their punctuality score."
                           )}
-                        >
-                          {value}
-                        </button>
-                      ))}
-                      <span className="ml-2 text-xs font-medium text-[var(--text-secondary)]">
-                        {punctualityRating}/5
-                      </span>
-                    </div>
+                        </p>
+                        <div className="mt-2.5 flex gap-2">
+                          <button
+                            type="button"
+                            disabled={actionBusy}
+                            onClick={() =>
+                              void handleSessionAction("MARK_NO_SHOW")
+                            }
+                            className="rounded-full bg-rose-600 px-3.5 py-1.5 font-semibold text-white hover:bg-rose-500"
+                          >
+                            {t("ยืนยันไม่มาตามนัด", "Confirm No-Show")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmNoShow(false)}
+                            className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-semibold text-[var(--text-primary)]"
+                          >
+                            {t("ย้อนกลับ", "Back")}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
+                )}
 
-                  <div>
-                    <label
-                      htmlFor="reviewComment"
-                      className="block text-xs font-semibold text-[var(--text-secondary)]"
-                    >
-                      {t("ความคิดเห็นเพิ่มเติม", "Feedback Comment")}
-                    </label>
-                    <textarea
-                      id="reviewComment"
-                      rows={3}
-                      value={reviewComment}
-                      onChange={(e) => setReviewComment(e.target.value)}
-                      placeholder={t(
-                        "แบ่งปันประสบการณ์การเรียนรู้ร่วมกันในครั้งนี้...",
-                        "Share how this peer learning session went..."
-                      )}
-                      className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
-                    />
+                {(session.status === "PENDING" ||
+                  session.status === "ACCEPTED") && (
+                  <div className="mt-4">
+                    <div className="rmutp-hairline mb-4" />
+                    {!confirmCancel ? (
+                      <button
+                        type="button"
+                        disabled={actionBusy}
+                        onClick={() => setConfirmCancel(true)}
+                        className="rmutp-pill-pop flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-elevated)]"
+                      >
+                        <XCircle className="h-4 w-4 text-[var(--text-muted)]" />
+                        {t("ยกเลิกนัดหมาย", "Cancel Session")}
+                      </button>
+                    ) : (
+                      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-xs text-[var(--text-primary)]">
+                        <p className="font-semibold">
+                          {t(
+                            "คุณแน่ใจหรือไม่ว่าต้องการยกเลิกนัดหมายนี้?",
+                            "Are you sure you want to cancel this session?"
+                          )}
+                        </p>
+                        <div className="mt-2.5 flex gap-2">
+                          <button
+                            type="button"
+                            disabled={actionBusy}
+                            onClick={() => void handleSessionAction("CANCEL")}
+                            className="rounded-full bg-rose-600 px-3.5 py-1.5 font-semibold text-white hover:bg-rose-500"
+                          >
+                            {t("ยืนยันการยกเลิก", "Yes, Cancel")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmCancel(false)}
+                            className="rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 font-semibold text-[var(--text-primary)]"
+                          >
+                            {t("คงนัดหมายไว้", "Keep Session")}
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
+                )}
 
-                  <button
-                    type="submit"
-                    disabled={reviewSubmitting}
-                    className="w-full rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
-                  >
-                    {reviewSubmitting
-                      ? t("กำลังส่งรีวิว...", "Submitting...")
-                      : t("ส่งคะแนนรีวิว", "Submit Peer Review")}
-                  </button>
-                </form>
-              )}
+                {(session.status === "COMPLETED" ||
+                  session.status === "CANCELLED" ||
+                  session.status === "NO_SHOW") && (
+                  <p className="text-xs text-[var(--text-muted)]">
+                    {t("นัดหมายนี้สิ้นสุดสถานะแล้ว", "This session is finalized")} (
+                    {lang === "th" ? statusInfo.labelTh : statusInfo.label}).
+                  </p>
+                )}
+              </section>
+            )}
 
-              {session.reviews.length > 0 && (
-                <div className="mt-4 space-y-2.5 border-t border-[var(--border-subtle)] pt-4">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                    {t("รีวิวที่ส่งแล้ว", "Submitted Reviews")} (
-                    {session.reviews.length})
+            {/* Post-Session Peer Review Form */}
+            {session.status === "COMPLETED" && (
+              <section className="rmutp-card-3d rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+                <p className="rmutp-eyebrow">
+                  {t("ประเมินผลการเรียนรู้", "POST-SESSION REVIEW")}
+                </p>
+                <h2 className="mt-0.5 flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
+                  <Star className="h-4 w-4 text-[var(--gold-eyebrow)]" />
+                  {t("ให้คะแนนรีวิวและความตรงต่อเวลา", "Peer Review & Punctuality")}
+                </h2>
+
+                <div className="rmutp-hairline my-4" />
+
+                {reviewError && (
+                  <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                    {reviewError}
                   </div>
-                  {session.reviews.map((rev) => (
-                    <div
-                      key={rev.id}
-                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-xs"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[var(--text-primary)]">
-                          {rev.reviewer.displayName} →{" "}
-                          {rev.targetUser.displayName}
-                        </span>
-                        <span className="font-semibold text-amber-600">
-                          ★ {rev.rating}/5 · {t("ตรงต่อเวลา", "Punctuality")}{" "}
-                          {rev.punctualityRating}/5
+                )}
+
+                {reviewSuccess && (
+                  <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                    {reviewSuccess}
+                  </div>
+                )}
+
+                {isParticipant && !myExistingReview && (
+                  <form onSubmit={handleSubmitReview} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                        {t(
+                          "คะแนนการสอน / การเรียนรู้ร่วมกัน (1–5)",
+                          "Mentoring / Learning Rating (1–5)"
+                        )}
+                      </label>
+                      <div className="mt-2 flex items-center gap-1.5">
+                        {[1, 2, 3, 4, 5].map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setRating(value)}
+                            className={`rmutp-pill-pop inline-flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-semibold transition ${
+                              value <= rating
+                                ? "border-[#d8ba8e] bg-[#d8ba8e]/20 text-amber-500"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)]"
+                            }`}
+                            aria-label={t(`ให้ ${value} ดาว`, `Rate ${value} stars`)}
+                          >
+                            ★
+                          </button>
+                        ))}
+                        <span className="ml-2 text-xs font-semibold text-[var(--text-primary)]">
+                          {rating}/5
                         </span>
                       </div>
-                      {rev.comment && (
-                        <p className="mt-1 text-[var(--text-secondary)]">
-                          {rev.comment}
-                        </p>
-                      )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-        </div>
 
-        {/* Right Column: Live In-App Web Chat */}
-        <section className="flex h-[600px] flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)] lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-[var(--accent-secondary)]" />
-              <div>
-                <h2 className="text-base font-semibold text-[var(--text-primary)]">
-                  {t(
-                    "แชทนัดหมายและแลกเปลี่ยนความรู้",
-                    "In-App Session Chat"
-                  )}
-                </h2>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {t(
-                    "อัปเดตอัตโนมัติทุก 4 วินาที · ป้องกันโดยตัวกรองความซื่อสัตย์ทางวิชาการ",
-                    "Auto-updates every 4 seconds · Protected by Academic Integrity filter"
-                  )}
-                </p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              {t("สด", "Live")}
-            </span>
+                    <div>
+                      <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                        {t(
+                          "คะแนนความตรงต่อเวลา (1–5)",
+                          "Punctuality Rating (1–5)"
+                        )}
+                      </label>
+                      <div className="mt-2 flex items-center gap-1.5">
+                        {[1, 2, 3, 4, 5].map((value) => (
+                          <button
+                            key={value}
+                            type="button"
+                            onClick={() => setPunctualityRating(value)}
+                            className={`rmutp-pill-pop inline-flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-semibold transition ${
+                              value <= punctualityRating
+                                ? isWhitePurple
+                                  ? "border-teal-400 bg-teal-50 text-teal-800"
+                                  : "border-teal-400/50 bg-teal-500/20 text-teal-200"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-muted)]"
+                            }`}
+                            aria-label={t(
+                              `ความตรงต่อเวลา ${value} จาก 5`,
+                              `Punctuality ${value} out of 5`
+                            )}
+                          >
+                            {value}
+                          </button>
+                        ))}
+                        <span className="ml-2 text-xs font-semibold text-[var(--text-primary)]">
+                          {punctualityRating}/5
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="reviewComment"
+                        className="block text-xs font-semibold text-[var(--text-secondary)]"
+                      >
+                        {t("ความคิดเห็นเพิ่มเติม", "Feedback Comment")}
+                      </label>
+                      <textarea
+                        id="reviewComment"
+                        rows={3}
+                        value={reviewComment}
+                        onChange={(e) => setReviewComment(e.target.value)}
+                        placeholder={t(
+                          "แบ่งปันประสบการณ์การเรียนรู้ร่วมกันในครั้งนี้...",
+                          "Share how this peer learning session went..."
+                        )}
+                        className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] px-3.5 py-2.5 text-sm"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={reviewSubmitting}
+                      className="rmutp-btn-gold w-full rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+                    >
+                      {reviewSubmitting
+                        ? t("กำลังส่งรีวิว...", "Submitting...")
+                        : t("ส่งคะแนนรีวิว", "Submit Peer Review")}
+                    </button>
+                  </form>
+                )}
+
+                {session.reviews.length > 0 && (
+                  <div className="mt-4 space-y-2.5">
+                    <div className="rmutp-hairline mb-4" />
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--gold-eyebrow)]">
+                      {t("รีวิวที่ส่งแล้ว", "SUBMITTED REVIEWS")} (
+                      {session.reviews.length})
+                    </div>
+                    {session.reviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {rev.reviewer.displayName} →{" "}
+                            {rev.targetUser.displayName}
+                          </span>
+                          <span className="font-semibold text-amber-500">
+                            ★ {rev.rating}/5 · {t("ตรงต่อเวลา", "Punctuality")}{" "}
+                            {rev.punctualityRating}/5
+                          </span>
+                        </div>
+                        {rev.comment && (
+                          <p className="mt-1.5 leading-relaxed text-[var(--text-secondary)]">
+                            {rev.comment}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
           </div>
 
-          {/* Messages List */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[var(--bg-subtle)] p-5">
-            {messages.length === 0 ? (
-              <div className="flex h-full flex-col items-center justify-center text-center text-[var(--text-muted)]">
-                <MessageSquare className="h-10 w-10 opacity-40" />
-                <p className="mt-2 text-sm font-medium text-[var(--text-secondary)]">
-                  {t("ยังไม่มีข้อความในห้องแชท", "No messages yet")}
-                </p>
-                <p className="mt-1 max-w-xs text-xs text-[var(--text-muted)]">
-                  {t(
-                    "ทักทาย แจ้งเป้าหมายการเรียน หรือนัดแนะลิงก์/สถานที่พบกับคู่เรียนได้เลย",
-                    "Say hello, share study goals, or coordinate the meeting spot / link with your peer."
-                  )}
-                </p>
+          {/* Right Column: Live In-App Web Chat */}
+          <section className="rmutp-card-3d flex h-[620px] flex-col overflow-hidden rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:col-span-7">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d8ba8e]/40 bg-[var(--accent-soft)] text-[var(--gold-eyebrow)]">
+                  <MessageSquare className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="rmutp-eyebrow">
+                    {t("ห้องสนทนาสด", "LIVE SESSION CHAT")}
+                  </p>
+                  <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                    {t(
+                      "แชทนัดหมายและแลกเปลี่ยนความรู้",
+                      "In-App Session Chat"
+                    )}
+                  </h2>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {t(
+                      "อัปเดตอัตโนมัติทุก 4 วินาที · ป้องกันโดยตัวกรองความซื่อสัตย์ทางวิชาการ",
+                      "Auto-updates every 4 seconds · Protected by Academic Integrity filter"
+                    )}
+                  </p>
+                </div>
               </div>
-            ) : (
-              messages.map((msg) => {
-                const isMine = currentUser?.id === msg.senderId;
-                return (
-                  <div
-                    key={msg.id}
-                    className={`flex flex-col ${
-                      isMine ? "items-end" : "items-start"
-                    }`}
-                  >
-                    <div className="mb-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                      <span className="font-semibold text-[var(--text-secondary)]">
-                        {msg.sender.displayName}
-                      </span>
-                      <span>{formatMessageTime(msg.createdAt, lang)}</span>
-                    </div>
+              <span
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold ${
+                  isWhitePurple
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                    : "border-emerald-400/35 bg-emerald-500/16 text-emerald-200"
+                }`}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {t("สด", "Live")}
+              </span>
+            </div>
+
+            {/* Messages List */}
+            <div
+              className={`flex-1 space-y-3.5 overflow-y-auto p-5 ${
+                isWhitePurple ? "bg-[#f6f3ff]/80" : "bg-[#0d0a1a]/90"
+              }`}
+            >
+              {messages.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center text-center text-[var(--text-muted)]">
+                  <MessageSquare className="h-10 w-10 text-[var(--gold-eyebrow)] opacity-60" />
+                  <p className="mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
+                    {t("ยังไม่มีข้อความในห้องแชท", "No messages yet")}
+                  </p>
+                  <p className="mt-1 max-w-xs text-xs text-[var(--text-secondary)]">
+                    {t(
+                      "ทักทาย แจ้งเป้าหมายการเรียน หรือนัดแนะลิงก์/สถานที่พบกับคู่เรียนได้เลย",
+                      "Say hello, share study goals, or coordinate the meeting spot / link with your peer."
+                    )}
+                  </p>
+                </div>
+              ) : (
+                messages.map((msg) => {
+                  const isMine = currentUser?.id === msg.senderId;
+                  return (
                     <div
-                      className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
-                        isMine
-                          ? "rounded-tr-xs bg-[var(--accent-primary)] text-white"
-                          : "rounded-tl-xs border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                      key={msg.id}
+                      className={`flex flex-col ${
+                        isMine ? "items-end" : "items-start"
                       }`}
                     >
-                      <p className="whitespace-pre-wrap break-words">
-                        {msg.content}
-                      </p>
+                      <div className="mb-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                        <span className="font-semibold text-[var(--text-secondary)]">
+                          {msg.sender.displayName}
+                        </span>
+                        <span>{formatMessageTime(msg.createdAt, lang)}</span>
+                      </div>
+                      <div
+                        className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-xs ${
+                          isMine
+                            ? isWhitePurple
+                              ? "rounded-tr-xs bg-[#5b21b6] text-[#ffffff]"
+                              : "rounded-tr-xs border border-violet-400/35 bg-[#6d28d9] text-[#faf8ff]"
+                            : isWhitePurple
+                              ? "rounded-tl-xs border border-[var(--border-strong)] bg-[#ffffff] text-[#1e1338]"
+                              : "rounded-tl-xs border border-violet-300/20 bg-[#1f1a36] text-[#f5f3ff]"
+                        }`}
+                      >
+                        <p className="whitespace-pre-wrap break-words">
+                          {msg.content}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
-            <div ref={chatBottomRef} />
-          </div>
-
-          {/* Integrity Warning Banner if message blocked */}
-          {chatWarning && (
-            <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
-              <div className="flex-1">{chatWarning}</div>
-              <button
-                type="button"
-                onClick={() => setChatWarning(null)}
-                aria-label={t("ปิดคำเตือน", "Dismiss warning")}
-                className="text-rose-600 hover:opacity-80"
-              >
-                <X className="h-4 w-4" />
-              </button>
+                  );
+                })
+              )}
+              <div ref={chatBottomRef} />
             </div>
-          )}
 
-          {/* Chat Composer */}
-          {isParticipant ? (
-            <form
-              onSubmit={handleSendMessage}
-              className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
-            >
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={t(
-                    "พิมพ์ข้อความ (ถามแนวคิด นัดหมายเช็คอิน หรือส่งลิงก์ห้องเรียน)...",
-                    "Type a message (concept questions, schedule check-in, link)..."
-                  )}
-                  disabled={chatSending}
-                  className="flex-1 rounded-xl border border-[var(--input-border)] px-3.5 py-2.5 text-sm disabled:opacity-60"
-                />
+            {/* Integrity Warning Banner if message blocked */}
+            {chatWarning && (
+              <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                <div className="flex-1">{chatWarning}</div>
                 <button
-                  type="submit"
-                  disabled={chatSending || !chatInput.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+                  type="button"
+                  onClick={() => setChatWarning(null)}
+                  aria-label={t("ปิดคำเตือน", "Dismiss warning")}
+                  className="text-rose-600 hover:opacity-80"
                 >
-                  <Send className="h-4 w-4" />
-                  {chatSending
-                    ? t("กำลังส่ง...", "Sending...")
-                    : t("ส่งข้อความ", "Send")}
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-            </form>
-          ) : (
-            <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-3 text-xs text-[var(--text-muted)]">
-              {t(
-                "ปิดการส่งข้อความในมุมมองผู้ดูแลระบบ (อ่านอย่างเดียว)",
-                "Chat composer is disabled in admin read-only view."
-              )}
-            </div>
-          )}
-        </section>
+            )}
+
+            {/* Chat Composer */}
+            {isParticipant ? (
+              <form
+                onSubmit={handleSendMessage}
+                className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+              >
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="text"
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder={t(
+                      "พิมพ์ข้อความ (ถามแนวคิด นัดหมายเช็คอิน หรือส่งลิงก์ห้องเรียน)...",
+                      "Type a message (concept questions, schedule check-in, link)..."
+                    )}
+                    disabled={chatSending}
+                    className="flex-1 rounded-full border border-[var(--input-border)] px-4 py-2.5 text-sm disabled:opacity-60"
+                  />
+                  <button
+                    type="submit"
+                    disabled={chatSending || !chatInput.trim()}
+                    className="rmutp-btn-gold inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>
+                      {chatSending
+                        ? t("กำลังส่ง...", "Sending...")
+                        : t("ส่งข้อความ", "Send")}
+                    </span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-5 py-3 text-xs text-[var(--text-muted)]">
+                {t(
+                  "ปิดการส่งข้อความในมุมมองผู้ดูแลระบบ (อ่านอย่างเดียว)",
+                  "Chat composer is disabled in admin read-only view."
+                )}
+              </div>
+            )}
+          </section>
+        </div>
       </div>
 
       {/* Report Issue / User Modal */}
       {reportOpen && partner && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="report-modal-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl">
+          <div
+            className={`w-full max-w-md rounded-[1.75rem] border p-6 shadow-2xl ${
+              isWhitePurple
+                ? "border-[var(--border-strong)] bg-[#ffffff] text-[#1e1338]"
+                : "border-[var(--border-strong)] bg-[#151127] text-[#f5f3ff]"
+            }`}
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
+                <p className="rmutp-eyebrow">
+                  {t("ความปลอดภัยและจริยธรรม", "SAFETY & INTEGRITY")}
+                </p>
                 <h2
                   id="report-modal-title"
-                  className="flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]"
+                  className="mt-1 flex items-center gap-2 text-lg font-bold text-[var(--text-primary)]"
                 >
                   <Flag className="h-5 w-5 text-rose-500" />
                   {t("แจ้งปัญหา / รายงานผู้ใช้", "Report Issue / User")}
@@ -1431,19 +1628,21 @@ export default function SessionDetailPage() {
                 type="button"
                 onClick={() => setReportOpen(false)}
                 aria-label={t("ปิดหน้าต่าง", "Close modal")}
-                className="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
+            <div className="rmutp-hairline my-4" />
+
             {reportError && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+              <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
                 {reportError}
               </div>
             )}
 
-            <form onSubmit={handleSubmitReport} className="mt-4 space-y-4">
+            <form onSubmit={handleSubmitReport} className="space-y-4">
               <div>
                 <label
                   htmlFor="reportReason"
@@ -1455,7 +1654,7 @@ export default function SessionDetailPage() {
                   id="reportReason"
                   value={reportReason}
                   onChange={(e) => setReportReason(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] px-3.5 py-2.5 text-sm"
                 >
                   <option value="NO_SHOW_OR_LATE">
                     {t(
@@ -1496,22 +1695,24 @@ export default function SessionDetailPage() {
                     "อธิบายเหตุการณ์ที่เกิดขึ้นเพื่อให้ผู้ดูแลระบบ RMUTP ตรวจสอบ...",
                     "Describe what happened so RMUTP moderators can review..."
                   )}
-                  className="mt-1 w-full rounded-xl border border-[var(--input-border)] px-3 py-2 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] px-3.5 py-2.5 text-sm"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="rmutp-hairline" />
+
+              <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setReportOpen(false)}
-                  className="rounded-xl border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
+                  className="rmutp-pill-pop rounded-full border border-[var(--border-strong)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]"
                 >
                   {t("ยกเลิก", "Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={reportSubmitting}
-                  className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                  className="rmutp-btn-pop rounded-full bg-rose-600 px-5 py-2 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
                 >
                   {reportSubmitting
                     ? t("กำลังส่ง...", "Submitting...")
