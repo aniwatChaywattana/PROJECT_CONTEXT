@@ -22,7 +22,6 @@ import {
   MessageSquare,
   Search,
   ShieldCheck,
-  Snowflake,
   Sparkles,
   X,
 } from "lucide-react";
@@ -41,8 +40,6 @@ import {
 } from "@/lib/i18n";
 import { BRAND_NAME } from "@/lib/skills";
 
-const SNOW_STORAGE_KEY = "rmutp-snow";
-
 export interface PreferencesContextValue {
   lang: AppLanguage;
   setLang: (nextLang: AppLanguage) => void;
@@ -50,8 +47,6 @@ export interface PreferencesContextValue {
   theme: AppTheme;
   setTheme: (nextTheme: AppTheme) => void;
   toggleTheme: () => void;
-  snowEnabled: boolean;
-  toggleSnow: () => void;
   t: (th: string, en: string) => string;
 }
 
@@ -62,8 +57,6 @@ const DEFAULT_CONTEXT: PreferencesContextValue = {
   theme: DEFAULT_THEME,
   setTheme: () => {},
   toggleTheme: () => {},
-  snowEnabled: true,
-  toggleSnow: () => {},
   t: (th, en) => pickText(DEFAULT_LANGUAGE, th, en),
 };
 
@@ -71,10 +64,14 @@ const PreferencesContext = createContext<PreferencesContextValue>(DEFAULT_CONTEX
 
 function syncDocumentPreferences(lang: AppLanguage, theme: AppTheme) {
   if (typeof document === "undefined") return;
+  const colorScheme = theme === "purple-dark" ? "dark" : "light";
   document.documentElement.lang = lang;
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme =
-    theme === "purple-dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.style.colorScheme = colorScheme;
+  if (document.body) {
+    document.body.setAttribute("data-theme", theme);
+    document.body.style.colorScheme = colorScheme;
+  }
 }
 
 function writeStorage(key: string, value: string) {
@@ -89,12 +86,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   // Always initialize to deterministic defaults so SSR and initial hydration match cleanly.
   const [lang, setLangState] = useState<AppLanguage>(DEFAULT_LANGUAGE);
   const [theme, setThemeState] = useState<AppTheme>(DEFAULT_THEME);
-  const [snowEnabled, setSnowEnabled] = useState<boolean>(true);
+  const [hydrated, setHydrated] = useState(false);
+
+  const mountedRef = useRef(false);
+  const langRef = useRef<AppLanguage>(DEFAULT_LANGUAGE);
+  const themeRef = useRef<AppTheme>(DEFAULT_THEME);
 
   useEffect(() => {
     let resolvedLang: AppLanguage = DEFAULT_LANGUAGE;
     let resolvedTheme: AppTheme = DEFAULT_THEME;
-    let resolvedSnow = true;
 
     try {
       const storedLang = window.localStorage.getItem(LANG_STORAGE_KEY);
@@ -105,34 +105,29 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       if (isValidAppTheme(storedTheme)) {
         resolvedTheme = storedTheme;
       }
-      const storedSnow = window.localStorage.getItem(SNOW_STORAGE_KEY);
-      if (storedSnow === "false") {
-        resolvedSnow = false;
-      } else if (storedSnow === "true") {
-        resolvedSnow = true;
-      }
     } catch {
       // Ignore storage access errors and keep defaults.
     }
 
+    langRef.current = resolvedLang;
+    themeRef.current = resolvedTheme;
+    mountedRef.current = true;
+
     setLangState(resolvedLang);
     setThemeState(resolvedTheme);
-    setSnowEnabled(resolvedSnow);
+    setHydrated(true);
     syncDocumentPreferences(resolvedLang, resolvedTheme);
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key === LANG_STORAGE_KEY && isValidAppLanguage(event.newValue)) {
+        langRef.current = event.newValue;
         setLangState(event.newValue);
+        syncDocumentPreferences(event.newValue, themeRef.current);
       }
       if (event.key === THEME_STORAGE_KEY && isValidAppTheme(event.newValue)) {
+        themeRef.current = event.newValue;
         setThemeState(event.newValue);
-      }
-      if (event.key === SNOW_STORAGE_KEY) {
-        if (event.newValue === "false") {
-          setSnowEnabled(false);
-        } else if (event.newValue === "true") {
-          setSnowEnabled(true);
-        }
+        syncDocumentPreferences(langRef.current, event.newValue);
       }
     };
 
@@ -141,57 +136,41 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!mountedRef.current || !hydrated) return;
+    langRef.current = lang;
+    themeRef.current = theme;
     syncDocumentPreferences(lang, theme);
-  }, [lang, theme]);
+  }, [lang, theme, hydrated]);
 
   const setLang = useCallback((nextLang: AppLanguage) => {
+    langRef.current = nextLang;
     setLangState(nextLang);
     writeStorage(LANG_STORAGE_KEY, nextLang);
-    if (typeof document !== "undefined") {
-      document.documentElement.lang = nextLang;
-    }
+    syncDocumentPreferences(nextLang, themeRef.current);
   }, []);
 
   const toggleLang = useCallback(() => {
-    setLangState((prev) => {
-      const next: AppLanguage = prev === "th" ? "en" : "th";
-      writeStorage(LANG_STORAGE_KEY, next);
-      if (typeof document !== "undefined") {
-        document.documentElement.lang = next;
-      }
-      return next;
-    });
+    const next: AppLanguage = langRef.current === "th" ? "en" : "th";
+    langRef.current = next;
+    setLangState(next);
+    writeStorage(LANG_STORAGE_KEY, next);
+    syncDocumentPreferences(next, themeRef.current);
   }, []);
 
   const setTheme = useCallback((nextTheme: AppTheme) => {
+    themeRef.current = nextTheme;
     setThemeState(nextTheme);
     writeStorage(THEME_STORAGE_KEY, nextTheme);
-    if (typeof document !== "undefined") {
-      document.documentElement.dataset.theme = nextTheme;
-      document.documentElement.style.colorScheme =
-        nextTheme === "purple-dark" ? "dark" : "light";
-    }
+    syncDocumentPreferences(langRef.current, nextTheme);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: AppTheme = prev === "purple-dark" ? "white-purple" : "purple-dark";
-      writeStorage(THEME_STORAGE_KEY, next);
-      if (typeof document !== "undefined") {
-        document.documentElement.dataset.theme = next;
-        document.documentElement.style.colorScheme =
-          next === "purple-dark" ? "dark" : "light";
-      }
-      return next;
-    });
-  }, []);
-
-  const toggleSnow = useCallback(() => {
-    setSnowEnabled((prev) => {
-      const next = !prev;
-      writeStorage(SNOW_STORAGE_KEY, String(next));
-      return next;
-    });
+    const next: AppTheme =
+      themeRef.current === "purple-dark" ? "white-purple" : "purple-dark";
+    themeRef.current = next;
+    setThemeState(next);
+    writeStorage(THEME_STORAGE_KEY, next);
+    syncDocumentPreferences(langRef.current, next);
   }, []);
 
   const t = useCallback(
@@ -207,11 +186,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       theme,
       setTheme,
       toggleTheme,
-      snowEnabled,
-      toggleSnow,
       t,
     }),
-    [lang, setLang, toggleLang, theme, setTheme, toggleTheme, snowEnabled, toggleSnow, t]
+    [lang, setLang, toggleLang, theme, setTheme, toggleTheme, t]
   );
 
   return (
@@ -401,9 +378,9 @@ export function FloatingConcierge() {
                 <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--gold-eyebrow)]" />
                 <span>{t("เพื่อการเรียนรู้เท่านั้น", "Learning & Mentoring Only")}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-[var(--gold-eyebrow)]">
-                <Snowflake className="h-3 w-3" />
-                <span>RMUTP</span>
+              <span className="inline-flex items-center gap-1 font-medium text-[var(--gold-eyebrow)]">
+                <Sparkles className="h-3 w-3" />
+                <span>RMUTP CS</span>
               </span>
             </div>
           </div>
@@ -473,7 +450,7 @@ export function AppFooter() {
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pb-10 lg:pt-16">
         {/* Crisp 5-Column Editorial Desktop Grid */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.55fr_1fr_1fr_1fr_1.25fr] lg:gap-8">
-          {/* Column 1: Brand, Official Crest, Two-Weight Tagline & Christmas Badge */}
+          {/* Column 1: Brand, Official Crest & Two-Weight Tagline */}
           <div className="space-y-4 sm:col-span-2 lg:col-span-1">
             <Link href="/" className="group inline-flex items-center gap-3">
               <span className="rmutp-crest-frame inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ffffff] p-1 transition-transform duration-300 group-hover:scale-105">
@@ -517,14 +494,13 @@ export function AppFooter() {
             </p>
 
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/35 bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-medium text-[var(--text-primary)]">
-              <Snowflake className="h-3.5 w-3.5 shrink-0 text-[#d8ba8e]" />
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--gold-eyebrow)]" />
               <span>
                 {t(
-                  "สุขสันต์เทศกาลคริสต์มาส • RMUTP",
-                  "Merry Christmas • RMUTP"
+                  "วิทยาการคอมพิวเตอร์ • มทร.พระนคร",
+                  "Computer Science • RMUTP"
                 )}
               </span>
-              <Sparkles className="h-3 w-3 shrink-0 text-[var(--accent-secondary)]" />
             </div>
           </div>
 

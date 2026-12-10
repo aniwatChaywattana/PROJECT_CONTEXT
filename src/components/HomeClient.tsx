@@ -23,7 +23,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  Snowflake,
   Sparkles,
   Star,
   Vote,
@@ -268,7 +267,8 @@ export default function HomeClient({
   topMentors,
 }: HomeClientProps) {
   const router = useRouter();
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   // Band 1: Hero Floating Pill Search state (live Levenshtein fuzzy search)
   const [skillQuery, setSkillQuery] = useState<string>("");
@@ -551,8 +551,12 @@ export default function HomeClient({
       {/* =====================================================================
           BAND 1: FULL-BLEED ATMOSPHERIC HERO + LIVE LEVENSHTEIN FUZZY PILL BAR
          ===================================================================== */}
-      <section className="relative flex min-h-[86vh] w-full flex-col justify-center">
-        {/* Background Photo & Atmospheric Dark Scrim */}
+      <section
+        className={`relative flex min-h-[82vh] w-full flex-col justify-center ${
+          isWhitePurple ? "border-b border-[var(--border-subtle)]" : ""
+        }`}
+      >
+        {/* Background Photo & Theme-Aware Atmospheric Scrim */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -562,35 +566,54 @@ export default function HomeClient({
             alt=""
             className="h-full w-full scale-[1.02] object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
+          {isWhitePurple ? (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#faf8ff]/90 via-[#f4efff]/82 to-[#faf8ff]/96" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(109,40,217,0.12)_0%,rgba(250,248,255,0.28)_68%)]" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#0a0614]/85 via-[#120b24]/60 to-[#090612]/90" />
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.18)_0%,rgba(9,6,18,0.45)_70%)]" />
+            </>
+          )}
         </div>
 
         {/* Hero Foreground */}
-        <div className="relative z-20 mx-auto w-full max-w-5xl px-4 pb-20 pt-36 text-center sm:px-6 lg:pb-24 lg:pt-40">
-          {/* Official RMUTP Crest + Subtle Rajamangala Christmas Pill */}
+        <div className="relative z-20 mx-auto w-full max-w-5xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:py-24">
+          {/* Official RMUTP Crest + University Eyebrow Pill */}
           <div className="flex flex-col items-center gap-3.5">
-            <div className="rmutp-crest-frame relative inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-2xl ring-2 ring-[#d8ba8e]/75 sm:h-[4.5rem] sm:w-[4.5rem]">
+            <div
+              className={`rmutp-crest-frame relative inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 sm:h-[4.5rem] sm:w-[4.5rem] ${
+                isWhitePurple
+                  ? "shadow-lg shadow-violet-900/10 ring-2 ring-[#b89460]/60"
+                  : "shadow-2xl ring-2 ring-[#d8ba8e]/75"
+              }`}
+            >
               <img
                 src="/university-logo.jpg"
                 alt="RMUTP University Crest"
                 className="h-full w-full rounded-xl object-contain"
               />
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-[#d8ba8e] bg-[#130d24] text-[#ead6b7] shadow-md"
-              >
-                <Snowflake className="h-3.5 w-3.5" />
-              </span>
             </div>
 
             <div className="inline-flex flex-wrap items-center justify-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#d8ba8e]/45 bg-[#120c22]/70 px-4 py-1.5 text-[11px] font-medium tracking-[0.14em] text-[#f5e7cf] uppercase backdrop-blur-md">
-                <Snowflake className="h-3.5 w-3.5 text-[#ead6b7]" />
+              <span
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/88 text-[#4c1d95] shadow-sm"
+                    : "border-[#d8ba8e]/45 bg-[#120c22]/70 text-[#f5e7cf]"
+                }`}
+              >
+                <GraduationCap
+                  className={`h-3.5 w-3.5 ${
+                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                  }`}
+                />
                 <span>
                   {t(
-                    `${BRAND_NAME} • เทศกาลคริสต์มาส มทร.พระนคร`,
-                    `${BRAND_NAME} • Rajamangala Winter Exchange`
+                    `${BRAND_NAME} • คณะวิทยาศาสตร์และเทคโนโลยี มทร.พระนคร`,
+                    `${BRAND_NAME} • RMUTP Faculty of Science & Technology`
                   )}
                 </span>
               </span>
@@ -598,14 +621,26 @@ export default function HomeClient({
           </div>
 
           {/* Internest Signature Two-Weight Centered H1 */}
-          <h1 className="mx-auto mt-6 max-w-4xl text-3xl leading-[1.15] tracking-tight text-[#ffffff] sm:text-5xl lg:text-[3.5rem]">
-            <span className="block font-light text-white/95">
+          <h1
+            className={`mx-auto mt-6 max-w-4xl text-3xl leading-[1.15] tracking-tight sm:text-5xl lg:text-[3.5rem] ${
+              isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+            }`}
+          >
+            <span
+              className={`block font-light ${
+                isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+              }`}
+            >
               {t(
                 "แลกเปลี่ยนทักษะวิทย์คอมอย่างมั่นใจ",
                 "Peer-to-Peer CS Skill Exchange"
               )}
             </span>
-            <span className="mt-1 block font-semibold text-[#ffffff]">
+            <span
+              className={`mt-1 block font-semibold ${
+                isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+              }`}
+            >
               {t(
                 "ยืนยันสกิลจริง จับคู่ตรงเวลาว่าง",
                 "Verified Mentors, Real Campus Schedules"
@@ -613,7 +648,11 @@ export default function HomeClient({
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
+          <p
+            className={`mx-auto mt-4 max-w-2xl text-sm leading-relaxed sm:text-base ${
+              isWhitePurple ? "text-[var(--text-secondary)]" : "text-white/80"
+            }`}
+          >
             {t(
               "แพลตฟอร์มพี่สอนน้องสำหรับนักศึกษาคณะวิทยาศาสตร์และเทคโนโลยี มทร.พระนคร ทดสอบยืนยันสกิล 20 ข้ออนุมัติอัตโนมัติ จับคู่ตามเวลาค่ำหลัง 19:00 น. และเสาร์–อาทิตย์ เพื่อการเรียนรู้จริงเท่านั้น",
               "The student mentoring network for RMUTP Computer Science — 20-question auto-approved skill verification, evening & weekend availability matching, and strict Learning-Only integrity."
@@ -855,9 +894,17 @@ export default function HomeClient({
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs sm:gap-5">
               <Link
                 href="/match"
-                className="inline-flex items-center gap-1.5 font-medium tracking-[0.08em] text-white/90 transition-colors hover:text-[#ead6b7]"
+                className={`inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] transition-colors ${
+                  isWhitePurple
+                    ? "text-[#4c1d95] hover:text-[#6d28d9]"
+                    : "text-white/90 hover:text-[#ead6b7]"
+                }`}
               >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-[#d8ba8e]" />
+                <SlidersHorizontal
+                  className={`h-3.5 w-3.5 ${
+                    isWhitePurple ? "text-[#9a743f]" : "text-[#d8ba8e]"
+                  }`}
+                />
                 <span>
                   {t("ตัวกรองขั้นสูง", "ADVANCED MATCH")}
                 </span>
@@ -866,7 +913,9 @@ export default function HomeClient({
 
               <span
                 aria-hidden="true"
-                className="h-3.5 w-px bg-white/25"
+                className={`h-3.5 w-px ${
+                  isWhitePurple ? "bg-[var(--border-strong)]" : "bg-white/25"
+                }`}
               />
 
               <button
@@ -875,13 +924,21 @@ export default function HomeClient({
                 aria-pressed={verifiedOnly}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-semibold tracking-[0.08em] uppercase transition-all backdrop-blur-md ${
                   verifiedOnly
-                    ? "border-[#ead6b7] bg-[#d8ba8e]/25 text-[#ffffff] shadow-md"
+                    ? isWhitePurple
+                      ? "border-[#6d28d9] bg-[#6d28d9] text-white shadow-md"
+                      : "border-[#ead6b7] bg-[#d8ba8e]/25 text-[#ffffff] shadow-md"
+                    : isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/88 text-[#4c3d6b] hover:border-[#7c3aed] hover:text-[#1e1338]"
                     : "border-white/25 bg-[#0f0a1f]/45 text-white/85 hover:border-[#d8ba8e]/60 hover:text-white"
                 }`}
               >
                 <CheckCircle2
                   className={`h-3.5 w-3.5 ${
-                    verifiedOnly ? "text-[#ead6b7]" : "text-white/60"
+                    verifiedOnly
+                      ? "text-[#ead6b7]"
+                      : isWhitePurple
+                      ? "text-[#7c3aed]"
+                      : "text-white/60"
                   }`}
                 />
                 <span>
@@ -891,11 +948,21 @@ export default function HomeClient({
 
               <span
                 aria-hidden="true"
-                className="hidden h-3.5 w-px bg-white/25 sm:inline-block"
+                className={`hidden h-3.5 w-px sm:inline-block ${
+                  isWhitePurple ? "bg-[var(--border-strong)]" : "bg-white/25"
+                }`}
               />
 
-              <span className="hidden items-center gap-1.5 text-[11px] text-white/75 sm:inline-flex">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+              <span
+                className={`hidden items-center gap-1.5 text-[11px] font-medium sm:inline-flex ${
+                  isWhitePurple ? "text-[#4c3d6b]" : "text-white/75"
+                }`}
+              >
+                <ShieldCheck
+                  className={`h-3.5 w-3.5 ${
+                    isWhitePurple ? "text-emerald-600" : "text-emerald-300"
+                  }`}
+                />
                 <span>
                   {t(
                     "Learning-Only • ไม่รับจ้างทำการบ้าน",
@@ -997,28 +1064,44 @@ export default function HomeClient({
               {/* Crisp Left 35% Subtle Edge Scrim */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-[35%] bg-gradient-to-r from-[#090612]/45 to-transparent"
+                className={`pointer-events-none absolute inset-y-0 left-0 w-[35%] ${
+                  isWhitePurple
+                    ? "bg-gradient-to-t from-[#1e1338]/75 via-[#2e1065]/20 to-transparent"
+                    : "bg-gradient-to-r from-[#090612]/45 to-transparent"
+                }`}
               />
 
-              {/* Split-Curtain Vertical White Hairline at 35% */}
+              {/* Split-Curtain Vertical Hairline at 35% */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-[35%] z-10 hidden w-px bg-white/45 sm:block"
+                className={`pointer-events-none absolute inset-y-0 left-[35%] z-10 hidden w-px sm:block ${
+                  isWhitePurple ? "bg-white/80" : "bg-white/45"
+                }`}
               />
 
               {/* Split-Curtain Frosted Right 65% */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 bg-[#0d081a]/55 backdrop-blur-md sm:left-[35%] sm:bg-[#0d081a]/48"
+                className={`pointer-events-none absolute inset-0 z-10 backdrop-blur-md sm:left-[35%] ${
+                  isWhitePurple
+                    ? "bg-[#faf8ff]/72 sm:bg-[#faf8ff]/66"
+                    : "bg-[#0d081a]/55 sm:bg-[#0d081a]/48"
+                }`}
               />
 
               {/* Left-side subtle caption on desktop crisp 35% */}
               <div className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden w-[35%] sm:block">
                 <div className="absolute bottom-6 left-6 right-4 text-white">
-                  <span className="inline-block rounded-full border border-white/30 bg-[#0d081a]/60 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase backdrop-blur-sm">
+                  <span
+                    className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase backdrop-blur-sm ${
+                      isWhitePurple
+                        ? "border-white/70 bg-white/92 text-[#4c1d95] shadow-sm"
+                        : "border-white/30 bg-[#0d081a]/60 text-white"
+                    }`}
+                  >
                     {t("โหวตจากนักศึกษา", "PEER ROADMAP")}
                   </span>
-                  <p className="mt-2 text-xs leading-relaxed text-white/85">
+                  <p className="mt-2 text-xs leading-relaxed text-white/90 drop-shadow-sm">
                     {t(
                       "ขับเคลื่อนคลังทักษะตามความต้องการจริงในสาขา",
                       "Community-driven skill expansion."
@@ -1027,26 +1110,62 @@ export default function HomeClient({
                 </div>
               </div>
 
-              {/* Translucent Dark Floating Card over Frosted Right 65% */}
+              {/* Translucent Floating Card over Frosted Right 65% */}
               <div className="relative z-20 flex h-full min-h-[400px] items-center justify-center p-5 sm:ml-[35%] sm:min-h-[440px] sm:p-7">
-                <div className="w-full rounded-[1.5rem] border border-white/15 bg-[#100a1f]/78 p-5 text-[#ffffff] shadow-2xl backdrop-blur-xl sm:p-6">
-                  <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3.5">
+                <div
+                  className={`w-full rounded-[1.5rem] border p-5 shadow-2xl backdrop-blur-xl sm:p-6 ${
+                    isWhitePurple
+                      ? "border-[var(--border-strong)] bg-white/92 text-[var(--text-primary)]"
+                      : "border-white/15 bg-[#100a1f]/78 text-[#ffffff]"
+                  }`}
+                >
+                  <div
+                    className={`flex items-center justify-between gap-2 border-b pb-3.5 ${
+                      isWhitePurple
+                        ? "border-[var(--border-subtle)]"
+                        : "border-white/15"
+                    }`}
+                  >
                     <div>
-                      <p className="text-[10px] font-semibold tracking-[0.16em] text-[#ead6b7] uppercase">
+                      <p
+                        className={`text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                          isWhitePurple
+                            ? "text-[var(--gold-eyebrow)]"
+                            : "text-[#ead6b7]"
+                        }`}
+                      >
                         {t("คำขอทักษะที่กำลังรอโหวต", "PENDING SKILL VOTES")}
                       </p>
-                      <h3 className="mt-0.5 text-base font-semibold text-white">
+                      <h3
+                        className={`mt-0.5 text-base font-semibold ${
+                          isWhitePurple
+                            ? "text-[var(--text-primary)]"
+                            : "text-white"
+                        }`}
+                      >
                         {t("ทักษะมาแรงจากเพื่อนในสาขา", "Trending Peer Requests")}
                       </h3>
                     </div>
-                    <span className="shrink-0 rounded-full border border-[#d8ba8e]/45 bg-[#d8ba8e]/15 px-2.5 py-1 text-[11px] font-semibold text-[#f5e7cf]">
+                    <span
+                      className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+                        isWhitePurple
+                          ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[#5b21b6]"
+                          : "border-[#d8ba8e]/45 bg-[#d8ba8e]/15 text-[#f5e7cf]"
+                      }`}
+                    >
                       {stats.pendingSkillRequestsCount}{" "}
                       {t("คำขอ", "pending")}
                     </span>
                   </div>
 
                   {pendingSkillRequests.length === 0 ? (
-                    <div className="my-5 rounded-2xl border border-dashed border-white/20 bg-white/5 p-4 text-xs leading-relaxed text-white/75">
+                    <div
+                      className={`my-5 rounded-2xl border border-dashed p-4 text-xs leading-relaxed ${
+                        isWhitePurple
+                          ? "border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]"
+                          : "border-white/20 bg-white/5 text-white/75"
+                      }`}
+                    >
                       {t(
                         "ยังไม่มีคำขอรอโหวตในขณะนี้ — เป็นคนแรกที่เสนอทักษะเฉพาะทางใหม่ได้เลย",
                         "No pending skill requests yet — be the first to propose a new CS topic!"
@@ -1067,14 +1186,30 @@ export default function HomeClient({
                         return (
                           <li
                             key={req.id}
-                            className="rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5 transition-colors hover:border-[#d8ba8e]/40"
+                            className={`rounded-xl border px-3.5 py-2.5 transition-colors ${
+                              isWhitePurple
+                                ? "border-[var(--border-subtle)] bg-[var(--bg-subtle)]/90 hover:border-[var(--border-strong)]"
+                                : "border-white/10 bg-white/[0.05] hover:border-[#d8ba8e]/40"
+                            }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-medium text-white">
+                                <p
+                                  className={`truncate text-sm font-medium ${
+                                    isWhitePurple
+                                      ? "text-[var(--text-primary)]"
+                                      : "text-white"
+                                  }`}
+                                >
                                   {req.displayName}
                                 </p>
-                                <p className="truncate text-[11px] text-white/65">
+                                <p
+                                  className={`truncate text-[11px] ${
+                                    isWhitePurple
+                                      ? "text-[var(--text-muted)]"
+                                      : "text-white/65"
+                                  }`}
+                                >
                                   {lang === "en"
                                     ? req.categoryName
                                     : req.nameTh ||
@@ -1085,7 +1220,11 @@ export default function HomeClient({
                               <span
                                 className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                                   ready
-                                    ? "bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-300/40"
+                                    ? isWhitePurple
+                                      ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
+                                      : "bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-300/40"
+                                    : isWhitePurple
+                                    ? "bg-[#f6ecdb] text-[#7c5620] ring-1 ring-[#d8ba8e]/65"
                                     : "bg-[#d8ba8e]/20 text-[#f5e7cf] ring-1 ring-[#d8ba8e]/40"
                                 }`}
                               >
@@ -1094,11 +1233,19 @@ export default function HomeClient({
                                 {t("โหวต", "votes")}
                               </span>
                             </div>
-                            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                            <div
+                              className={`mt-2 h-1.5 w-full overflow-hidden rounded-full ${
+                                isWhitePurple
+                                  ? "bg-[var(--border-subtle)]"
+                                  : "bg-white/10"
+                              }`}
+                            >
                               <div
                                 className={`h-full rounded-full ${
                                   ready
-                                    ? "bg-emerald-400"
+                                    ? "bg-emerald-500"
+                                    : isWhitePurple
+                                    ? "bg-gradient-to-r from-[#6d28d9] to-[#b89460]"
                                     : "bg-gradient-to-r from-[#d8ba8e] to-[#ead6b7]"
                                 }`}
                                 style={{ width: `${pct}%` }}
@@ -1110,8 +1257,20 @@ export default function HomeClient({
                     </ul>
                   )}
 
-                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
-                    <span className="text-xs text-white/75">
+                  <div
+                    className={`mt-5 flex items-center justify-between gap-3 border-t pt-4 ${
+                      isWhitePurple
+                        ? "border-[var(--border-subtle)]"
+                        : "border-white/15"
+                    }`}
+                  >
+                    <span
+                      className={`text-xs ${
+                        isWhitePurple
+                          ? "text-[var(--text-secondary)]"
+                          : "text-white/75"
+                      }`}
+                    >
                       {t(
                         "ร่วมโหวตหรือเสนอทักษะใหม่",
                         "Vote or propose a skill tag"
@@ -1151,13 +1310,21 @@ export default function HomeClient({
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090612]/95 via-[#0e091d]/40 to-[#090612]/35"
+                  className={`pointer-events-none absolute inset-0 ${
+                    isWhitePurple
+                      ? "bg-gradient-to-t from-[#faf8ff]/95 via-[#2e1065]/15 to-[#2e1065]/25"
+                      : "bg-gradient-to-t from-[#090612]/95 via-[#0e091d]/40 to-[#090612]/35"
+                  }`}
                 />
 
                 {/* Top-Left Crisp White Pill */}
                 <div className="relative z-10 flex items-center justify-between p-5">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#1a1228] uppercase shadow-sm">
-                    <MapPin className="h-3 w-3 text-[#8c6732]" />
+                    <MapPin
+                      className={`h-3 w-3 ${
+                        isWhitePurple ? "text-[#6d28d9]" : "text-[#8c6732]"
+                      }`}
+                    />
                     <span>
                       {t(activeSpot.modeTagTh, activeSpot.modeTagEn)}
                     </span>
@@ -1165,22 +1332,64 @@ export default function HomeClient({
                 </div>
 
                 {/* Bottom Overlay Details + Circular Gold Arrow */}
-                <div className="relative z-10 p-6 text-[#ffffff]">
-                  <p className="text-[11px] font-semibold tracking-[0.12em] text-[#ead6b7] uppercase">
+                <div
+                  className={`relative z-10 ${
+                    isWhitePurple
+                      ? "m-3 rounded-[1.5rem] border border-[var(--border-strong)] bg-white/94 p-5 text-[var(--text-primary)] shadow-lg backdrop-blur-md"
+                      : "p-6 text-[#ffffff]"
+                  }`}
+                >
+                  <p
+                    className={`text-[11px] font-semibold tracking-[0.12em] uppercase ${
+                      isWhitePurple
+                        ? "text-[var(--gold-eyebrow)]"
+                        : "text-[#ead6b7]"
+                    }`}
+                  >
                     {t(activeSpot.hoursTh, activeSpot.hoursEn)}
                   </p>
-                  <h3 className="mt-1.5 text-2xl font-semibold leading-snug text-white">
+                  <h3
+                    className={`mt-1.5 text-2xl font-semibold leading-snug ${
+                      isWhitePurple
+                        ? "text-[var(--text-primary)]"
+                        : "text-white"
+                    }`}
+                  >
                     {t(activeSpot.labelTh, activeSpot.labelEn)}
                   </h3>
-                  <p className="mt-1 text-xs font-medium text-white/80">
+                  <p
+                    className={`mt-1 text-xs font-medium ${
+                      isWhitePurple
+                        ? "text-[#5b21b6]"
+                        : "text-white/80"
+                    }`}
+                  >
                     {t(activeSpot.locationTh, activeSpot.locationEn)}
                   </p>
-                  <p className="mt-3 text-xs leading-relaxed text-white/75">
+                  <p
+                    className={`mt-3 text-xs leading-relaxed ${
+                      isWhitePurple
+                        ? "text-[var(--text-secondary)]"
+                        : "text-white/75"
+                    }`}
+                  >
                     {t(activeSpot.descTh, activeSpot.descEn)}
                   </p>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-white/15 pt-4">
-                    <span className="text-xs font-medium text-white/85">
+                  <div
+                    className={`mt-5 flex items-center justify-between border-t pt-4 ${
+                      isWhitePurple
+                        ? "border-[var(--border-subtle)]"
+                        : "border-white/15"
+                    }`}
+                  >
+                    <span
+                      className={`text-xs font-medium ${
+                        isWhitePurple
+                          ? "text-[var(--text-primary)]"
+                          : "text-white/85"
+                      }`}
+                    >
                       {activeSpot.modeParam === "ONLINE"
                         ? t("ค้นหาผู้สอนออนไลน์", "Browse Online Mentors")
                         : t("ค้นหาผู้สอนในวิทยาเขต", "Browse On-Site Mentors")}
@@ -1405,7 +1614,11 @@ export default function HomeClient({
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-tr from-[#0d081c]/92 via-[#221245]/72 to-[#130d24]/55"
+                        className={`absolute inset-0 ${
+                          isWhitePurple
+                            ? "bg-gradient-to-tr from-[#2e1065]/75 via-[#5b21b6]/45 to-[#ede9fe]/25"
+                            : "bg-gradient-to-tr from-[#0d081c]/92 via-[#221245]/72 to-[#130d24]/55"
+                        }`}
                       />
 
                       {/* Top-Left Uppercase White Trust-Tier Pill */}
@@ -1424,8 +1637,18 @@ export default function HomeClient({
 
                       {/* Top-Right Verified Score Chip */}
                       <div className="absolute right-4 top-4 z-10">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#d8ba8e]/45 bg-[#120c22]/80 px-2.5 py-1 text-[11px] font-semibold text-[#f5e7cf] backdrop-blur-md">
-                          <Sparkles className="h-3 w-3 text-[#ead6b7]" />
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md ${
+                            isWhitePurple
+                              ? "border-white/75 bg-white/92 text-[#4c1d95] shadow-sm"
+                              : "border-[#d8ba8e]/45 bg-[#120c22]/80 text-[#f5e7cf]"
+                          }`}
+                        >
+                          <Sparkles
+                            className={`h-3 w-3 ${
+                              isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                            }`}
+                          />
                           <span>
                             {primarySkill?.isVerified &&
                             primarySkill.verifiedScore !== null
@@ -1437,10 +1660,22 @@ export default function HomeClient({
 
                       {/* Bottom-Left Monogram & Availability Preview */}
                       <div className="absolute bottom-4 left-4 right-4 z-10 flex items-end justify-between gap-3">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#d8ba8e]/50 bg-[#140d29]/85 text-base font-bold text-[#f5e7cf] shadow-lg backdrop-blur-md">
+                        <div
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-base font-bold shadow-lg backdrop-blur-md ${
+                            isWhitePurple
+                              ? "border-[#d8ba8e]/75 bg-white/95 text-[#4c1d95]"
+                              : "border-[#d8ba8e]/50 bg-[#140d29]/85 text-[#f5e7cf]"
+                          }`}
+                        >
                           {getInitial(mentor.displayName)}
                         </div>
-                        <span className="truncate rounded-full border border-white/15 bg-[#0e091c]/70 px-3 py-1 text-[11px] text-white/85 backdrop-blur-sm">
+                        <span
+                          className={`truncate rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-sm ${
+                            isWhitePurple
+                              ? "border-white/75 bg-white/92 text-[#1e1338] shadow-sm"
+                              : "border-white/15 bg-[#0e091c]/70 text-white/85"
+                          }`}
+                        >
                           {mentor.slots.length}{" "}
                           {t("ช่วงเวลาว่าง", "open slots")}
                         </span>
@@ -1623,7 +1858,11 @@ export default function HomeClient({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090612]/90 via-[#0e091f]/40 to-[#090612]/45"
+            className={`pointer-events-none absolute inset-0 ${
+              isWhitePurple
+                ? "bg-gradient-to-t from-[#faf8ff]/68 via-[#5b21b6]/20 to-[#2e1065]/30"
+                : "bg-gradient-to-t from-[#090612]/90 via-[#0e091f]/40 to-[#090612]/45"
+            }`}
           />
 
           {/* 5 Interactive Circular Hotspot Icon Pins (Desktop Spatial Canvas) */}
@@ -1647,7 +1886,7 @@ export default function HomeClient({
                     className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xl transition-all ${
                       active
                         ? "bg-gradient-to-br from-[#d8ba8e] to-[#ead6b7] text-[#1a1228] ring-4 ring-[#d8ba8e]/45"
-                        : "bg-[#ffffff] text-[#1a1228] ring-4 ring-white/25 hover:ring-[#ead6b7]/50"
+                        : "bg-[#ffffff] text-[#1a1228] ring-4 ring-white/35 hover:ring-[#ead6b7]/60"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -1655,7 +1894,11 @@ export default function HomeClient({
                   <span
                     className={`mt-2 block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] uppercase backdrop-blur-md transition-all ${
                       active
-                        ? "bg-[#120c22]/90 text-[#ead6b7] ring-1 ring-[#d8ba8e]/50"
+                        ? isWhitePurple
+                          ? "bg-[#5b21b6] text-white shadow-md ring-1 ring-white/60"
+                          : "bg-[#120c22]/90 text-[#ead6b7] ring-1 ring-[#d8ba8e]/50"
+                        : isWhitePurple
+                        ? "bg-white/92 text-[#1e1338] shadow-sm ring-1 ring-[#c9b5f5]/70"
                         : "bg-[#120c22]/70 text-white/90"
                     }`}
                   >
@@ -1668,28 +1911,62 @@ export default function HomeClient({
 
           {/* Adjacent Floating Popover Card (Updates Live on Pin Click) */}
           <div className="pointer-events-none relative z-30 flex min-h-[460px] flex-col justify-end p-5 sm:p-8 lg:ml-auto lg:min-h-[540px] lg:max-w-lg">
-            <div className="pointer-events-auto rounded-[1.5rem] border border-white/15 bg-[#0f0a1f]/88 p-6 text-[#ffffff] shadow-2xl backdrop-blur-xl">
+            <div
+              className={`pointer-events-auto rounded-[1.5rem] border p-6 shadow-2xl backdrop-blur-xl ${
+                isWhitePurple
+                  ? "border-[var(--border-strong)] bg-white/95 text-[var(--text-primary)]"
+                  : "border-white/15 bg-[#0f0a1f]/88 text-[#ffffff]"
+              }`}
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] text-[#ead6b7] uppercase">
+                <span
+                  className={`inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] uppercase ${
+                    isWhitePurple
+                      ? "text-[var(--gold-eyebrow)]"
+                      : "text-[#ead6b7]"
+                  }`}
+                >
                   <activeHotspot.icon className="h-3.5 w-3.5" />
                   <span>
                     {activeHotspot.step} / 05 •{" "}
                     {t(activeHotspot.badgeTh, activeHotspot.badgeEn)}
                   </span>
                 </span>
-                <span className="rounded-full border border-[#d8ba8e]/40 bg-[#d8ba8e]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#f5e7cf]">
+                <span
+                  className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
+                    isWhitePurple
+                      ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[#5b21b6]"
+                      : "border-[#d8ba8e]/40 bg-[#d8ba8e]/15 text-[#f5e7cf]"
+                  }`}
+                >
                   {t(activeHotspot.metricTh, activeHotspot.metricEn)}
                 </span>
               </div>
 
-              <h3 className="mt-3 text-xl font-semibold leading-snug text-white">
+              <h3
+                className={`mt-3 text-xl font-semibold leading-snug ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                }`}
+              >
                 {t(activeHotspot.titleTh, activeHotspot.titleEn)}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-white/80 sm:text-sm">
+              <p
+                className={`mt-2 text-xs leading-relaxed sm:text-sm ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/80"
+                }`}
+              >
                 {t(activeHotspot.descTh, activeHotspot.descEn)}
               </p>
 
-              <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/15 pt-4">
+              <div
+                className={`mt-5 flex items-center justify-between gap-3 border-t pt-4 ${
+                  isWhitePurple
+                    ? "border-[var(--border-subtle)]"
+                    : "border-white/15"
+                }`}
+              >
                 <div className="flex items-center gap-1.5">
                   {hotspots.map((dot) => (
                     <button
@@ -1699,7 +1976,11 @@ export default function HomeClient({
                       aria-label={`${dot.step} ${dot.badgeEn}`}
                       className={`h-2 rounded-full transition-all ${
                         dot.id === activeHotspot.id
-                          ? "w-6 bg-[#ead6b7]"
+                          ? isWhitePurple
+                            ? "w-6 bg-[#6d28d9]"
+                            : "w-6 bg-[#ead6b7]"
+                          : isWhitePurple
+                          ? "w-2 bg-[var(--border-strong)] hover:bg-[#7c3aed]"
                           : "w-2 bg-white/30 hover:bg-white/60"
                       }`}
                     />
@@ -1708,7 +1989,11 @@ export default function HomeClient({
 
                 <Link
                   href={activeHotspot.href}
-                  className="group inline-flex items-center gap-2.5 text-xs font-semibold text-[#f5e7cf] hover:text-white"
+                  className={`group inline-flex items-center gap-2.5 text-xs font-semibold ${
+                    isWhitePurple
+                      ? "text-[#5b21b6] hover:text-[#4c1d95]"
+                      : "text-[#f5e7cf] hover:text-white"
+                  }`}
                 >
                   <span>{t(activeHotspot.ctaTh, activeHotspot.ctaEn)}</span>
                   <span className="rmutp-circle-arrow inline-flex items-center justify-center">
@@ -1975,7 +2260,7 @@ export default function HomeClient({
           <div className="rmutp-card-3d flex flex-col justify-between rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-300/40 bg-emerald-500/10 text-emerald-500">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-700">
                   <ShieldCheck className="h-5 w-5" />
                 </span>
                 <span className="text-[10px] font-bold tracking-[0.14em] text-[var(--text-muted)] uppercase">
@@ -1993,10 +2278,10 @@ export default function HomeClient({
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] pt-4">
-              <span className="rounded-full border border-emerald-300/40 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-500">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
                 PEER-PROVEN
               </span>
-              <span className="rounded-full border border-teal-300/40 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-teal-500">
+              <span className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-[10px] font-semibold text-teal-700">
                 QUIZ-VERIFIED
               </span>
               <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text-primary)]">
@@ -2076,8 +2361,12 @@ export default function HomeClient({
       {/* =====================================================================
           BAND 8: PRE-FOOTER FULL-BLEED TWILIGHT CTA BANNER
          ===================================================================== */}
-      <section className="relative flex min-h-[430px] w-full items-center overflow-hidden sm:min-h-[470px]">
-        {/* Background Twilight Lounge Photo + Moody Bottom-Left Dark Scrim */}
+      <section
+        className={`relative flex min-h-[430px] w-full items-center overflow-hidden sm:min-h-[470px] ${
+          isWhitePurple ? "border-t border-[var(--border-subtle)]" : ""
+        }`}
+      >
+        {/* Background Twilight Lounge Photo + Theme-Aware Scrim */}
         <img
           src="/images/twilight-lounge.jpg"
           alt=""
@@ -2086,7 +2375,11 @@ export default function HomeClient({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#080511]/95 via-[#130b26]/78 to-[#0b0718]/45"
+          className={`pointer-events-none absolute inset-0 ${
+            isWhitePurple
+              ? "bg-gradient-to-tr from-[#faf8ff]/96 via-[#f3ecff]/88 to-[#ede6fe]/75"
+              : "bg-gradient-to-tr from-[#080511]/95 via-[#130b26]/78 to-[#0b0718]/45"
+          }`}
         />
         <div
           aria-hidden="true"
@@ -2095,10 +2388,16 @@ export default function HomeClient({
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-            {/* Left: Large Two-Weight White Headline */}
+            {/* Left: Large Two-Weight Headline */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] text-[#ead6b7] uppercase">
-                <Snowflake className="h-3.5 w-3.5" />
+              <div
+                className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${
+                  isWhitePurple
+                    ? "text-[var(--gold-eyebrow)]"
+                    : "text-[#ead6b7]"
+                }`}
+              >
+                <GraduationCap className="h-3.5 w-3.5" />
                 <span>
                   {t(
                     `${BRAND_NAME} • คณะวิทยาศาสตร์และเทคโนโลยี มทร.พระนคร`,
@@ -2106,11 +2405,23 @@ export default function HomeClient({
                   )}
                 </span>
               </div>
-              <h2 className="mt-4 text-3xl leading-[1.15] tracking-tight text-[#ffffff] sm:text-5xl">
-                <span className="block font-light text-white/95">
+              <h2
+                className={`mt-4 text-3xl leading-[1.15] tracking-tight sm:text-5xl ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                }`}
+              >
+                <span
+                  className={`block font-light ${
+                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                  }`}
+                >
                   {t("พร้อมแลกเปลี่ยน", "Ready to exchange")}
                 </span>
-                <span className="mt-1 block font-semibold text-[#ffffff]">
+                <span
+                  className={`mt-1 block font-semibold ${
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  }`}
+                >
                   {t("ความรู้หรือยัง?", "skills with RMUTP peers?")}
                 </span>
               </h2>
@@ -2118,7 +2429,13 @@ export default function HomeClient({
 
             {/* Mid-Right: Concise Subcopy & Gold CTA */}
             <div className="lg:col-span-5">
-              <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+              <p
+                className={`text-sm leading-relaxed sm:text-base ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/80"
+                }`}
+              >
                 {t(
                   "เริ่มต้นด้วยอีเมล @mail.rmutp.ac.th หรือ @rmutp.ac.th ยืนยันสกิลแรกของคุณ หรือจับคู่พี่ติวเตอร์ที่ว่างตรงกันได้ทันทีในไม่กี่นาที",
                   "Sign in with your @mail.rmutp.ac.th or @rmutp.ac.th email to verify your first skill badge or match with a compatible CS mentor tonight."
@@ -2143,7 +2460,11 @@ export default function HomeClient({
 
                 <Link
                   href={isLoggedIn ? "/quiz" : "/match"}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-[#120c22]/55 px-6 py-3.5 text-xs font-semibold tracking-[0.08em] text-[#ffffff] uppercase backdrop-blur-md transition-colors hover:border-[#ead6b7] hover:bg-[#120c22]/80"
+                  className={`inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase backdrop-blur-md transition-colors ${
+                    isWhitePurple
+                      ? "border-[var(--border-strong)] bg-white/90 text-[#4c1d95] shadow-sm hover:border-[#6d28d9] hover:bg-white"
+                      : "border-white/30 bg-[#120c22]/55 text-[#ffffff] hover:border-[#ead6b7] hover:bg-[#120c22]/80"
+                  }`}
                 >
                   <span>
                     {isLoggedIn

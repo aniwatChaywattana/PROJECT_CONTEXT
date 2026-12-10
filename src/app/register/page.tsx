@@ -7,12 +7,12 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  GraduationCap,
   KeyRound,
   Lock,
   Mail,
   RefreshCw,
   ShieldCheck,
-  Snowflake,
   Sparkles,
   User as UserIcon,
   UserPlus,
@@ -22,7 +22,8 @@ import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { t } = usePreferences();
+  const { theme, t } = usePreferences();
+  const isWhitePurple = theme === "white-purple";
 
   const [step, setStep] = useState<"register" | "verify" | "done">("register");
 
@@ -254,79 +255,153 @@ export default function RegisterPage() {
 
   return (
     <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-      {/* Ambient Purple & Champagne-Gold Festive Backdrop Glow */}
+      {/* Ambient Purple & Champagne-Gold Backdrop Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 top-8 h-72 w-72 rounded-full bg-violet-500/20 blur-3xl"
+        className={`pointer-events-none absolute -left-20 top-8 h-72 w-72 rounded-full blur-3xl ${
+          isWhitePurple ? "bg-violet-400/14" : "bg-violet-500/20"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-8 top-0 h-48 w-48 rounded-full bg-amber-300/14 blur-3xl"
+        className={`pointer-events-none absolute right-8 top-0 h-48 w-48 rounded-full blur-3xl ${
+          isWhitePurple ? "bg-amber-300/10" : "bg-amber-300/14"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 bottom-6 h-64 w-64 rounded-full bg-fuchsia-500/15 blur-3xl"
+        className={`pointer-events-none absolute -right-16 bottom-6 h-64 w-64 rounded-full blur-3xl ${
+          isWhitePurple ? "bg-fuchsia-400/10" : "bg-fuchsia-500/15"
+        }`}
       />
 
-      {/* Editorial Split Card: Atmospheric Twilight Lounge Panel + Registration Form */}
-      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] ring-1 ring-[#d8ba8e]/25 backdrop-blur-xl lg:grid lg:grid-cols-12">
-        {/* Atmospheric Dark-Scrimmed Editorial Panel (/images/twilight-lounge.jpg) */}
-        <div className="relative min-h-[220px] overflow-hidden lg:col-span-5 lg:min-h-full">
+      {/* Editorial Split Card: Atmospheric Lounge Panel + Registration Form */}
+      <div
+        className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] backdrop-blur-xl lg:grid lg:grid-cols-12 ${
+          isWhitePurple ? "ring-1 ring-[#b89460]/30" : "ring-1 ring-[#d8ba8e]/25"
+        }`}
+      >
+        {/* Atmospheric Editorial Panel (/images/twilight-lounge.jpg) */}
+        <div
+          className={`relative min-h-[220px] overflow-hidden lg:col-span-5 lg:min-h-full ${
+            isWhitePurple
+              ? "border-b border-[var(--border-subtle)] lg:border-b-0 lg:border-r"
+              : ""
+          }`}
+        >
           <img
             src="/images/twilight-lounge.jpg"
-            alt="RMUTP Innovation Lounge at Twilight"
+            alt="RMUTP Innovation Lounge"
             className="absolute inset-0 h-full w-full object-cover"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#09090f]/95 via-[#131122]/65 to-[#09090f]/40"
+            className={`absolute inset-0 ${
+              isWhitePurple
+                ? "bg-gradient-to-t from-[#faf8ff]/96 via-[#f3ecff]/85 to-[#faf8ff]/72"
+                : "bg-gradient-to-t from-[#09090f]/95 via-[#131122]/65 to-[#09090f]/40"
+            }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-[#d8ba8e] to-emerald-500"
+            className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
+              isWhitePurple
+                ? "from-[#6d28d9] via-[#b89460] to-[#7c3aed]"
+                : "from-violet-500 via-[#d8ba8e] to-emerald-500"
+            }`}
           />
 
           <div className="relative flex h-full flex-col justify-between p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/65 bg-black/45 px-3 py-1 text-[11px] font-bold text-[#f3e3c6] shadow-sm backdrop-blur-md">
-                <Snowflake className="h-3.5 w-3.5 text-[#ead6b7]" />
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-[var(--border-strong)] bg-white/92 text-[#4c1d95]"
+                    : "border-[#d8ba8e]/65 bg-black/45 text-[#f3e3c6]"
+                }`}
+              >
+                <GraduationCap
+                  className={`h-3.5 w-3.5 ${
+                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                  }`}
+                />
                 <span>
-                  {t("เทศกาลคริสต์มาส มทร.พระนคร", "RMUTP Christmas Edition")}
+                  {t("วิทยาการคอมพิวเตอร์ มทร.พระนคร", "RMUTP Computer Science")}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-black/35 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
+                  isWhitePurple
+                    ? "border-emerald-200 bg-white/92 text-emerald-700"
+                    : "border-emerald-400/40 bg-black/35 text-emerald-300"
+                }`}
+              >
                 <KeyRound className="h-3.5 w-3.5" />
                 <span>{t("ยืนยันรหัส 6 หลักทันที", "Instant 6-Digit Verify")}</span>
               </span>
             </div>
 
             <div className="mt-8 lg:mt-0">
-              <div className="rmutp-eyebrow !text-[#ead6b7]">
+              <div
+                className={`rmutp-eyebrow ${
+                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                }`}
+              >
                 {t(
                   "RAJAMANGALA UNIVERSITY • PEER EXCHANGE",
                   "RAJAMANGALA UNIVERSITY • PEER EXCHANGE"
                 )}
               </div>
-              <h2 className="mt-2.5 text-2xl leading-snug tracking-tight text-white sm:text-3xl">
+              <h2
+                className={`mt-2.5 text-2xl leading-snug tracking-tight sm:text-3xl ${
+                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                }`}
+              >
                 <span className="font-light">
                   {t("เริ่มต้นเส้นทาง ", "Begin Your ")}
                 </span>
-                <span className="font-semibold">
+                <span
+                  className={`font-semibold ${
+                    isWhitePurple ? "text-[#5b21b6]" : ""
+                  }`}
+                >
                   {t("การแลกเปลี่ยนทักษะ", "Skill Exchange Journey")}
                 </span>
               </h2>
-              <p className="mt-2 text-xs leading-relaxed text-white/80">
+              <p
+                className={`mt-2 text-xs leading-relaxed ${
+                  isWhitePurple
+                    ? "text-[var(--text-secondary)]"
+                    : "text-white/80"
+                }`}
+              >
                 {t(
                   "สมัครด้วยอีเมล @mail.rmutp.ac.th หรือ @rmutp.ac.th ยืนยันตัวตนด้วยรหัส 6 หลักได้ทันที แล้วเริ่มเลือกทักษะที่อยากสอนและอยากเรียน",
                   "Register with @mail.rmutp.ac.th or @rmutp.ac.th, verify instantly with a 6-digit code, and set up your teach & learn skills."
                 )}
               </p>
 
-              <div className="my-4 h-px w-full bg-white/15" />
+              <div
+                className={`my-4 h-px w-full ${
+                  isWhitePurple ? "bg-[var(--border-subtle)]" : "bg-white/15"
+                }`}
+              />
 
-              <div className="space-y-2.5 text-xs text-white/85">
+              <div
+                className={`space-y-2.5 text-xs ${
+                  isWhitePurple
+                    ? "text-[var(--text-primary)]"
+                    : "text-white/85"
+                }`}
+              >
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[10px] font-bold text-[#ead6b7]">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
+                      isWhitePurple
+                        ? "border-[var(--border-strong)] bg-white/92 text-[#5b21b6] shadow-xs"
+                        : "border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[#ead6b7]"
+                    }`}
+                  >
                     01
                   </span>
                   <span>
@@ -337,7 +412,13 @@ export default function RegisterPage() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[10px] font-bold text-[#ead6b7]">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
+                      isWhitePurple
+                        ? "border-[var(--border-strong)] bg-white/92 text-[#5b21b6] shadow-xs"
+                        : "border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[#ead6b7]"
+                    }`}
+                  >
                     02
                   </span>
                   <span>
@@ -348,7 +429,13 @@ export default function RegisterPage() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[10px] font-bold text-[#ead6b7]">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
+                      isWhitePurple
+                        ? "border-[var(--border-strong)] bg-white/92 text-[#5b21b6] shadow-xs"
+                        : "border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[#ead6b7]"
+                    }`}
+                  >
                     03
                   </span>
                   <span>
@@ -365,13 +452,6 @@ export default function RegisterPage() {
 
         {/* Right Column: Crest Header + Stepper + Registration / 6-Digit Verify Form */}
         <div className="relative p-6 sm:p-8 lg:col-span-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-5 top-5 opacity-25"
-          >
-            <Snowflake className="h-5 w-5 text-amber-400" />
-          </div>
-
           <div className="flex items-center gap-4">
             <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-md shadow-violet-950/15 ring-2 ring-[#d8ba8e]/70">
               <img
@@ -379,12 +459,6 @@ export default function RegisterPage() {
                 alt="RMUTP University Logo"
                 className="h-full w-full rounded-xl object-contain"
               />
-              <span
-                aria-hidden="true"
-                className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-300 bg-[var(--bg-surface)] text-amber-600 shadow-xs"
-              >
-                <Snowflake className="h-3 w-3" />
-              </span>
             </div>
             <div>
               <div className="rmutp-eyebrow">

@@ -79,6 +79,7 @@
   color-scheme: dark;
 }
 
+:root[data-theme="white-purple"],
 [data-theme="white-purple"] {
   --bg-page: #faf8ff;
   --bg-page-glow: radial-gradient(
@@ -153,7 +154,7 @@
   --pill-search-shadow: 0 20px 48px -14px rgba(45, 22, 92, 0.18),
     0 4px 14px -4px rgba(184, 148, 96, 0.16);
   --band-alt-bg: #f5f2fc;
-  --nav-scrolled-bg: rgba(255, 255, 255, 0.96);
+  --nav-scrolled-bg: #ffffff;
   color-scheme: light;
 }
 
@@ -810,105 +811,9 @@ body {
 }
 
 /* ============================================================================
-   Rajamangala University Christmas Theme, Falling Snow & Royal Crest Frame
-   Refined royal purple + champagne gold + holly emerald + icy frost accents.
+   Rajamangala University Official Royal Crest Frame
+   Refined royal purple + champagne gold framing in both themes.
    ============================================================================ */
-
-@keyframes snowFall {
-  0% {
-    transform: translate3d(0, -10vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  8% {
-    opacity: var(--snow-opacity, 0.85);
-  }
-  25% {
-    transform: translate3d(calc(var(--snow-drift, 18px) * 0.55), 22vh, 0)
-      rotate(calc(var(--snow-spin, 180deg) * 0.25));
-  }
-  50% {
-    transform: translate3d(calc(var(--snow-drift, 18px) * -0.35), 52vh, 0)
-      rotate(calc(var(--snow-spin, 180deg) * 0.52));
-  }
-  75% {
-    transform: translate3d(calc(var(--snow-drift, 18px) * 0.8), 80vh, 0)
-      rotate(calc(var(--snow-spin, 180deg) * 0.78));
-  }
-  91% {
-    opacity: var(--snow-opacity, 0.85);
-  }
-  100% {
-    transform: translate3d(var(--snow-drift, 18px), 108vh, 0)
-      rotate(var(--snow-spin, 180deg));
-    opacity: 0;
-  }
-}
-
-@keyframes fairyTwinkle {
-  0%,
-  100% {
-    opacity: 0.38;
-    transform: scale(0.84);
-    filter: brightness(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.16);
-    filter: brightness(1.22);
-  }
-}
-
-.rmutp-snowflake {
-  position: absolute;
-  top: -16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  will-change: transform, opacity;
-  animation-name: snowFall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-/* Refined thin festive fairy-light hairline for the top of the navbar */
-.rmutp-festive-garland {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(139, 92, 246, 0.72) 14%,
-    rgba(251, 191, 36, 0.82) 32%,
-    rgba(52, 211, 153, 0.72) 50%,
-    rgba(224, 231, 255, 0.85) 68%,
-    rgba(251, 191, 36, 0.82) 84%,
-    rgba(139, 92, 246, 0.72) 94%,
-    transparent 100%
-  );
-  box-shadow: 0 1px 10px rgba(251, 191, 36, 0.22),
-    0 1px 14px rgba(139, 92, 246, 0.28);
-}
-
-[data-theme="white-purple"] .rmutp-festive-garland {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(109, 40, 217, 0.65) 14%,
-    rgba(217, 119, 6, 0.72) 32%,
-    rgba(5, 150, 105, 0.62) 50%,
-    rgba(124, 58, 237, 0.7) 68%,
-    rgba(217, 119, 6, 0.72) 84%,
-    rgba(109, 40, 217, 0.65) 94%,
-    transparent 100%
-  );
-  box-shadow: 0 1px 8px rgba(109, 40, 217, 0.16),
-    0 1px 8px rgba(217, 119, 6, 0.14);
-}
-
-.rmutp-fairy-bulb {
-  animation-name: fairyTwinkle;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
 
 /* Dignified white university crest frame that stays crisp white in both themes */
 .rmutp-crest-frame,
@@ -1127,15 +1032,8 @@ hr.rmutp-hairline {
   .rmutp-float-delayed,
   .rmutp-banner-pop,
   .rmutp-fade-up,
-  .rmutp-pulse-glow,
-  .rmutp-snowflake,
-  .rmutp-fairy-bulb,
-  .rmutp-festive-garland {
+  .rmutp-pulse-glow {
     animation: none !important;
-  }
-
-  .rmutp-snowfall-layer {
-    display: none !important;
   }
 
   .rmutp-card-3d,
