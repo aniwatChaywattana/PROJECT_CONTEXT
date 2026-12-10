@@ -36,7 +36,7 @@ export interface HeroBgSlide {
   gridTintLight: string;
 }
 
-export const HERO_SLIDE_INTERVAL_MS = 5500;
+export const HERO_SLIDE_INTERVAL_MS = 4500;
 
 export const HERO_BG_SLIDES: HeroBgSlide[] = [
   {

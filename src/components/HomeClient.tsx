@@ -10,8 +10,6 @@ import {
   Building2,
   CalendarCheck2,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   FolderGit2,
   GraduationCap,
@@ -21,8 +19,6 @@ import {
   MapPin,
   MessageSquareText,
   Monitor,
-  Pause,
-  Play,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -283,36 +279,16 @@ export default function HomeClient({
   const { lang, theme, t } = usePreferences();
   const isWhitePurple = theme === "white-purple";
 
-  // Band 1: Dynamic Hero Background Slideshow state
+  // Band 1: Automatic Ambient Hero Background Slideshow (no manual controls shown)
   const [activeHeroSlide, setActiveHeroSlide] = useState<number>(0);
-  const [isHeroAutoPlay, setIsHeroAutoPlay] = useState<boolean>(true);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setIsHeroAutoPlay(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isHeroAutoPlay || HERO_BG_SLIDES.length <= 1) return;
+    if (HERO_BG_SLIDES.length <= 1) return;
     const timer = window.setInterval(() => {
       setActiveHeroSlide((prev) => (prev + 1) % HERO_BG_SLIDES.length);
     }, HERO_SLIDE_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [isHeroAutoPlay]);
-
-  const currentHeroSlide = HERO_BG_SLIDES[activeHeroSlide] ?? HERO_BG_SLIDES[0];
-
-  const handlePrevHeroSlide = () => {
-    setActiveHeroSlide(
-      (prev) => (prev - 1 + HERO_BG_SLIDES.length) % HERO_BG_SLIDES.length
-    );
-  };
-
-  const handleNextHeroSlide = () => {
-    setActiveHeroSlide((prev) => (prev + 1) % HERO_BG_SLIDES.length);
-  };
+  }, []);
 
   // Band 1: Hero Floating Pill Search state (live Levenshtein fuzzy search)
   const [skillQuery, setSkillQuery] = useState<string>("");
@@ -1074,128 +1050,6 @@ export default function HomeClient({
               </span>
             </div>
           </form>
-
-          {/* Interactive Hero Background Switcher Control */}
-          <div className="mt-10 flex justify-center">
-            <div
-              role="region"
-              aria-label={t(
-                "ตัวเปลี่ยนพื้นหลังส่วนหัวหน้าแรก",
-                "Hero background switcher"
-              )}
-              className={`inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border px-2.5 py-1.5 backdrop-blur-md transition-colors ${
-                isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/88 text-[var(--text-primary)] shadow-sm"
-                  : "border-white/15 bg-[#120c22]/70 text-white/90 shadow-lg"
-              }`}
-            >
-              <button
-                type="button"
-                onClick={handlePrevHeroSlide}
-                aria-label={t("พื้นหลังก่อนหน้า", "Previous background")}
-                className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                  isWhitePurple
-                    ? "text-[#4c3d6b] hover:bg-[#f3effe] hover:text-[#4c1d95]"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-
-              <div className="flex items-center gap-1 px-1">
-                {HERO_BG_SLIDES.map((slide, idx) => {
-                  const isActive = idx === activeHeroSlide;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      onClick={() => setActiveHeroSlide(idx)}
-                      aria-label={t(
-                        `เปลี่ยนพื้นหลังเป็น ${slide.labelTh}`,
-                        `Switch background to ${slide.labelEn}`
-                      )}
-                      aria-pressed={isActive}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-300 ${
-                        isActive
-                          ? isWhitePurple
-                            ? "bg-[#6d28d9] text-white shadow-sm"
-                            : "bg-gradient-to-r from-[#d8ba8e] to-[#ead6b7] text-[#1a1228] shadow-sm"
-                          : isWhitePurple
-                          ? "text-[#6c5b8e] hover:bg-[#f3effe] hover:text-[#1e1338]"
-                          : "text-white/65 hover:bg-white/10 hover:text-white"
-                      }`}
-                    >
-                      <span className="font-mono text-[10px]">
-                        {slide.indexLabel}
-                      </span>
-                      {isActive && (
-                        <span className="hidden sm:inline">
-                          {t(slide.labelTh, slide.labelEn)}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNextHeroSlide}
-                aria-label={t("พื้นหลังถัดไป", "Next background")}
-                className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-                  isWhitePurple
-                    ? "text-[#4c3d6b] hover:bg-[#f3effe] hover:text-[#4c1d95]"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-
-              <span
-                aria-hidden="true"
-                className={`mx-0.5 h-3.5 w-px ${
-                  isWhitePurple ? "bg-[var(--border-subtle)]" : "bg-white/20"
-                }`}
-              />
-
-              <button
-                type="button"
-                onClick={() => setIsHeroAutoPlay((prev) => !prev)}
-                aria-label={
-                  isHeroAutoPlay
-                    ? t("หยุดเปลี่ยนพื้นหลังอัตโนมัติ", "Pause auto-switching")
-                    : t("เล่นเปลี่ยนพื้นหลังอัตโนมัติ", "Resume auto-switching")
-                }
-                title={
-                  isHeroAutoPlay
-                    ? t("หยุดสลับอัตโนมัติ", "Pause auto-switch")
-                    : t("สลับอัตโนมัติ", "Auto-switch")
-                }
-                className={`inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors ${
-                  isWhitePurple
-                    ? "text-[#5b21b6] hover:bg-[#f3effe]"
-                    : "text-[#ead6b7] hover:bg-white/10"
-                }`}
-              >
-                {isHeroAutoPlay ? (
-                  <Pause className="h-3 w-3" />
-                ) : (
-                  <Play className="h-3 w-3" />
-                )}
-                <span className="hidden md:inline">
-                  {isHeroAutoPlay
-                    ? t("สลับอัตโนมัติ", "AUTO")
-                    : t("หยุดชั่วคราว", "PAUSED")}
-                </span>
-              </button>
-            </div>
-          </div>
-          <span className="sr-only" aria-live="polite">
-            {t(
-              `พื้นหลังปัจจุบัน: ${currentHeroSlide.labelTh}`,
-              `Current background: ${currentHeroSlide.labelEn}`
-            )}
-          </span>
         </div>
       </section>
 
