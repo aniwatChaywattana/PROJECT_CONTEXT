@@ -77,17 +77,17 @@ const NAV_LINKS = [
 ];
 
 const FAIRY_BULBS = [
-  { darkColor: "#c084fc", lightColor: "#7c3aed", glow: "rgba(192, 132, 252, 0.75)", delay: "0s", duration: "2.8s" },
-  { darkColor: "#fbbf24", lightColor: "#d97706", glow: "rgba(251, 191, 36, 0.78)", delay: "0.45s", duration: "3.1s" },
-  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.72)", delay: "0.9s", duration: "2.9s" },
-  { darkColor: "#e0e7ff", lightColor: "#6366f1", glow: "rgba(167, 139, 250, 0.72)", delay: "1.35s", duration: "3.4s" },
-  { darkColor: "#fbbf24", lightColor: "#d97706", glow: "rgba(251, 191, 36, 0.78)", delay: "0.25s", duration: "2.7s" },
-  { darkColor: "#a855f7", lightColor: "#6d28d9", glow: "rgba(168, 85, 247, 0.75)", delay: "0.75s", duration: "3.2s" },
-  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.72)", delay: "1.15s", duration: "2.95s" },
-  { darkColor: "#fbbf24", lightColor: "#d97706", glow: "rgba(251, 191, 36, 0.78)", delay: "0.55s", duration: "3.3s" },
-  { darkColor: "#c084fc", lightColor: "#7c3aed", glow: "rgba(192, 132, 252, 0.75)", delay: "1.5s", duration: "2.85s" },
-  { darkColor: "#e0e7ff", lightColor: "#6366f1", glow: "rgba(167, 139, 250, 0.72)", delay: "0.35s", duration: "3.05s" },
-  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.72)", delay: "0.95s", duration: "3.25s" },
+  { darkColor: "#d8ba8e", lightColor: "#b89460", glow: "rgba(216, 186, 142, 0.72)", delay: "0s", duration: "2.8s" },
+  { darkColor: "#c084fc", lightColor: "#7c3aed", glow: "rgba(192, 132, 252, 0.72)", delay: "0.45s", duration: "3.1s" },
+  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.68)", delay: "0.9s", duration: "2.9s" },
+  { darkColor: "#ead6b7", lightColor: "#b89460", glow: "rgba(234, 214, 183, 0.72)", delay: "1.35s", duration: "3.4s" },
+  { darkColor: "#a855f7", lightColor: "#6d28d9", glow: "rgba(168, 85, 247, 0.72)", delay: "0.25s", duration: "2.7s" },
+  { darkColor: "#d8ba8e", lightColor: "#b89460", glow: "rgba(216, 186, 142, 0.75)", delay: "0.75s", duration: "3.2s" },
+  { darkColor: "#34d399", lightColor: "#059669", glow: "rgba(52, 211, 153, 0.68)", delay: "1.15s", duration: "2.95s" },
+  { darkColor: "#ead6b7", lightColor: "#b89460", glow: "rgba(234, 214, 183, 0.75)", delay: "0.55s", duration: "3.3s" },
+  { darkColor: "#c084fc", lightColor: "#7c3aed", glow: "rgba(192, 132, 252, 0.72)", delay: "1.5s", duration: "2.85s" },
+  { darkColor: "#e0e7ff", lightColor: "#6366f1", glow: "rgba(167, 139, 250, 0.68)", delay: "0.35s", duration: "3.05s" },
+  { darkColor: "#d8ba8e", lightColor: "#b89460", glow: "rgba(216, 186, 142, 0.72)", delay: "0.95s", duration: "3.25s" },
 ] as const;
 
 export default function Navbar() {
@@ -100,6 +100,11 @@ export default function Navbar() {
   const [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const isHome = pathname === "/";
+  const isOverlay = isHome && !scrolled;
+  const isGlassOverlay = isOverlay && !mobileOpen;
 
   const fetchMe = useCallback(async () => {
     try {
@@ -133,6 +138,17 @@ export default function Navbar() {
 
   useEffect(() => {
     setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 36);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [pathname]);
 
   const handleLogout = async () => {
@@ -174,26 +190,40 @@ export default function Navbar() {
     ? t("ปิดเอฟเฟกต์หิมะตก", "Turn off falling snow")
     : t("เปิดเอฟเฟกต์หิมะตก", "Turn on falling snow");
 
+  const brandParts = BRAND_NAME.split(" ");
+  const brandLead = brandParts[0] ?? "RMUTP";
+  const brandRest = brandParts.slice(1).join(" ");
+
+  const headerPositionClass = isHome ? "fixed top-0 inset-x-0" : "sticky top-0";
+  const headerSurfaceClass = isGlassOverlay
+    ? "border-b border-white/10 bg-gradient-to-b from-black/75 via-black/40 to-transparent text-white"
+    : "border-b border-[var(--border-subtle)] bg-[var(--nav-scrolled-bg)] text-[var(--text-primary)] backdrop-blur-xl";
+
   return (
     <header
-      className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-xl transition-colors"
-      style={{ boxShadow: "var(--nav-shadow)" }}
+      className={`${headerPositionClass} z-40 transition-all duration-300 ${headerSurfaceClass}`}
+      style={!isGlassOverlay ? { boxShadow: "var(--nav-shadow)" } : undefined}
     >
       {/* Delicate Rajamangala festive fairy-light string */}
       <div
         aria-hidden="true"
-        className="rmutp-festive-garland pointer-events-none absolute inset-x-0 top-0 h-[2px]"
+        className={`rmutp-festive-garland pointer-events-none absolute inset-x-0 top-0 h-[2px] transition-opacity duration-300 ${
+          isGlassOverlay ? "opacity-80" : "opacity-100"
+        }`}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[1px] mx-auto flex max-w-7xl items-center justify-around px-6 sm:px-12"
+        className={`pointer-events-none absolute inset-x-0 top-[1px] mx-auto flex max-w-7xl items-center justify-around px-6 transition-opacity duration-300 sm:px-12 ${
+          isGlassOverlay ? "opacity-75" : "opacity-95"
+        }`}
       >
         {FAIRY_BULBS.map((bulb, idx) => (
           <span
             key={idx}
             className="rmutp-fairy-bulb h-1.5 w-1.5 rounded-full"
             style={{
-              backgroundColor: isDarkTheme ? bulb.darkColor : bulb.lightColor,
+              backgroundColor:
+                isGlassOverlay || isDarkTheme ? bulb.darkColor : bulb.lightColor,
               boxShadow: `0 0 6px ${bulb.glow}`,
               animationDelay: bulb.delay,
               animationDuration: bulb.duration,
@@ -201,39 +231,154 @@ export default function Navbar() {
           />
         ))}
       </div>
-      {/* Bottom purple specular hairline */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-violet-500/55 to-transparent"
-      />
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+      {/* Bottom hairline accent when collapsed */}
+      {!isGlassOverlay && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/45 to-transparent"
+        />
+      )}
+
+      {/* Tier 1: Top Editorial Utility Strip (visible only in Home overlay state on desktop) */}
+      {isOverlay && (
+        <div className="hidden border-b border-white/12 lg:block">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-1.5 text-[11px] text-white/85">
+            {/* Left: RMUTP CS subtitle + Festive Christmas twinkle badge */}
+            <div className="flex items-center gap-3">
+              <span className="font-medium tracking-[0.06em] text-white/85">
+                {t(NAV_LABELS.brandSubtitle.th, NAV_LABELS.brandSubtitle.en)}
+              </span>
+              <span aria-hidden="true" className="h-3 w-px bg-white/20" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/35 bg-white/10 px-2.5 py-0.5 text-[10px] font-medium tracking-[0.05em] text-[#ead6b7] backdrop-blur-sm">
+                <Snowflake className="h-3 w-3 text-[#ead6b7]" />
+                <span>
+                  {t(
+                    "เทศกาลคริสต์มาส • RMUTP Winter Exchange",
+                    "Christmas Edition • RMUTP Winter Exchange"
+                  )}
+                </span>
+                <Sparkles className="h-2.5 w-2.5 text-violet-300" />
+              </span>
+            </div>
+
+            {/* Right: Quick Snow, Theme, and Language switches */}
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleSnow}
+                title={snowToggleTitle}
+                aria-label={snowToggleTitle}
+                aria-pressed={snowEnabled}
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  snowEnabled
+                    ? "border-[#d8ba8e]/45 bg-white/15 text-white hover:bg-white/20"
+                    : "border-white/15 bg-black/20 text-white/65 hover:border-white/30 hover:text-white"
+                }`}
+              >
+                <Snowflake
+                  className={`h-3 w-3 ${
+                    snowEnabled ? "text-[#ead6b7]" : "opacity-60"
+                  }`}
+                />
+                <span>{snowEnabled ? t("หิมะ ❄️", "Snow ❄️") : t("ปิดหิมะ", "Snow Off")}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={t(
+                  COMMON_LABELS.switchThemeTitle.th,
+                  COMMON_LABELS.switchThemeTitle.en
+                )}
+                aria-label={t(
+                  COMMON_LABELS.switchThemeTitle.th,
+                  COMMON_LABELS.switchThemeTitle.en
+                )}
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/90 transition-colors hover:border-[#d8ba8e]/45 hover:bg-white/20 hover:text-white"
+              >
+                {isDarkTheme ? (
+                  <Moon className="h-3 w-3 text-[#ead6b7]" />
+                ) : (
+                  <Sun className="h-3 w-3 text-[#ead6b7]" />
+                )}
+                <span>{currentThemeLabel}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLang}
+                title={
+                  lang === "th"
+                    ? COMMON_LABELS.switchToEnglish.th
+                    : COMMON_LABELS.switchToThai.en
+                }
+                aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
+                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-white/90 transition-colors hover:border-[#d8ba8e]/45 hover:bg-white/20"
+              >
+                <Languages className="h-3 w-3 text-[#ead6b7]" />
+                <span className={lang === "th" ? "text-[#ead6b7]" : "text-white/55"}>
+                  TH
+                </span>
+                <span className="text-white/40">/</span>
+                <span className={lang === "en" ? "text-[#ead6b7]" : "text-white/55"}>
+                  EN
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tier 2 / Main Single-Row Nav */}
+      <div
+        className={`mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 transition-all duration-300 sm:px-6 ${
+          isOverlay ? "py-3 lg:py-3.5" : "py-2.5"
+        }`}
+      >
         {/* Brand */}
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2.5 text-[var(--text-primary)] transition-colors"
+          className={`group flex shrink-0 items-center gap-2.5 transition-colors ${
+            isGlassOverlay ? "text-white" : "text-[var(--text-primary)]"
+          }`}
         >
-          <span className="rmutp-crest-frame flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1 shadow-sm transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3">
+          <span
+            className={`rmutp-crest-frame flex shrink-0 items-center justify-center rounded-xl bg-[#ffffff] p-1 shadow-sm transition-transform duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3 ${
+              isOverlay ? "h-11 w-11" : "h-10 w-10"
+            }`}
+          >
             <img
               src="/university-logo.jpg"
               alt="RMUTP Sci-ExchengeSkill Logo"
-              className="h-9 w-9 object-contain"
+              className="h-full w-full object-contain"
             />
           </span>
           <div className="leading-tight">
-            <div className="text-sm font-bold tracking-tight text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary-hover)] sm:text-[15px]">
-              {BRAND_NAME}
+            <div
+              className={`text-sm tracking-tight transition-colors sm:text-[15px] ${
+                isGlassOverlay
+                  ? "text-white group-hover:text-[#ead6b7]"
+                  : "text-[var(--text-primary)] group-hover:text-[var(--accent-primary-hover)]"
+              }`}
+            >
+              <span className="font-semibold">{brandLead}</span>
+              {brandRest ? (
+                <span className="font-light"> {brandRest}</span>
+              ) : null}
             </div>
-            <div className="hidden text-[11px] font-medium text-[var(--accent-secondary)] xl:block">
-              {t(NAV_LABELS.brandSubtitle.th, NAV_LABELS.brandSubtitle.en)}
-            </div>
+            {!isOverlay && (
+              <div className="hidden text-[10px] font-medium tracking-[0.04em] text-[var(--gold-eyebrow)] 2xl:block">
+                {t(NAV_LABELS.brandSubtitle.th, NAV_LABELS.brandSubtitle.en)}
+              </div>
+            )}
           </div>
         </Link>
 
         {/* Desktop Nav Links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center gap-0.5 lg:flex xl:gap-1"
         >
           {links.map((item) => {
             const Icon = item.icon;
@@ -242,118 +387,156 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group rmutp-pill-pop inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium whitespace-nowrap xl:gap-1.5 xl:px-3 ${
-                  active
-                    ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)] shadow-[0_4px_14px_-4px_rgba(124,58,237,0.42),inset_0_1px_0_var(--surface-specular)]"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
+                className={`group relative inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-xs tracking-[0.02em] whitespace-nowrap transition-colors xl:px-3 ${
+                  isGlassOverlay
+                    ? active
+                      ? "font-semibold text-white"
+                      : "font-medium text-white/80 hover:text-white"
+                    : active
+                      ? "font-semibold text-[var(--text-primary)]"
+                      : "font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <Icon
-                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 xl:h-4 xl:w-4 ${
-                    active ? "text-[var(--accent-secondary)]" : ""
+                  className={`hidden h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 2xl:inline-block ${
+                    active
+                      ? isGlassOverlay
+                        ? "text-[#ead6b7]"
+                        : "text-[var(--gold-deep)]"
+                      : isGlassOverlay
+                        ? "text-white/70 group-hover:text-[#ead6b7]"
+                        : "text-[var(--text-muted)] group-hover:text-[var(--accent-secondary)]"
                   }`}
                 />
                 <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
+                {/* Signature champagne-gold / royal-purple editorial active underline */}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-2.5 bottom-0.5 h-[2px] rounded-full transition-all duration-300 ${
+                    active
+                      ? isGlassOverlay
+                        ? "scale-x-100 bg-gradient-to-r from-[#d8ba8e] via-[#ead6b7] to-violet-300 opacity-100"
+                        : "scale-x-100 bg-gradient-to-r from-[#b89460] via-[#d8ba8e] to-[var(--accent-primary)] opacity-100"
+                      : isGlassOverlay
+                        ? "scale-x-0 bg-white/60 opacity-0 group-hover:scale-x-75 group-hover:opacity-70"
+                        : "scale-x-0 bg-[var(--accent-secondary)]/60 opacity-0 group-hover:scale-x-75 group-hover:opacity-70"
+                  }`}
+                />
               </Link>
             );
           })}
         </nav>
 
-        {/* Desktop Preferences + Auth Area */}
+        {/* Desktop Preferences (collapsed single-row mode) + Auth Area */}
         <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
-          {/* Snowfall Toggle */}
-          <button
-            type="button"
-            onClick={toggleSnow}
-            title={snowToggleTitle}
-            aria-label={snowToggleTitle}
-            aria-pressed={snowEnabled}
-            className={`group rmutp-pill-pop inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-medium shadow-[inset_0_1px_0_var(--surface-specular)] ${
-              snowEnabled
-                ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            <Snowflake
-              className={`h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110 ${
-                snowEnabled
-                  ? isDarkTheme
-                    ? "text-sky-200"
-                    : "text-violet-600"
-                  : "opacity-60"
-              }`}
-            />
-            <span className="hidden 2xl:inline">
-              {snowEnabled ? t("หิมะ", "Snow") : t("ปิดหิมะ", "Off")}
-            </span>
-          </button>
+          {!isOverlay && (
+            <>
+              {/* Snowfall Toggle */}
+              <button
+                type="button"
+                onClick={toggleSnow}
+                title={snowToggleTitle}
+                aria-label={snowToggleTitle}
+                aria-pressed={snowEnabled}
+                className={`group rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-1.5 text-xs font-medium shadow-[inset_0_1px_0_var(--surface-specular)] ${
+                  snowEnabled
+                    ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <Snowflake
+                  className={`h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-45 group-hover:scale-110 ${
+                    snowEnabled
+                      ? isDarkTheme
+                        ? "text-[#ead6b7]"
+                        : "text-violet-600"
+                      : "opacity-60"
+                  }`}
+                />
+                <span className="hidden 2xl:inline">
+                  {snowEnabled ? t("หิมะ", "Snow") : t("ปิด", "Off")}
+                </span>
+              </button>
 
-          {/* Theme Switcher */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={t(COMMON_LABELS.switchThemeTitle.th, COMMON_LABELS.switchThemeTitle.en)}
-            aria-label={t(
-              COMMON_LABELS.switchThemeTitle.th,
-              COMMON_LABELS.switchThemeTitle.en
-            )}
-            className="group rmutp-pill-pop inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-          >
-            {isDarkTheme ? (
-              <Moon className="h-3.5 w-3.5 text-violet-400 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
-            ) : (
-              <Sun className="h-3.5 w-3.5 text-violet-600 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
-            )}
-            <span className="hidden xl:inline">{currentThemeLabel}</span>
-          </button>
+              {/* Theme Switcher */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                title={t(
+                  COMMON_LABELS.switchThemeTitle.th,
+                  COMMON_LABELS.switchThemeTitle.en
+                )}
+                aria-label={t(
+                  COMMON_LABELS.switchThemeTitle.th,
+                  COMMON_LABELS.switchThemeTitle.en
+                )}
+                className="group rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              >
+                {isDarkTheme ? (
+                  <Moon className="h-3.5 w-3.5 text-[#d8ba8e] transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+                ) : (
+                  <Sun className="h-3.5 w-3.5 text-violet-600 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+                )}
+                <span className="hidden xl:inline">{currentThemeLabel}</span>
+              </button>
 
-          {/* Language Switcher */}
-          <button
-            type="button"
-            onClick={toggleLang}
-            title={
-              lang === "th"
-                ? COMMON_LABELS.switchToEnglish.th
-                : COMMON_LABELS.switchToThai.en
-            }
-            aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
-            className="group rmutp-pill-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
-          >
-            <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)] transition-transform duration-200 group-hover:scale-110" />
-            <span
-              className={
-                lang === "th"
-                  ? "text-[var(--text-primary)]"
-                  : "text-[var(--text-muted)]"
-              }
-            >
-              TH
-            </span>
-            <span className="text-[var(--text-muted)]">/</span>
-            <span
-              className={
-                lang === "en"
-                  ? "text-[var(--text-primary)]"
-                  : "text-[var(--text-muted)]"
-              }
-            >
-              EN
-            </span>
-          </button>
+              {/* Language Switcher */}
+              <button
+                type="button"
+                onClick={toggleLang}
+                title={
+                  lang === "th"
+                    ? COMMON_LABELS.switchToEnglish.th
+                    : COMMON_LABELS.switchToThai.en
+                }
+                aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
+                className="group rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+              >
+                <Languages className="h-3.5 w-3.5 text-[var(--accent-secondary)] transition-transform duration-200 group-hover:scale-110" />
+                <span
+                  className={
+                    lang === "th"
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)]"
+                  }
+                >
+                  TH
+                </span>
+                <span className="text-[var(--text-muted)]">/</span>
+                <span
+                  className={
+                    lang === "en"
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-muted)]"
+                  }
+                >
+                  EN
+                </span>
+              </button>
 
-          <span
-            aria-hidden="true"
-            className="mx-0.5 h-5 w-px bg-[var(--border-subtle)]"
-          />
+              <span
+                aria-hidden="true"
+                className="mx-0.5 h-5 w-px bg-[var(--border-subtle)]"
+              />
+            </>
+          )}
 
           {loading ? (
-            <div className="h-8 w-28 animate-pulse rounded-xl bg-[var(--bg-elevated)]" />
+            <div
+              className={`h-8 w-28 animate-pulse rounded-full ${
+                isGlassOverlay ? "bg-white/15" : "bg-[var(--bg-elevated)]"
+              }`}
+            />
           ) : user ? (
             <>
               {user.emailVerified ? (
                 <span
                   title={t(NAV_LABELS.verifiedTitle.th, NAV_LABELS.verifiedTitle.en)}
-                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-700"
+                  className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                    isGlassOverlay
+                      ? "border-emerald-300/35 bg-emerald-500/20 text-emerald-200 backdrop-blur-sm"
+                      : "border-emerald-400/30 bg-emerald-500/15 text-emerald-700"
+                  }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                   <span className="hidden 2xl:inline">
@@ -370,7 +553,11 @@ export default function Navbar() {
                     NAV_LABELS.verifyEmailTitle.th,
                     NAV_LABELS.verifyEmailTitle.en
                   )}
-                  className="rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-1 text-[11px] font-medium text-amber-700 hover:bg-amber-500/25"
+                  className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
+                    isGlassOverlay
+                      ? "border-amber-300/40 bg-amber-500/20 text-amber-200 backdrop-blur-sm hover:bg-amber-500/30"
+                      : "border-amber-400/35 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25"
+                  }`}
                 >
                   <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                   <span>{t(NAV_LABELS.verifyEmail.th, NAV_LABELS.verifyEmail.en)}</span>
@@ -379,7 +566,11 @@ export default function Navbar() {
 
               <Link
                 href="/profile"
-                className="rmutp-pill-pop max-w-[115px] truncate rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft)] xl:max-w-[140px]"
+                className={`rmutp-pill-pop max-w-[110px] truncate rounded-full px-2.5 py-1.5 text-xs font-semibold xl:max-w-[135px] ${
+                  isGlassOverlay
+                    ? "text-white hover:bg-white/15"
+                    : "text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
+                }`}
                 title={user.displayName}
               >
                 {user.displayName}
@@ -389,7 +580,11 @@ export default function Navbar() {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="rmutp-btn-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
+                className={`rmutp-btn-pop inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
+                  isGlassOverlay
+                    ? "border-white/25 bg-white/10 text-white backdrop-blur-sm hover:border-[#d8ba8e]/60 hover:bg-white/20"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                }`}
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}</span>
@@ -399,14 +594,18 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rmutp-btn-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  isGlassOverlay
+                    ? "border-white/30 bg-white/10 text-white backdrop-blur-sm hover:border-[#d8ba8e]/65 hover:bg-white/20"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                }`}
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
               </Link>
               <Link
                 href="/register"
-                className="rmutp-btn-pop inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-md shadow-violet-600/30 ring-1 ring-white/20 hover:brightness-110"
+                className="rmutp-btn-gold inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold tracking-[0.01em]"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>
@@ -423,19 +622,27 @@ export default function Navbar() {
             title={snowToggleTitle}
             aria-label={snowToggleTitle}
             aria-pressed={snowEnabled}
-            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-xl border p-2 shadow-[inset_0_1px_0_var(--surface-specular)] ${
-              snowEnabled
-                ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 ${
+              isGlassOverlay
+                ? snowEnabled
+                  ? "border-[#d8ba8e]/50 bg-white/15 text-[#ead6b7] backdrop-blur-md"
+                  : "border-white/20 bg-black/30 text-white/70 backdrop-blur-md"
+                : snowEnabled
+                  ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] shadow-[inset_0_1px_0_var(--surface-specular)]"
             }`}
           >
             <Snowflake
               className={`h-4 w-4 ${
-                snowEnabled
-                  ? isDarkTheme
-                    ? "text-sky-200"
-                    : "text-violet-600"
-                  : "opacity-60"
+                isGlassOverlay
+                  ? snowEnabled
+                    ? "text-[#ead6b7]"
+                    : "opacity-65"
+                  : snowEnabled
+                    ? isDarkTheme
+                      ? "text-[#ead6b7]"
+                      : "text-violet-600"
+                    : "opacity-60"
               }`}
             />
           </button>
@@ -447,12 +654,24 @@ export default function Navbar() {
               COMMON_LABELS.switchThemeTitle.th,
               COMMON_LABELS.switchThemeTitle.en
             )}
-            className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 ${
+              isGlassOverlay
+                ? "border-white/25 bg-black/30 text-white backdrop-blur-md"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_var(--surface-specular)]"
+            }`}
           >
             {isDarkTheme ? (
-              <Moon className="h-4 w-4 text-violet-400" />
+              <Moon
+                className={`h-4 w-4 ${
+                  isGlassOverlay ? "text-[#ead6b7]" : "text-[#d8ba8e]"
+                }`}
+              />
             ) : (
-              <Sun className="h-4 w-4 text-violet-600" />
+              <Sun
+                className={`h-4 w-4 ${
+                  isGlassOverlay ? "text-[#ead6b7]" : "text-violet-600"
+                }`}
+              />
             )}
           </button>
 
@@ -460,7 +679,11 @@ export default function Navbar() {
             type="button"
             onClick={toggleLang}
             aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
-            className="rmutp-pill-pop inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+            className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-2 text-xs font-semibold ${
+              isGlassOverlay
+                ? "border-white/25 bg-black/30 text-white backdrop-blur-md"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)]"
+            }`}
           >
             <span>{lang.toUpperCase()}</span>
           </button>
@@ -470,7 +693,11 @@ export default function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={t(NAV_LABELS.toggleMenu.th, NAV_LABELS.toggleMenu.en)}
             aria-expanded={mobileOpen}
-            className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
+            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 ${
+              isGlassOverlay
+                ? "border-white/25 bg-black/30 text-white backdrop-blur-md"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_1px_0_var(--surface-specular)]"
+            }`}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -479,8 +706,19 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="rmutp-fade-up border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-xl shadow-violet-950/20 lg:hidden">
-          {/* Mobile Theme & Language Switcher Bar */}
+        <div className="rmutp-fade-up border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 text-[var(--text-primary)] shadow-2xl shadow-violet-950/25 lg:hidden">
+          {/* Mobile Festive Subtitle */}
+          <div className="mb-3 flex items-center justify-between gap-2 px-1">
+            <span className="rmutp-eyebrow">
+              {t(NAV_LABELS.brandSubtitle.th, NAV_LABELS.brandSubtitle.en)}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+              <Snowflake className="h-3 w-3 text-[#d8ba8e]" />
+              <span>{t("คริสต์มาส", "Festive")}</span>
+            </span>
+          </div>
+
+          {/* Mobile Theme, Language & Snow Switcher Bar */}
           <div className="mb-3 grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 shadow-[inset_0_1px_0_var(--surface-specular)]">
             <button
               type="button"
@@ -489,7 +727,7 @@ export default function Navbar() {
             >
               <span className="flex items-center gap-1.5">
                 {isDarkTheme ? (
-                  <Moon className="h-3.5 w-3.5 text-violet-400" />
+                  <Moon className="h-3.5 w-3.5 text-[#d8ba8e]" />
                 ) : (
                   <Sun className="h-3.5 w-3.5 text-violet-600" />
                 )}
@@ -527,7 +765,7 @@ export default function Navbar() {
                   className={`h-3.5 w-3.5 ${
                     snowEnabled
                       ? isDarkTheme
-                        ? "text-sky-200"
+                        ? "text-[#ead6b7]"
                         : "text-violet-600"
                       : "text-[var(--text-muted)]"
                   }`}
@@ -550,14 +788,14 @@ export default function Navbar() {
                   href={item.href}
                   className={`group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
                     active
-                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[var(--border-strong)] shadow-[0_4px_14px_-4px_rgba(124,58,237,0.35)]"
+                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--text-primary)] ring-1 ring-[#d8ba8e]/45 shadow-[0_4px_14px_-4px_rgba(124,58,237,0.3)]"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon
                       className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${
-                        active ? "text-[var(--accent-secondary)]" : ""
+                        active ? "text-[#b89460]" : ""
                       }`}
                     />
                     <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
@@ -601,7 +839,7 @@ export default function Navbar() {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="rmutp-btn-pop flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
+                  className="rmutp-btn-pop flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>
@@ -615,14 +853,14 @@ export default function Navbar() {
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
-                  className="rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                  className="rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)] px-3 py-2 text-sm font-semibold text-white shadow-md shadow-violet-600/30 ring-1 ring-white/20"
+                  className="rmutp-btn-gold flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold"
                 >
                   <UserPlus className="h-4 w-4" />
                   <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>

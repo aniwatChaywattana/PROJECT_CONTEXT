@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
+  ArrowUpRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -192,22 +192,30 @@ export default function QuizHubPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header Banner */}
-      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
+      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-9">
         <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-amber-400/10 blur-3xl" />
 
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--text-primary)] shadow-xs">
-                <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                {t(
-                  "ระบบตรวจและอนุมัติอัตโนมัติ • Rule-Based Engine",
-                  "Rule-Based Auto-Approve Engine • Zero AI"
-                )}
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>
+                  {t(
+                    "RULE-BASED AUTO-APPROVE ENGINE • ZERO AI",
+                    "RULE-BASED AUTO-APPROVE ENGINE • ZERO AI"
+                  )}
+                </span>
               </span>
-              <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-800 shadow-sm">
-                <Layers className="h-3.5 w-3.5" />
+              <span
+                className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/70 px-3.5 py-1 text-xs font-bold text-[var(--text-primary)] shadow-sm backdrop-blur-xs"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(216, 186, 142, 0.34))",
+                }}
+              >
+                <Layers className="h-3.5 w-3.5 text-[#c9a56b]" />
                 {t(
                   `${questionsPerAttempt} ข้อ • คลัง ${sampleBankCount} ข้อ • ${timeLimitMin} นาที`,
                   `${questionsPerAttempt} Qs • ${sampleBankCount}-Q Bank • ${timeLimitMin} min`
@@ -222,14 +230,16 @@ export default function QuizHubPage() {
               </span>
             </div>
 
-            <h1 className="mt-3.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {t(
-                "ศูนย์ทดสอบยืนยันทักษะ (Skill Verification Hub)",
-                "Skill Verification Hub"
-              )}
+            <h1 className="rmutp-heading-editorial mt-3 text-3xl text-[var(--text-primary)] sm:text-4xl">
+              <span className="font-light">
+                {t("ศูนย์ทดสอบ ", "Skill Verification ")}
+              </span>
+              <span className="font-semibold">
+                {t("ยืนยันทักษะอัตโนมัติ", "Hub & Auto-Approve")}
+              </span>
             </h1>
 
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
               {t(
                 `รับป้าย Verified Mentor Skill บน ${BRAND_NAME} แบบอัตโนมัติทันที (Auto-Approve) ด้วยแบบทดสอบ ${questionsPerAttempt} ข้อ / รอบ (สุ่มสมดุลจากคลัง ${sampleBankCount} ข้อ • สำรอง ${sampleReserveCount} ข้อ) จับเวลา ${timeLimitMin} นาที ครอบคลุม Single Choice, Multi Choice และ Concept Matching เมื่อได้คะแนน ≥ ${passThreshold}% ระบบจะอนุมัติป้ายยืนยันทักษะและเพิ่มโบนัสคะแนนจัดอันดับติวเตอร์ให้ทันที`,
                 `Earn a Verified Mentor Skill badge on ${BRAND_NAME} with instant Auto-Approve via a ${questionsPerAttempt}-question timed assessment (drawn from a ${sampleBankCount}-question bank with ${sampleReserveCount} reserve questions • ${timeLimitMin} min) covering Single Choice, Multi Choice, and Concept Matching. Score ≥ ${passThreshold}% to unlock your badge and boost your mentor matching score immediately.`
@@ -594,31 +604,64 @@ export default function QuizHubPage() {
                   )}
                 </div>
 
-                <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-                    <span className="inline-flex items-center gap-1 font-medium">
-                      <HelpCircle className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-                      {hasQuestions
-                        ? t(
-                            `${perAttemptForSkill} ข้อ / รอบ (คลัง ${skill.questionCount} ข้อ • สำรอง ${skill.reserveCount} ข้อ) • เวลา ${timeLimitMin} นาที`,
-                            `${perAttemptForSkill} questions / attempt (${skill.questionCount} in bank • ${skill.reserveCount} reserve) • ${timeLimitMin} min`
-                          )
-                        : t(
-                            "ยังไม่มีคลังข้อสอบ (จับคู่ด้วย Portfolio ได้)",
-                            "No quiz bank yet (Portfolio matching available)"
+                <div className="mt-5">
+                  {/* Editorial 3-Column Spec Strip framed by Crisp Hairlines */}
+                  <div className="rmutp-hairline h-px w-full bg-[var(--border-subtle)]" />
+                  <div className="grid grid-cols-3 divide-x divide-[var(--border-subtle)] py-3 text-center">
+                    <div className="px-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                        {t("ข้อสอบ/รอบ", "Per Attempt")}
+                      </div>
+                      <div className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
+                        {hasQuestions
+                          ? t(`${perAttemptForSkill} ข้อ`, `${perAttemptForSkill} Qs`)
+                          : "—"}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-muted)]">
+                        {hasQuestions
+                          ? t(`${timeLimitMin} นาที`, `${timeLimitMin} min`)
+                          : t("Portfolio", "Portfolio")}
+                      </div>
+                    </div>
+
+                    <div className="px-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                        {t("คลังทั้งหมด", "Total Bank")}
+                      </div>
+                      <div className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
+                        {hasQuestions
+                          ? t(`${skill.questionCount} ข้อ`, `${skill.questionCount} Qs`)
+                          : t("พอร์ต", "Tier 1")}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-muted)]">
+                        {hasQuestions
+                          ? t(`สำรอง ${skill.reserveCount}`, `${skill.reserveCount} reserve`)
+                          : t("จับคู่ได้ทันที", "Direct Match")}
+                      </div>
+                    </div>
+
+                    <div className="px-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                        {t("เกณฑ์ผ่าน", "Pass Mark")}
+                      </div>
+                      <div className="mt-0.5 text-sm font-semibold text-teal-600">
+                        &ge; {passThreshold}%
+                      </div>
+                      <div className="inline-flex items-center justify-center gap-0.5 text-[10px] text-[var(--text-muted)]">
+                        <Users className="h-2.5 w-2.5" />
+                        <span>
+                          {t(
+                            `${skill.verifiedMentorCount} ผ่านแล้ว`,
+                            `${skill.verifiedMentorCount} verified`
                           )}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                      <Users className="h-3.5 w-3.5" />
-                      {t(
-                        `ผู้สอนผ่านทดสอบ ${skill.verifiedMentorCount} คน`,
-                        `${skill.verifiedMentorCount} Verified`
-                      )}
-                    </span>
+                        </span>
+                      </div>
+                    </div>
                   </div>
+                  <div className="rmutp-hairline h-px w-full bg-[var(--border-subtle)]" />
 
                   {skill.latestAttempt && (
-                    <div className="mt-2.5 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[11px] text-[var(--text-secondary)]">
+                    <div className="mt-3 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-[11px] text-[var(--text-secondary)]">
                       <span>
                         {t("ผลล่าสุด:", "Latest:")}{" "}
                         <strong className="text-[var(--text-primary)]">
@@ -640,7 +683,7 @@ export default function QuizHubPage() {
                   )}
 
                   {isOnCooldown && (
-                    <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-800">
+                    <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-800">
                       <div className="flex items-center gap-1.5 font-semibold">
                         <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                         <span>
@@ -665,7 +708,7 @@ export default function QuizHubPage() {
                     skill.cooldown &&
                     skill.cooldown.failedCountInWindow > 0 &&
                     hasQuestions && (
-                      <div className="mt-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
+                      <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-800">
                         {t(
                           `ไม่ผ่านแล้ว ${skill.cooldown.failedCountInWindow}/${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} ครั้งใน ${QUIZ_COOLDOWN_HOURS} ชม. (หากไม่ผ่านอีกจะติด Cooldown ${QUIZ_COOLDOWN_HOURS} ชม.)`,
                           `${skill.cooldown.failedCountInWindow}/${QUIZ_MAX_FAILED_ATTEMPTS_PER_WINDOW} failed attempts in ${QUIZ_COOLDOWN_HOURS}h (next fail triggers ${QUIZ_COOLDOWN_HOURS}h cooldown)`
@@ -673,9 +716,9 @@ export default function QuizHubPage() {
                       </div>
                     )}
 
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="mt-4 flex items-center gap-2">
                     {isOnCooldown ? (
-                      <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                      <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
                         <Lock className="h-3.5 w-3.5" />
                         <span>
                           {nextRetryFormatted
@@ -690,55 +733,90 @@ export default function QuizHubPage() {
                         </span>
                       </span>
                     ) : hasQuestions ? (
-                      <Link
-                        href={`/quiz/${skill.slug}`}
-                        className={`rmutp-btn-pop group/btn relative inline-flex flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-4 py-2.5 text-xs font-semibold ${
-                          isVerified
-                            ? "border border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100"
-                            : "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
-                        }`}
-                      >
-                        <Play className="h-3.5 w-3.5 transition-transform group-hover/btn:scale-110" />
-                        <span>
-                          {isVerified
-                            ? t(
-                                "ทำแบบทดสอบอีกครั้ง (อัปคะแนน)",
-                                "Retake Quiz (Improve Score)"
-                              )
-                            : t(
-                                `เริ่มทำแบบทดสอบ (${perAttemptForSkill} ข้อ • ${timeLimitMin} นาที)`,
-                                `Start Quiz (${perAttemptForSkill} Qs • ${timeLimitMin} min)`
-                              )}
-                        </span>
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-0.5" />
-                      </Link>
-                    ) : skill.canMatchWithoutQuiz ? (
-                      <Link
-                        href={`/match?skill=${skill.slug}`}
-                        className="rmutp-btn-pop relative inline-flex flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--accent-soft-hover)]"
-                      >
-                        <FolderGit2 className="h-3.5 w-3.5" />
-                        <span>
-                          {t(
-                            "จับคู่ด้วย Portfolio ได้เลย",
-                            "Match via Portfolio"
+                      <>
+                        <Link
+                          href={`/quiz/${skill.slug}`}
+                          className={`group/btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold ${
+                            isVerified
+                              ? "rmutp-btn-pop border border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100"
+                              : "rmutp-btn-gold"
+                          }`}
+                        >
+                          <Play className="h-3.5 w-3.5 transition-transform group-hover/btn:scale-110" />
+                          <span>
+                            {isVerified
+                              ? t("สอบอัปคะแนน", "Retake Quiz")
+                              : t(
+                                  `เริ่มทำแบบทดสอบ (${perAttemptForSkill} ข้อ)`,
+                                  `Start Quiz (${perAttemptForSkill} Qs)`
+                                )}
+                          </span>
+                        </Link>
+                        <Link
+                          href={`/quiz/${skill.slug}`}
+                          aria-label={t(
+                            `เริ่มทำแบบทดสอบ ${skill.name}`,
+                            `Start ${skill.name} quiz`
                           )}
-                        </span>
-                      </Link>
+                          title={t(
+                            `เริ่มทำแบบทดสอบ (${perAttemptForSkill} ข้อ • ${timeLimitMin} นาที)`,
+                            `Start Quiz (${perAttemptForSkill} Qs • ${timeLimitMin} min)`
+                          )}
+                          className="rmutp-circle-arrow shrink-0"
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      </>
+                    ) : skill.canMatchWithoutQuiz ? (
+                      <>
+                        <Link
+                          href={`/match?skill=${skill.slug}`}
+                          className="rmutp-btn-gold inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold"
+                        >
+                          <FolderGit2 className="h-3.5 w-3.5" />
+                          <span>
+                            {t(
+                              "จับคู่ด้วย Portfolio",
+                              "Match via Portfolio"
+                            )}
+                          </span>
+                        </Link>
+                        <Link
+                          href={`/match?skill=${skill.slug}`}
+                          aria-label={t(
+                            `ค้นหาติวเตอร์ ${skill.name}`,
+                            `Find ${skill.name} mentors`
+                          )}
+                          className="rmutp-circle-arrow shrink-0"
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      </>
                     ) : (
-                      <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-medium text-[var(--text-muted)]">
+                      <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-2.5 text-xs font-medium text-[var(--text-muted)]">
                         {t("กำลังเพิ่มคลังข้อสอบ", "Quiz Bank Coming Soon")}
                       </span>
                     )}
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between text-[11px]">
+                    <span className="text-[var(--text-muted)]">
+                      {hasQuestions
+                        ? t(
+                            `เวลาจำกัด ${timeLimitMin} นาที • Server-Locked`,
+                            `${timeLimitMin}-min server-locked timer`
+                          )
+                        : t(
+                            "พร้อมแลกเปลี่ยนผ่าน Tier 1 Portfolio",
+                            "Ready via Tier 1 Portfolio"
+                          )}
+                    </span>
                     <Link
                       href={`/match?skill=${skill.slug}`}
-                      className="rmutp-pill-pop inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
-                      title={t(
-                        "ค้นหาติวเตอร์ในทักษะนี้",
-                        "Find mentors for this skill"
-                      )}
+                      className="inline-flex items-center gap-0.5 font-semibold text-[var(--accent-secondary)] hover:underline"
                     >
-                      {t("หาติวเตอร์", "Find Mentor")}
+                      <span>{t("หาติวเตอร์", "Find Mentor")}</span>
+                      <ArrowUpRight className="h-3 w-3" />
                     </Link>
                   </div>
                 </div>

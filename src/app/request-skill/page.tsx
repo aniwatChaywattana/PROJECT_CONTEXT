@@ -6,6 +6,7 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   CheckCircle2,
   GitMerge,
@@ -643,24 +644,30 @@ export default function RequestSkillPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       {/* Hero Banner */}
-      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-8">
+      <section className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--card-shadow)] sm:p-9">
         <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-violet-600/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-fuchsia-600/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-amber-400/10 blur-3xl" />
 
-        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-1 text-xs font-semibold text-[var(--accent-secondary)] shadow-xs">
+              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
                   {t(
-                    "Demand-Triggered Skill Expansion • ระบบขยายทักษะโดยชุมชน",
-                    "Demand-Triggered Skill Expansion • Community Governance"
+                    "DEMAND-TRIGGERED SKILL EXPANSION • TWO-TIER SKILLS",
+                    "DEMAND-TRIGGERED SKILL EXPANSION • COMMUNITY GOVERNANCE"
                   )}
                 </span>
-              </div>
-              <div className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold text-emerald-500 shadow-sm">
-                <ShieldCheck className="h-3.5 w-3.5" />
+              </span>
+              <div
+                className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/70 px-3.5 py-1 text-xs font-bold text-[var(--text-primary)] shadow-sm"
+                style={{
+                  background:
+                    "linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(216, 186, 142, 0.3))",
+                }}
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#c9a56b]" />
                 <span>
                   {t(
                     `≥ ${demandThreshold} โหวต → Admin`,
@@ -669,13 +676,15 @@ export default function RequestSkillPage() {
                 </span>
               </div>
             </div>
-            <h1 className="mt-3.5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {t(
-                "เสนอทักษะใหม่ & ร่วมโหวตเพิ่มหมวดหมู่ทักษะ",
-                "Request & Vote on New Skill Tags"
-              )}
+            <h1 className="rmutp-heading-editorial mt-3 text-3xl text-[var(--text-primary)] sm:text-4xl">
+              <span className="font-light">
+                {t("เสนอทักษะใหม่ & ", "Request & Vote on ")}
+              </span>
+              <span className="font-semibold">
+                {t("ร่วมโหวตเพิ่มหมวดหมู่ทักษะ", "New Skill Categories")}
+              </span>
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
               {t(
                 `เพื่อรักษาความแม่นยำในการจับคู่และแบบทดสอบยืนยันความรู้ ระบบใช้ทักษะมาตรฐาน 2 ระดับ — หากหัวข้อย่อยยังไม่มีในหมวดหลัก คุณสามารถเสนอหรือโหวตให้ครบ ${demandThreshold} เสียง เพื่อส่งให้แอดมินเปิดเป็นทักษะใหม่พร้อมคลังข้อสอบได้ทันที`,
                 `To keep mentor matching and skill quizzes accurate, we use a Two-Tier Skills system. Propose a new category tag or vote on peer requests — once a request reaches ${demandThreshold} votes, it enters Admin review.`
@@ -685,26 +694,26 @@ export default function RequestSkillPage() {
 
           <div className="grid shrink-0 grid-cols-3 gap-2.5 sm:min-w-[340px]">
             <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xl font-extrabold text-[var(--text-primary)]">
+              <div className="text-xl font-semibold text-[var(--text-primary)]">
                 {pendingRequests.length}
               </div>
-              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">
+              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t("กำลังเปิดโหวต", "Open Voting")}
               </div>
             </div>
-            <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xl font-extrabold text-emerald-500">
+            <div className="rmutp-card-3d rounded-2xl border border-[#d8ba8e]/45 bg-[var(--bg-subtle)] p-3.5 text-center">
+              <div className="text-xl font-semibold text-[#c9a56b]">
                 {readyForAdminCount}
               </div>
-              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">
+              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t("พร้อมส่งแอดมิน", "Ready for Admin")}
               </div>
             </div>
             <div className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3.5 text-center">
-              <div className="text-xl font-extrabold text-[var(--accent-secondary)]">
+              <div className="text-xl font-semibold text-[var(--accent-secondary)]">
                 {resolvedRequests.length}
               </div>
-              <div className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">
+              <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 {t("อนุมัติแล้ว", "Approved")}
               </div>
             </div>
@@ -859,13 +868,16 @@ export default function RequestSkillPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Column: Propose New Skill Form */}
         <div className="lg:col-span-5">
-          <section className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-4">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
+          <section className="rmutp-card-3d rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <div className="flex items-center gap-3 pb-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-secondary)]">
                 <Lightbulb className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-base font-bold text-[var(--text-primary)]">
+                <div className="rmutp-eyebrow">
+                  {t("SKILL PROPOSAL", "SKILL PROPOSAL")}
+                </div>
+                <h2 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
                   {t("เสนอเพิ่มทักษะใหม่", "Propose a New Skill")}
                 </h2>
                 <p className="text-[11px] text-[var(--text-muted)]">
@@ -876,6 +888,7 @@ export default function RequestSkillPage() {
                 </p>
               </div>
             </div>
+            <div className="rmutp-hairline h-px w-full bg-[var(--border-subtle)]" />
 
             {formError && (
               <div
@@ -1375,7 +1388,7 @@ export default function RequestSkillPage() {
               <button
                 type="submit"
                 disabled={submitting || !categoryId}
-                className="rmutp-btn-pop relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rmutp-btn-gold inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Plus className="h-4 w-4" />
                 <span>
@@ -1535,16 +1548,16 @@ export default function RequestSkillPage() {
                   return (
                     <article
                       key={req.id}
-                      className={`rmutp-card-3d rounded-2xl border p-4 ${
+                      className={`rmutp-card-3d rounded-2xl border p-4 sm:p-5 ${
                         isPending && isReadyForAdmin
-                          ? "border-emerald-400/45 bg-emerald-500/8"
+                          ? "border-[#d8ba8e]/65 bg-[var(--bg-subtle)] shadow-[0_8px_24px_-12px_rgba(216,186,142,0.4)]"
                           : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
                       }`}
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                            <h3 className="text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
                               {req.displayName}
                             </h3>
                             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
@@ -1554,7 +1567,13 @@ export default function RequestSkillPage() {
                             </span>
 
                             {isPending && isReadyForAdmin && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-500">
+                              <span
+                                className="inline-flex items-center gap-1 rounded-full border border-[#d8ba8e]/70 px-2.5 py-0.5 text-[10px] font-bold text-[#b89460]"
+                                style={{
+                                  background:
+                                    "linear-gradient(135deg, rgba(216, 186, 142, 0.22), rgba(234, 214, 183, 0.28))",
+                                }}
+                              >
                                 <ShieldCheck className="h-3 w-3" />
                                 {t("พร้อมส่งให้แอดมิน", "Ready for Admin")}
                               </span>
@@ -1593,10 +1612,10 @@ export default function RequestSkillPage() {
                             type="button"
                             disabled={votingId === req.id}
                             onClick={() => void handleToggleVote(req.id)}
-                            className={`rmutp-btn-pop group relative inline-flex shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-3.5 py-2 text-xs font-semibold disabled:opacity-60 ${
+                            className={`group inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-60 ${
                               req.hasVoted
-                                ? "bg-[var(--accent-primary)] text-white shadow-sm shadow-violet-600/25 hover:bg-[var(--accent-primary-hover)]"
-                                : "border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
+                                ? "rmutp-btn-gold"
+                                : "rmutp-pill-pop border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-soft)]"
                             }`}
                           >
                             <ThumbsUp className="h-3.5 w-3.5 transition-transform group-hover:-rotate-12 group-hover:scale-110" />
@@ -1608,68 +1627,94 @@ export default function RequestSkillPage() {
                           </button>
                         ) : (
                           mergedTargetTag && (
-                            <Link
-                              href={`/match?skill=${encodeURIComponent(
-                                mergedTargetTag.slug
-                              )}`}
-                              className="rmutp-pill-pop group inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft)]"
-                            >
-                              <span>
-                                {t(
-                                  `ดู ${mergedTargetTag.name}`,
-                                  `Explore ${mergedTargetTag.name}`
+                            <div className="flex shrink-0 items-center gap-2">
+                              <Link
+                                href={`/match?skill=${encodeURIComponent(
+                                  mergedTargetTag.slug
+                                )}`}
+                                className="rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-secondary)] hover:bg-[var(--accent-soft)]"
+                              >
+                                <span>
+                                  {t(
+                                    `ดู ${mergedTargetTag.name}`,
+                                    `Explore ${mergedTargetTag.name}`
+                                  )}
+                                </span>
+                              </Link>
+                              <Link
+                                href={`/match?skill=${encodeURIComponent(
+                                  mergedTargetTag.slug
+                                )}`}
+                                aria-label={t(
+                                  `สำรวจติวเตอร์ ${mergedTargetTag.name}`,
+                                  `Explore ${mergedTargetTag.name} mentors`
                                 )}
-                              </span>
-                              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
-                            </Link>
+                                className="rmutp-circle-arrow shrink-0"
+                              >
+                                <ArrowUpRight className="h-4 w-4" />
+                              </Link>
+                            </div>
                           )
                         )}
                       </div>
 
                       {isPending && (
-                        <div className="mt-3">
-                          <div className="flex items-center justify-between text-[11px] font-medium">
-                            <span className="text-[var(--text-secondary)]">
-                              {t(
-                                `ความคืบหน้า: ${req.requestCount} / ${demandThreshold} โหวต`,
-                                `Progress: ${req.requestCount} / ${demandThreshold} votes`
-                              )}
-                            </span>
-                            <span
-                              className={
-                                isReadyForAdmin
-                                  ? "font-bold text-emerald-500"
-                                  : "text-[var(--text-muted)]"
-                              }
-                            >
-                              {isReadyForAdmin
-                                ? t(
-                                    "ครบเกณฑ์ส่งต่อแอดมินแล้ว",
-                                    "Threshold reached"
-                                  )
-                                : t(
-                                    `ต้องการอีก ${Math.max(
-                                      0,
-                                      demandThreshold - req.requestCount
-                                    )} โหวต`,
-                                    `${Math.max(
-                                      0,
-                                      demandThreshold - req.requestCount
-                                    )} more needed`
-                                  )}
-                            </span>
+                        <>
+                          <div className="rmutp-hairline mt-3.5 h-px w-full bg-[var(--border-subtle)]" />
+                          <div className="mt-3">
+                            <div className="flex items-center justify-between text-[11px] font-medium">
+                              <span className="text-[var(--text-secondary)]">
+                                {t(
+                                  `ความคืบหน้า: ${req.requestCount} / ${demandThreshold} โหวต`,
+                                  `Progress: ${req.requestCount} / ${demandThreshold} votes`
+                                )}
+                              </span>
+                              <span
+                                className={
+                                  isReadyForAdmin
+                                    ? "font-bold text-[#c9a56b]"
+                                    : "text-[var(--text-muted)]"
+                                }
+                              >
+                                {isReadyForAdmin
+                                  ? t(
+                                      "ครบเกณฑ์ส่งต่อแอดมินแล้ว ★",
+                                      "Threshold reached ★"
+                                    )
+                                  : t(
+                                      `ต้องการอีก ${Math.max(
+                                        0,
+                                        demandThreshold - req.requestCount
+                                      )} โหวต`,
+                                      `${Math.max(
+                                        0,
+                                        demandThreshold - req.requestCount
+                                      )} more needed`
+                                    )}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5">
+                              <div
+                                className={`h-full rounded-full transition-all duration-500 ease-out ${
+                                  isReadyForAdmin
+                                    ? ""
+                                    : "bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 shadow-[0_0_10px_rgba(139,92,246,0.4)]"
+                                }`}
+                                style={{
+                                  width: `${progressPct}%`,
+                                  ...(isReadyForAdmin
+                                    ? {
+                                        background:
+                                          "linear-gradient(90deg, var(--gold-deep, #b89460) 0%, var(--gold-start, #d8ba8e) 55%, var(--gold-end, #ead6b7) 100%)",
+                                        boxShadow:
+                                          "0 0 12px rgba(216, 186, 142, 0.55)",
+                                      }
+                                    : {}),
+                                }}
+                              />
+                            </div>
                           </div>
-                          <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ease-out ${
-                                isReadyForAdmin
-                                  ? "bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_10px_rgba(16,185,129,0.45)]"
-                                  : "bg-gradient-to-r from-violet-600 via-purple-500 to-fuchsia-500 shadow-[0_0_10px_rgba(139,92,246,0.4)]"
-                              }`}
-                              style={{ width: `${progressPct}%` }}
-                            />
-                          </div>
-                        </div>
+                        </>
                       )}
                     </article>
                   );
@@ -1682,16 +1727,21 @@ export default function RequestSkillPage() {
 
       {/* Existing Standardized Skills Reference */}
       {categories.length > 0 && (
-        <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="rmutp-band-alt rounded-3xl border border-[var(--border-subtle)] p-6 shadow-xs sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-2 pb-4">
             <div>
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                {t(
-                  "คลังทักษะมาตรฐานที่มีอยู่แล้วในระบบ (Standardized Categories)",
-                  "Existing Standardized Skill Categories"
-                )}
+              <div className="rmutp-eyebrow">
+                {t("STANDARDIZED TAXONOMY", "STANDARDIZED TAXONOMY")}
+              </div>
+              <h2 className="mt-1 text-base text-[var(--text-primary)] sm:text-lg">
+                <span className="font-light">
+                  {t("คลังทักษะมาตรฐาน ", "Existing Standardized ")}
+                </span>
+                <span className="font-semibold">
+                  {t("ที่มีอยู่แล้วในระบบ", "Skill Categories")}
+                </span>
               </h2>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 {t(
                   "คลิกที่แท็กเพื่อไปหน้าจับคู่ติวเตอร์ในทักษะนั้น หรือใช้เป็นหมวดหลักสำหรับตั้ง Sub-topic ในโปรไฟล์",
                   "Click any tag to browse mentors or select it in your profile to attach custom Tier 2 Sub-topics."
@@ -1700,11 +1750,13 @@ export default function RequestSkillPage() {
             </div>
             <Link
               href="/profile"
-              className="text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-secondary)] hover:underline"
             >
-              {t("จัดการทักษะในโปรไฟล์ →", "Manage Skills in Profile →")}
+              <span>{t("จัดการทักษะในโปรไฟล์", "Manage Skills in Profile")}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
+          <div className="rmutp-hairline h-px w-full bg-[var(--border-subtle)]" />
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((cat) => (

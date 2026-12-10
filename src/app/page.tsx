@@ -101,7 +101,7 @@ export default async function HomePage() {
         { punctualityScore: "desc" },
         { reviewCount: "desc" },
       ],
-      take: 4,
+      take: 6,
       select: {
         id: true,
         displayName: true,

@@ -253,7 +253,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative mx-auto max-w-xl px-4 py-10 sm:px-6 sm:py-12">
+    <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
       {/* Ambient Purple & Champagne-Gold Festive Backdrop Glow */}
       <div
         aria-hidden="true"
@@ -268,71 +268,146 @@ export default function RegisterPage() {
         className="pointer-events-none absolute -right-16 bottom-6 h-64 w-64 rounded-full bg-fuchsia-500/15 blur-3xl"
       />
 
-      {/* Helper Badges Strip */}
-      <div className="relative mb-3.5 flex flex-wrap items-center justify-center gap-2">
-        <span className="rmutp-float inline-flex">
-          <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-900 shadow-sm ring-1 ring-amber-300/35">
-            <Snowflake className="h-3.5 w-3.5 text-amber-600" />
-            <span>
-              {t("เทศกาลคริสต์มาส มทร.พระนคร", "RMUTP Christmas Edition")}
-            </span>
-          </span>
-        </span>
-        <span className="rmutp-float-delayed inline-flex">
-          <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-glass)] px-3 py-1 text-[11px] font-semibold text-[var(--text-primary)] shadow-sm backdrop-blur-md">
-            <Mail className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
-            <span>@mail.rmutp.ac.th / @rmutp.ac.th</span>
-          </span>
-        </span>
-        <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-sm">
-          <KeyRound className="h-3.5 w-3.5 text-emerald-700" />
-          <span>{t("ยืนยันรหัส 6 หลักทันที", "Instant 6-Digit Verify")}</span>
-        </span>
-        <span className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-900 shadow-sm">
-          <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
-          <span>{t("Learning-Only", "Learning-Only")}</span>
-        </span>
-      </div>
+      {/* Editorial Split Card: Atmospheric Twilight Lounge Panel + Registration Form */}
+      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] ring-1 ring-[#d8ba8e]/25 backdrop-blur-xl lg:grid lg:grid-cols-12">
+        {/* Atmospheric Dark-Scrimmed Editorial Panel (/images/twilight-lounge.jpg) */}
+        <div className="relative min-h-[220px] overflow-hidden lg:col-span-5 lg:min-h-full">
+          <img
+            src="/images/twilight-lounge.jpg"
+            alt="RMUTP Innovation Lounge at Twilight"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#09090f]/95 via-[#131122]/65 to-[#09090f]/40"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-[#d8ba8e] to-emerald-500"
+          />
 
-      {/* Dimensional Glass Card */}
-      <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] p-6 ring-1 ring-amber-300/25 backdrop-blur-xl sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-500 via-amber-300 to-emerald-500"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-4 top-4 opacity-25"
-        >
-          <Snowflake className="h-5 w-5 text-amber-400" />
+          <div className="relative flex h-full flex-col justify-between p-6 sm:p-8">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rmutp-float inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/65 bg-black/45 px-3 py-1 text-[11px] font-bold text-[#f3e3c6] shadow-sm backdrop-blur-md">
+                <Snowflake className="h-3.5 w-3.5 text-[#ead6b7]" />
+                <span>
+                  {t("เทศกาลคริสต์มาส มทร.พระนคร", "RMUTP Christmas Edition")}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-black/35 px-3 py-1 text-[11px] font-semibold text-emerald-300 backdrop-blur-md">
+                <KeyRound className="h-3.5 w-3.5" />
+                <span>{t("ยืนยันรหัส 6 หลักทันที", "Instant 6-Digit Verify")}</span>
+              </span>
+            </div>
+
+            <div className="mt-8 lg:mt-0">
+              <div className="rmutp-eyebrow !text-[#ead6b7]">
+                {t(
+                  "RAJAMANGALA UNIVERSITY • PEER EXCHANGE",
+                  "RAJAMANGALA UNIVERSITY • PEER EXCHANGE"
+                )}
+              </div>
+              <h2 className="mt-2.5 text-2xl leading-snug tracking-tight text-white sm:text-3xl">
+                <span className="font-light">
+                  {t("เริ่มต้นเส้นทาง ", "Begin Your ")}
+                </span>
+                <span className="font-semibold">
+                  {t("การแลกเปลี่ยนทักษะ", "Skill Exchange Journey")}
+                </span>
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-white/80">
+                {t(
+                  "สมัครด้วยอีเมล @mail.rmutp.ac.th หรือ @rmutp.ac.th ยืนยันตัวตนด้วยรหัส 6 หลักได้ทันที แล้วเริ่มเลือกทักษะที่อยากสอนและอยากเรียน",
+                  "Register with @mail.rmutp.ac.th or @rmutp.ac.th, verify instantly with a 6-digit code, and set up your teach & learn skills."
+                )}
+              </p>
+
+              <div className="my-4 h-px w-full bg-white/15" />
+
+              <div className="space-y-2.5 text-xs text-white/85">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[10px] font-bold text-[#ead6b7]">
+                    01
+                  </span>
+                  <span>
+                    {t(
+                      "ยืนยันอีเมล มทร.พระนคร ด้วยรหัส 6 หลัก",
+                      "Verify RMUTP university email with 6-digit code"
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[10px] font-bold text-[#ead6b7]">
+                    02
+                  </span>
+                  <span>
+                    {t(
+                      "เลือกทักษะ + สอบควิซ 20 ข้อรับป้าย Verified ทันที",
+                      "Select skills & pass 20-Q quiz for instant Verified badge"
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[10px] font-bold text-[#ead6b7]">
+                    03
+                  </span>
+                  <span>
+                    {t(
+                      "ยึดมั่น Learning-Only Pledge ปราศจากการจ้างทำการบ้าน",
+                      "Protected by our Academic Integrity Learning-Only Pledge"
+                    )}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3.5">
-          <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-md shadow-violet-950/15 ring-2 ring-amber-300/70">
-            <img
-              src="/university-logo.jpg"
-              alt="RMUTP University Logo"
-              className="h-full w-full rounded-xl object-contain"
-            />
-            <span
-              aria-hidden="true"
-              className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-300 bg-[var(--bg-surface)] text-amber-600 shadow-xs"
-            >
-              <Snowflake className="h-3 w-3" />
-            </span>
+        {/* Right Column: Crest Header + Stepper + Registration / 6-Digit Verify Form */}
+        <div className="relative p-6 sm:p-8 lg:col-span-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-5 top-5 opacity-25"
+          >
+            <Snowflake className="h-5 w-5 text-amber-400" />
           </div>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              {t(`สมัครสมาชิก ${BRAND_NAME}`, `Create ${BRAND_NAME} Account`)}
-            </h1>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              {t(
-                "เฉพาะนักศึกษาและบุคลากร มทร.พระนคร (@rmutp.ac.th / @mail.rmutp.ac.th)",
-                "Exclusively for RMUTP students & staff (@rmutp.ac.th / @mail.rmutp.ac.th)"
-              )}
-            </p>
+
+          <div className="flex items-center gap-4">
+            <div className="rmutp-crest-frame relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffffff] p-1.5 shadow-md shadow-violet-950/15 ring-2 ring-[#d8ba8e]/70">
+              <img
+                src="/university-logo.jpg"
+                alt="RMUTP University Logo"
+                className="h-full w-full rounded-xl object-contain"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-amber-300 bg-[var(--bg-surface)] text-amber-600 shadow-xs"
+              >
+                <Snowflake className="h-3 w-3" />
+              </span>
+            </div>
+            <div>
+              <div className="rmutp-eyebrow">
+                {t("STUDENT REGISTRATION", "STUDENT REGISTRATION")}
+              </div>
+              <h1 className="rmutp-heading-editorial mt-1 text-xl text-[var(--text-primary)] sm:text-2xl">
+                <span className="font-light">
+                  {t("สมัครสมาชิก ", "Create ")}
+                </span>
+                <span className="font-semibold">
+                  {t(BRAND_NAME, `${BRAND_NAME} Account`)}
+                </span>
+              </h1>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                {t(
+                  "เฉพาะนักศึกษาและบุคลากร มทร.พระนคร (@rmutp.ac.th / @mail.rmutp.ac.th)",
+                  "Exclusively for RMUTP students & staff (@rmutp.ac.th / @mail.rmutp.ac.th)"
+                )}
+              </p>
+            </div>
           </div>
-        </div>
+
+          <div className="rmutp-hairline mt-5 h-px w-full bg-[var(--border-subtle)]" />
 
         {/* Dimensional Stepper */}
         <div className="mt-5 grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1.5 text-xs font-semibold">
@@ -577,7 +652,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="rmutp-btn-pop group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-fuchsia-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:brightness-110 disabled:opacity-60"
+              className="rmutp-btn-gold group flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold disabled:opacity-60"
             >
               <UserPlus className="h-4 w-4" />
               <span>
@@ -651,7 +726,7 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="rmutp-btn-pop group flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 hover:brightness-110 disabled:opacity-60"
+                className="rmutp-btn-gold group flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 <span>
@@ -700,7 +775,7 @@ export default function RegisterPage() {
                   router.push("/profile");
                   router.refresh();
                 }}
-                className="rmutp-btn-pop group inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--accent-primary)] to-fuchsia-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-600/20 hover:brightness-110"
+                className="rmutp-btn-gold group inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold"
               >
                 <span>
                   {t("ไปที่หน้าโปรไฟล์และทักษะ", "Go to Profile & Skills")}
@@ -717,17 +792,18 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {step === "register" && (
-          <p className="mt-5 text-center text-xs text-[var(--text-muted)]">
-            {t("มีบัญชีอยู่แล้ว?", "Already have an account?")}{" "}
-            <Link
-              href="/login"
-              className="font-semibold text-[var(--accent-secondary)] hover:underline"
-            >
-              {t("เข้าสู่ระบบ", "Sign In")}
-            </Link>
-          </p>
-        )}
+          {step === "register" && (
+            <p className="mt-5 text-center text-xs text-[var(--text-muted)]">
+              {t("มีบัญชีอยู่แล้ว?", "Already have an account?")}{" "}
+              <Link
+                href="/login"
+                className="font-semibold text-[var(--accent-secondary)] hover:underline"
+              >
+                {t("เข้าสู่ระบบ", "Sign In")}
+              </Link>
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
