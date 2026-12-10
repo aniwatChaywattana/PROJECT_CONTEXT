@@ -254,7 +254,7 @@ export default function Navbar() {
         {/* Center: Desktop Primary Navigation (bounded flex-1, never overlaps neighbors) */}
         <nav
           aria-label="Primary Navigation"
-          className={`hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto no-scrollbar lg:flex ${
+          className={`hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1 py-2 no-scrollbar lg:flex ${
             links.length > 7 ? "xl:gap-1 2xl:gap-1.5" : "xl:gap-1.5"
           }`}
         >
@@ -264,31 +264,22 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group relative inline-flex shrink-0 items-center rounded-full py-1.5 tracking-[0.01em] whitespace-nowrap transition-all first:ml-auto last:mr-auto ${
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex shrink-0 items-center rounded-full border py-1.5 tracking-[0.01em] whitespace-nowrap transition-colors first:ml-auto last:mr-auto ${
                   links.length > 7
-                    ? "px-2 text-[12px] xl:px-2.5 xl:text-[12.5px] 2xl:px-3 2xl:text-[13px]"
-                    : "px-2.5 text-[12.5px] xl:px-3 xl:text-[13px]"
+                    ? "px-2 text-[12px] xl:px-2.5 xl:text-[12.5px] 2xl:px-3.5 2xl:text-[13px]"
+                    : "px-2.5 text-[12.5px] xl:px-3.5 xl:text-[13px]"
                 } ${
                   active
                     ? isDarkTheme
-                      ? "bg-[#7C3AED]/25 font-semibold text-[#FACC15] ring-1 ring-[#FACC15]/45"
-                      : "bg-[#5B21B6] font-semibold text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/30"
+                      ? "border-[#A855F7]/45 bg-[#6D28D9] font-semibold text-[#FFFFFF] shadow-sm shadow-[#7C3AED]/35"
+                      : "border-transparent bg-[#5B21B6] font-semibold text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/30"
                     : isDarkTheme
-                      ? "font-medium text-[#F8F7FF]/85 hover:bg-[#7C3AED]/20 hover:text-[#FFFFFF]"
-                      : "font-medium text-[#140F24]/90 hover:bg-[#140F24]/10 hover:text-[#140F24]"
+                      ? "border-transparent font-medium text-[#F8F7FF]/85 hover:bg-[#7C3AED]/20 hover:text-[#FFFFFF]"
+                      : "border-transparent font-medium text-[#140F24]/90 hover:bg-[#140F24]/10 hover:text-[#140F24]"
                 }`}
               >
                 <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
-                {isDarkTheme && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-x-3 bottom-0.5 h-[2px] rounded-full transition-all duration-300 ${
-                      active
-                        ? "scale-x-100 bg-[#FACC15] opacity-100"
-                        : "scale-x-0 bg-[#A855F7]/70 opacity-0 group-hover:scale-x-75 group-hover:opacity-75"
-                    }`}
-                  />
-                )}
               </Link>
             );
           })}
@@ -597,33 +588,26 @@ export default function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                  aria-current={active ? "page" : undefined}
+                  className={`group flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
                       ? isDarkTheme
-                        ? "bg-[#7C3AED]/25 font-semibold text-[#FACC15] ring-1 ring-[#FACC15]/45"
-                        : "bg-[#5B21B6] font-semibold text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/25"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                        ? "border-[#A855F7]/45 bg-[#6D28D9] font-semibold text-[#FFFFFF] shadow-sm shadow-[#7C3AED]/30"
+                        : "border-transparent bg-[#5B21B6] font-semibold text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/25"
+                      : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon
                       className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${
-                        active
-                          ? isDarkTheme
-                            ? "text-[#FACC15]"
-                            : "text-[#FACC15]"
-                          : ""
+                        active ? "text-[#FACC15]" : ""
                       }`}
                     />
                     <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
                   </span>
                   <span
                     className={`text-xs ${
-                      active
-                        ? isDarkTheme
-                          ? "text-[#FDE047]/80"
-                          : "text-white/80"
-                        : "text-[var(--text-muted)]"
+                      active ? "text-white/80" : "text-[var(--text-muted)]"
                     }`}
                   >
                     {lang === "th" ? item.labelEn : item.labelTh}
