@@ -256,30 +256,30 @@ export default function RegisterPage() {
 
   return (
     <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12">
-      {/* Ambient Purple & Champagne-Gold Backdrop Glow */}
+      {/* Ambient RMUTP Science Purple & Golden-Yellow Backdrop Glow */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -left-20 top-8 h-72 w-72 rounded-full blur-3xl ${
-          isWhitePurple ? "bg-violet-400/14" : "bg-violet-500/20"
+          isWhitePurple ? "bg-[#6D28D9]/12" : "bg-[#7C3AED]/22"
         }`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute right-8 top-0 h-48 w-48 rounded-full blur-3xl ${
-          isWhitePurple ? "bg-amber-300/10" : "bg-amber-300/14"
+          isWhitePurple ? "bg-[#FACC15]/20" : "bg-[#FACC15]/14"
         }`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -right-16 bottom-6 h-64 w-64 rounded-full blur-3xl ${
-          isWhitePurple ? "bg-fuchsia-400/10" : "bg-fuchsia-500/15"
+          isWhitePurple ? "bg-[#5B21B6]/10" : "bg-[#A855F7]/15"
         }`}
       />
 
       {/* Editorial Split Card: Atmospheric Lounge Panel + Registration Form */}
       <div
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] backdrop-blur-xl lg:grid lg:grid-cols-12 ${
-          isWhitePurple ? "ring-1 ring-[#b89460]/30" : "ring-1 ring-[#d8ba8e]/25"
+          isWhitePurple ? "ring-1 ring-[#EAB308]/45" : "ring-1 ring-[#FACC15]/25"
         }`}
       >
         {/* Atmospheric Architectural Editorial Panel */}
@@ -295,8 +295,8 @@ export default function RegisterPage() {
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
               isWhitePurple
-                ? "from-[#6d28d9] via-[#b89460] to-[#7c3aed]"
-                : "from-violet-500 via-[#d8ba8e] to-emerald-500"
+                ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+                : "from-[#7C3AED] via-[#FACC15] to-emerald-400"
             }`}
           />
 
@@ -305,13 +305,13 @@ export default function RegisterPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/92 text-[#4c1d95]"
-                    : "border-[#d8ba8e]/65 bg-black/45 text-[#f3e3c6]"
+                    ? "border-[#EAB308]/65 bg-[#FEFCE8]/95 text-[#140F24]"
+                    : "border-[#FACC15]/50 bg-[#08080C]/75 text-[#FDE047]"
                 }`}
               >
                 <GraduationCap
                   className={`h-3.5 w-3.5 ${
-                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FACC15]"
                   }`}
                 />
                 <span>
@@ -321,8 +321,8 @@ export default function RegisterPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-emerald-200 bg-white/92 text-emerald-700"
-                    : "border-emerald-400/40 bg-black/35 text-emerald-300"
+                    ? "border-emerald-300 bg-white/95 text-emerald-800"
+                    : "border-emerald-400/40 bg-[#08080C]/65 text-emerald-300"
                 }`}
               >
                 <KeyRound className="h-3.5 w-3.5" />
@@ -333,7 +333,7 @@ export default function RegisterPage() {
             <div className="mt-8 lg:mt-0">
               <div
                 className={`rmutp-eyebrow ${
-                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                  isWhitePurple ? "" : "!text-[#FDE047]"
                 }`}
               >
                 {t(
@@ -343,7 +343,7 @@ export default function RegisterPage() {
               </div>
               <h2
                 className={`mt-2.5 text-2xl leading-snug tracking-tight sm:text-3xl ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  isWhitePurple ? "text-[#140F24]" : "text-white"
                 }`}
               >
                 <span className="font-light">
@@ -351,7 +351,7 @@ export default function RegisterPage() {
                 </span>
                 <span
                   className={`font-semibold ${
-                    isWhitePurple ? "text-[#5b21b6]" : ""
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("การแลกเปลี่ยนทักษะ", "Skill Exchange Journey")}
@@ -379,16 +379,16 @@ export default function RegisterPage() {
               <div
                 className={`space-y-2.5 text-xs ${
                   isWhitePurple
-                    ? "text-[var(--text-primary)]"
-                    : "text-white/85"
+                    ? "text-[#140F24]"
+                    : "text-white/90"
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
                       isWhitePurple
-                        ? "border-[var(--border-strong)] bg-white/92 text-[#5b21b6] shadow-xs"
-                        : "border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[#ead6b7]"
+                        ? "border-[#EAB308] bg-[#FACC15] text-[#140F24] shadow-xs"
+                        : "border-[#FACC15]/55 bg-[#FACC15]/20 text-[#FDE047]"
                     }`}
                   >
                     01
@@ -404,8 +404,8 @@ export default function RegisterPage() {
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
                       isWhitePurple
-                        ? "border-[var(--border-strong)] bg-white/92 text-[#5b21b6] shadow-xs"
-                        : "border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[#ead6b7]"
+                        ? "border-[#EAB308] bg-[#FACC15] text-[#140F24] shadow-xs"
+                        : "border-[#FACC15]/55 bg-[#FACC15]/20 text-[#FDE047]"
                     }`}
                   >
                     02
@@ -421,8 +421,8 @@ export default function RegisterPage() {
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
                       isWhitePurple
-                        ? "border-[var(--border-strong)] bg-white/92 text-[#5b21b6] shadow-xs"
-                        : "border-[#d8ba8e]/60 bg-[#d8ba8e]/20 text-[#ead6b7]"
+                        ? "border-[#EAB308] bg-[#FACC15] text-[#140F24] shadow-xs"
+                        : "border-[#FACC15]/55 bg-[#FACC15]/20 text-[#FDE047]"
                     }`}
                   >
                     03
@@ -694,15 +694,25 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950 transition-colors hover:border-amber-300">
+            <label
+              className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3.5 text-xs transition-colors ${
+                isWhitePurple
+                  ? "border-[#EAB308]/60 bg-[#FEFCE8] text-[#140F24] hover:border-[#EAB308]"
+                  : "border-[#FACC15]/35 bg-[#FACC15]/10 text-[#FEF08A] hover:border-[#FACC15]/60"
+              }`}
+            >
               <input
                 type="checkbox"
                 checked={pledgeAccepted}
                 onChange={(e) => setPledgeAccepted(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-amber-400"
+                className="mt-0.5 h-4 w-4 rounded"
               />
               <span>
-                <strong>
+                <strong
+                  className={
+                    isWhitePurple ? "text-[#9A6B00]" : "text-[#FDE047]"
+                  }
+                >
                   {t("คำมั่นสัญญาเพื่อการเรียนรู้:", "Learning-Only Pledge:")}
                 </strong>{" "}
                 {t(

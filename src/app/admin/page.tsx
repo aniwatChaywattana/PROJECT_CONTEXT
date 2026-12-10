@@ -845,19 +845,27 @@ export default function AdminModerationPage() {
         <section
           className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
             isWhitePurple
-              ? "border-[var(--border-strong)]"
-              : "border-[#d8ba8e]/25"
+              ? "border-[#EAB308]/50"
+              : "border-[#FACC15]/25"
           }`}
         >
           {/* Dual-Theme Architectural Backdrop */}
           <EditorialBackdrop variant="twilight" />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+              isWhitePurple
+                ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+                : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+            }`}
+          />
 
           <div className="relative z-10 p-8 text-center sm:p-10">
             <div
               className={`mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border backdrop-blur-md ${
                 isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/90 text-[#6d28d9] shadow-sm"
-                  : "border-[#d8ba8e]/40 bg-[#120c22]/80 text-[#ead6b7]"
+                  ? "border-[#EAB308]/65 bg-[#FEFCE8] text-[#5B21B6] shadow-sm"
+                  : "border-[#FACC15]/40 bg-[#111019]/85 text-[#FDE047]"
               }`}
             >
               <Lock className="h-7 w-7" />
@@ -866,7 +874,7 @@ export default function AdminModerationPage() {
             <div className="mt-4">
               <span
                 className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
-                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                  isWhitePurple ? "" : "!text-[#FDE047]"
                 }`}
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
@@ -881,19 +889,19 @@ export default function AdminModerationPage() {
 
             <h1
               className={`rmutp-heading-editorial mt-3 text-2xl sm:text-3xl ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
               }`}
             >
               <span
                 className={`font-light ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                  isWhitePurple ? "text-[#140F24]" : "text-white/95"
                 }`}
               >
                 {t("จำกัดสิทธิ์เฉพาะ ", "Admin Access ")}
               </span>
               <span
                 className={`font-semibold ${
-                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                 }`}
               >
                 {t("ผู้ดูแลระบบ", "Required")}
@@ -932,8 +940,8 @@ export default function AdminModerationPage() {
                 href="/"
                 className={`rmutp-pill-pop inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-semibold backdrop-blur-md transition-colors ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/90 text-[#4c1d95] shadow-sm hover:bg-white"
-                    : "border-white/25 bg-[#120c22]/65 text-white hover:border-[#ead6b7]/70 hover:bg-[#120c22]/85"
+                    ? "border-[#5B21B6]/35 bg-white/95 text-[#5B21B6] shadow-sm hover:bg-[#F5F3FF]"
+                    : "border-[#FACC15]/30 bg-[#111019]/80 text-white hover:border-[#FACC15]/70 hover:text-[#FDE047]"
                 }`}
               >
                 {t("กลับหน้าหลัก", "Return Home")}
@@ -951,19 +959,27 @@ export default function AdminModerationPage() {
       <section
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
           isWhitePurple
-            ? "border-[var(--border-strong)]"
-            : "border-[#d8ba8e]/25"
+            ? "border-[#EAB308]/50"
+            : "border-[#FACC15]/25"
         }`}
       >
         {/* Dual-Theme Architectural Backdrop */}
         <EditorialBackdrop variant="twilight" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
-                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                  isWhitePurple ? "" : "!text-[#FDE047]"
                 }`}
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
@@ -977,11 +993,15 @@ export default function AdminModerationPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/90 text-[#5b21b6] shadow-sm"
-                    : "border-[#d8ba8e]/40 bg-[#120c22]/75 text-[#f5e7cf]"
+                    ? "border-[#EAB308]/65 bg-[#FEFCE8]/95 text-[#140F24] shadow-sm"
+                    : "border-[#FACC15]/45 bg-[#111019]/85 text-[#FDE047]"
                 }`}
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck
+                  className={`h-3.5 w-3.5 ${
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FACC15]"
+                  }`}
+                />
                 <span>
                   {t("Rule-Based Auto-Flag", "Rule-Based Auto-Flag")}
                 </span>
@@ -990,19 +1010,19 @@ export default function AdminModerationPage() {
 
             <h1
               className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.6rem] ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
               }`}
             >
               <span
                 className={`font-light ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                  isWhitePurple ? "text-[#140F24]" : "text-white/95"
                 }`}
               >
                 {t("ศูนย์ตรวจสอบ ", "Exception-Based Moderation ")}
               </span>
               <span
                 className={`font-semibold ${
-                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                 }`}
               >
                 {t("บัญชีแจ้งเตือนและข้อร้องเรียน", "& Dispute Queue")}
@@ -1136,8 +1156,16 @@ export default function AdminModerationPage() {
             </p>
           </div>
 
-          <div className="rmutp-card-3d rounded-2xl border border-[#d8ba8e]/55 bg-[var(--bg-surface)] p-5">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--gold-eyebrow)]">
+          <div
+            className={`rmutp-card-3d rounded-2xl border bg-[var(--bg-surface)] p-5 ${
+              isWhitePurple ? "border-[#EAB308]/65" : "border-[#FACC15]/40"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider ${
+                isWhitePurple ? "text-[#9A6B00]" : "text-[#FDE047]"
+              }`}
+            >
               <span>{t("ทักษะที่คนขอสูง", "High-Demand Skills")}</span>
               <ThumbsUp className="h-4 w-4 shrink-0" />
             </div>
@@ -1693,7 +1721,9 @@ export default function AdminModerationPage() {
                   key={req.id}
                   className={`rmutp-card-3d rounded-3xl border bg-[var(--bg-surface)] p-5 sm:p-6 ${
                     isHighDemand
-                      ? "border-[#d8ba8e]/75 ring-1 ring-[#d8ba8e]/35"
+                      ? isWhitePurple
+                        ? "border-[#EAB308]/75 ring-1 ring-[#EAB308]/35"
+                        : "border-[#FACC15]/55 ring-1 ring-[#FACC15]/30"
                       : "border-[var(--border-subtle)]"
                   }`}
                 >

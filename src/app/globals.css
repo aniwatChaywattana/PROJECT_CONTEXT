@@ -1,161 +1,188 @@
 @import "tailwindcss";
 
 :root,
-[data-theme="purple-dark"] {
-  --bg-page: #09090f;
+:root[data-theme="white-purple"],
+[data-theme="white-purple"] {
+  --bg-page: #ffffff;
   --bg-page-glow: radial-gradient(
-      circle at 15% 0%,
+      circle at 12% 0%,
+      rgba(109, 40, 217, 0.055),
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 88% 8%,
+      rgba(250, 204, 21, 0.09),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(8, 145, 178, 0.03),
+      transparent 48%
+    );
+  --bg-surface: #ffffff;
+  --bg-elevated: #f6f2ff;
+  --bg-subtle: #fcfbff;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --text-primary: #140f24;
+  --text-secondary: #3b2f5c;
+  --text-muted: #635584;
+  --accent-primary: #5b21b6;
+  --accent-primary-hover: #4c1d95;
+  --accent-secondary: #6d28d9;
+  --accent-soft: #f3eeff;
+  --accent-soft-hover: #e9dffe;
+  --science-yellow: #facc15;
+  --science-yellow-mid: #f5c531;
+  --science-yellow-deep: #eab308;
+  --science-cyan: #0891b2;
+  --science-emerald: #059669;
+  --border-subtle: #e5ddfb;
+  --border-strong: #c4b5fd;
+  --input-bg: #ffffff;
+  --input-border: #d8cbf8;
+  --input-text: #140f24;
+  --input-placeholder: #756797;
+  --card-shadow: 0 4px 20px rgba(20, 15, 36, 0.06);
+  --surface-specular: rgba(255, 255, 255, 0.94);
+  --surface-specular-strong: rgba(255, 255, 255, 0.99);
+  --card-shadow-3d: 0 1px 3px rgba(20, 15, 36, 0.05),
+    0 10px 26px -8px rgba(91, 33, 182, 0.1),
+    0 0 0 1px rgba(109, 40, 217, 0.08);
+  --card-shadow-3d-hover: 0 6px 14px rgba(20, 15, 36, 0.08),
+    0 22px 42px -12px rgba(91, 33, 182, 0.22),
+    0 0 0 1px rgba(109, 40, 217, 0.32);
+  --btn-glow-shadow: 0 12px 26px -6px rgba(91, 33, 182, 0.36),
+    0 4px 12px -2px rgba(109, 40, 217, 0.2);
+  --pill-glow-shadow: 0 6px 14px -4px rgba(91, 33, 182, 0.2);
+  --banner-shadow: 0 2px 10px rgba(20, 15, 36, 0.06),
+    0 20px 44px -16px rgba(91, 33, 182, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --banner-ambient-glow: radial-gradient(
+      420px circle at 100% 0%,
+      rgba(250, 204, 21, 0.14),
+      transparent 65%
+    ),
+    radial-gradient(
+      340px circle at 0% 100%,
+      rgba(109, 40, 217, 0.1),
+      transparent 65%
+    );
+  --nav-shadow: 0 10px 26px -14px rgba(20, 15, 36, 0.2),
+    0 1px 0 rgba(91, 33, 182, 0.14);
+  --footer-shadow: 0 -10px 26px -18px rgba(91, 33, 182, 0.12);
+  --shimmer-color: rgba(255, 255, 255, 0.5);
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* RMUTP Faculty of Science & Technology Yellow + Royal Purple tokens (Light) */
+  --gold-start: #facc15;
+  --gold-end: #f5c531;
+  --gold-deep: #eab308;
+  --gold-ink: #140f24;
+  --gold-eyebrow: #6d28d9;
+  --gold-glow: 0 14px 28px -8px rgba(234, 179, 8, 0.45),
+    0 4px 12px -2px rgba(91, 33, 182, 0.14);
+  --pill-search-bg: rgba(255, 255, 255, 0.98);
+  --pill-search-border: rgba(91, 33, 182, 0.22);
+  --pill-search-shadow: 0 20px 46px -14px rgba(20, 15, 36, 0.15),
+    0 4px 14px -4px rgba(234, 179, 8, 0.18);
+  --band-alt-bg: #f9f7ff;
+  --nav-scrolled-bg: #f7ca3e;
+  color-scheme: light;
+}
+
+:root[data-theme="purple-dark"],
+[data-theme="purple-dark"] {
+  --bg-page: #08080c;
+  --bg-page-glow: radial-gradient(
+      circle at 14% 0%,
       rgba(124, 58, 237, 0.2),
       transparent 42%
     ),
     radial-gradient(
-      circle at 85% 12%,
+      circle at 86% 10%,
       rgba(168, 85, 247, 0.14),
       transparent 38%
+    ),
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(250, 204, 21, 0.045),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 82% 94%,
+      rgba(34, 211, 238, 0.04),
+      transparent 40%
     );
-  --bg-surface: #131122;
-  --bg-elevated: #1b1730;
-  --bg-subtle: #161326;
-  --bg-glass: rgba(13, 11, 24, 0.86);
-  --text-primary: #f5f3ff;
-  --text-secondary: #c4b5fd;
-  --text-muted: #9f92c8;
+  --bg-surface: #111019;
+  --bg-elevated: #181624;
+  --bg-subtle: #14121f;
+  --bg-glass: rgba(9, 9, 13, 0.9);
+  --text-primary: #f8f7ff;
+  --text-secondary: #d4cdf2;
+  --text-muted: #9e95be;
   --accent-primary: #7c3aed;
   --accent-primary-hover: #8b5cf6;
   --accent-secondary: #a855f7;
-  --accent-soft: rgba(124, 58, 237, 0.18);
-  --accent-soft-hover: rgba(139, 92, 246, 0.28);
-  --border-subtle: rgba(167, 139, 250, 0.18);
-  --border-strong: rgba(167, 139, 250, 0.34);
-  --input-bg: #171428;
-  --input-border: rgba(167, 139, 250, 0.28);
-  --input-text: #f5f3ff;
-  --input-placeholder: #8d80b8;
-  --card-shadow: 0 10px 30px rgba(3, 2, 12, 0.45);
+  --accent-soft: rgba(124, 58, 237, 0.2);
+  --accent-soft-hover: rgba(139, 92, 246, 0.3);
+  --science-yellow: #facc15;
+  --science-yellow-mid: #fde047;
+  --science-yellow-deep: #f5c531;
+  --science-cyan: #22d3ee;
+  --science-emerald: #34d399;
+  --border-subtle: rgba(168, 85, 247, 0.22);
+  --border-strong: rgba(168, 85, 247, 0.42);
+  --input-bg: #141220;
+  --input-border: rgba(168, 85, 247, 0.3);
+  --input-text: #f8f7ff;
+  --input-placeholder: #8e84b0;
+  --card-shadow: 0 10px 30px rgba(3, 2, 10, 0.52);
   --surface-specular: rgba(255, 255, 255, 0.08);
-  --surface-specular-strong: rgba(216, 180, 254, 0.22);
-  --card-shadow-3d: 0 2px 6px rgba(3, 2, 12, 0.36),
-    0 12px 28px -8px rgba(3, 2, 12, 0.56),
-    0 0 0 1px rgba(167, 139, 250, 0.14);
-  --card-shadow-3d-hover: 0 8px 18px rgba(3, 2, 12, 0.44),
-    0 24px 46px -12px rgba(124, 58, 237, 0.42),
-    0 0 0 1px rgba(192, 132, 252, 0.46);
-  --btn-glow-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.54),
-    0 4px 12px -2px rgba(168, 85, 247, 0.34);
-  --pill-glow-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.38);
-  --banner-shadow: 0 4px 14px rgba(3, 2, 12, 0.38),
-    0 22px 48px -16px rgba(124, 58, 237, 0.32),
+  --surface-specular-strong: rgba(216, 180, 254, 0.24);
+  --card-shadow-3d: 0 2px 6px rgba(3, 2, 10, 0.42),
+    0 12px 28px -8px rgba(3, 2, 10, 0.62),
+    0 0 0 1px rgba(168, 85, 247, 0.16);
+  --card-shadow-3d-hover: 0 8px 18px rgba(3, 2, 10, 0.5),
+    0 24px 46px -12px rgba(124, 58, 237, 0.44),
+    0 0 0 1px rgba(250, 204, 21, 0.36);
+  --btn-glow-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.56),
+    0 4px 12px -2px rgba(168, 85, 247, 0.36);
+  --pill-glow-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.4);
+  --banner-shadow: 0 4px 14px rgba(3, 2, 10, 0.44),
+    0 22px 48px -16px rgba(124, 58, 237, 0.34),
     inset 0 1px 0 rgba(216, 180, 254, 0.18);
   --banner-ambient-glow: radial-gradient(
       420px circle at 100% 0%,
-      rgba(168, 85, 247, 0.22),
+      rgba(250, 204, 21, 0.12),
       transparent 65%
     ),
     radial-gradient(
       340px circle at 0% 100%,
-      rgba(124, 58, 237, 0.16),
+      rgba(124, 58, 237, 0.22),
       transparent 65%
     );
-  --nav-shadow: 0 10px 30px -14px rgba(3, 2, 12, 0.7),
-    0 1px 0 rgba(167, 139, 250, 0.16);
-  --footer-shadow: 0 -10px 30px -18px rgba(124, 58, 237, 0.28);
+  --nav-shadow: 0 12px 32px -12px rgba(3, 2, 10, 0.88),
+    0 1px 0 rgba(250, 204, 21, 0.22),
+    0 8px 24px -14px rgba(124, 58, 237, 0.4);
+  --footer-shadow: 0 -10px 30px -18px rgba(124, 58, 237, 0.32);
   --shimmer-color: rgba(255, 255, 255, 0.28);
   --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Internest editorial champagne-gold & architectural surface tokens */
-  --gold-start: #d8ba8e;
-  --gold-end: #ead6b7;
-  --gold-deep: #b89460;
-  --gold-ink: #1a1228;
-  --gold-eyebrow: #e5cb9f;
-  --gold-glow: 0 14px 30px -8px rgba(216, 186, 142, 0.42),
-    0 4px 12px -2px rgba(184, 148, 96, 0.28);
-  --pill-search-bg: rgba(19, 17, 34, 0.9);
-  --pill-search-border: rgba(216, 186, 142, 0.28);
-  --pill-search-shadow: 0 22px 52px -14px rgba(3, 2, 12, 0.72),
-    0 0 0 1px rgba(216, 186, 142, 0.14);
+  /* RMUTP Faculty of Science & Technology Yellow + Obsidian Purple tokens (Dark) */
+  --gold-start: #facc15;
+  --gold-end: #fde047;
+  --gold-deep: #f5c531;
+  --gold-ink: #140f24;
+  --gold-eyebrow: #facc15;
+  --gold-glow: 0 14px 30px -8px rgba(250, 204, 21, 0.46),
+    0 4px 12px -2px rgba(124, 58, 237, 0.34);
+  --pill-search-bg: rgba(17, 16, 25, 0.94);
+  --pill-search-border: rgba(250, 204, 21, 0.3);
+  --pill-search-shadow: 0 22px 52px -14px rgba(3, 2, 10, 0.82),
+    0 0 0 1px rgba(168, 85, 247, 0.24);
   --band-alt-bg: rgba(255, 255, 255, 0.025);
-  --nav-scrolled-bg: rgba(13, 11, 24, 0.9);
+  --nav-scrolled-bg: rgba(9, 9, 13, 0.95);
   color-scheme: dark;
-}
-
-:root[data-theme="white-purple"],
-[data-theme="white-purple"] {
-  --bg-page: #faf8ff;
-  --bg-page-glow: radial-gradient(
-      circle at 15% 0%,
-      rgba(109, 40, 217, 0.08),
-      transparent 44%
-    ),
-    radial-gradient(
-      circle at 85% 12%,
-      rgba(147, 51, 234, 0.06),
-      transparent 40%
-    );
-  --bg-surface: #ffffff;
-  --bg-elevated: #f3effe;
-  --bg-subtle: #f6f3ff;
-  --bg-glass: rgba(255, 255, 255, 0.9);
-  --text-primary: #1e1338;
-  --text-secondary: #4c3d6b;
-  --text-muted: #6c5b8e;
-  --accent-primary: #6d28d9;
-  --accent-primary-hover: #5b21b6;
-  --accent-secondary: #7c3aed;
-  --accent-soft: #f3effe;
-  --accent-soft-hover: #e9e0fc;
-  --border-subtle: #e4daf8;
-  --border-strong: #c9b5f5;
-  --input-bg: #ffffff;
-  --input-border: #d5c5f7;
-  --input-text: #1e1338;
-  --input-placeholder: #7c6b9e;
-  --card-shadow: 0 4px 20px rgba(76, 29, 149, 0.07);
-  --surface-specular: rgba(255, 255, 255, 0.92);
-  --surface-specular-strong: rgba(255, 255, 255, 0.98);
-  --card-shadow-3d: 0 1px 3px rgba(76, 29, 149, 0.06),
-    0 10px 26px -8px rgba(76, 29, 149, 0.11),
-    0 0 0 1px rgba(139, 92, 246, 0.09);
-  --card-shadow-3d-hover: 0 6px 14px rgba(76, 29, 149, 0.09),
-    0 22px 42px -12px rgba(109, 40, 217, 0.24),
-    0 0 0 1px rgba(124, 58, 237, 0.34);
-  --btn-glow-shadow: 0 12px 26px -6px rgba(109, 40, 217, 0.38),
-    0 4px 12px -2px rgba(124, 58, 237, 0.22);
-  --pill-glow-shadow: 0 6px 14px -4px rgba(109, 40, 217, 0.22);
-  --banner-shadow: 0 2px 10px rgba(76, 29, 149, 0.07),
-    0 20px 44px -16px rgba(109, 40, 217, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --banner-ambient-glow: radial-gradient(
-      420px circle at 100% 0%,
-      rgba(124, 58, 237, 0.12),
-      transparent 65%
-    ),
-    radial-gradient(
-      340px circle at 0% 100%,
-      rgba(168, 85, 247, 0.09),
-      transparent 65%
-    );
-  --nav-shadow: 0 10px 26px -14px rgba(76, 29, 149, 0.16),
-    0 1px 0 rgba(109, 40, 217, 0.1);
-  --footer-shadow: 0 -10px 26px -18px rgba(109, 40, 217, 0.14);
-  --shimmer-color: rgba(255, 255, 255, 0.45);
-  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --pop-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Internest editorial champagne-gold & architectural surface tokens */
-  --gold-start: #d8ba8e;
-  --gold-end: #ead6b7;
-  --gold-deep: #b89460;
-  --gold-ink: #1a1228;
-  --gold-eyebrow: #9a743f;
-  --gold-glow: 0 14px 28px -8px rgba(184, 148, 96, 0.42),
-    0 4px 12px -2px rgba(76, 29, 149, 0.14);
-  --pill-search-bg: rgba(255, 255, 255, 0.96);
-  --pill-search-border: rgba(184, 148, 96, 0.34);
-  --pill-search-shadow: 0 20px 48px -14px rgba(45, 22, 92, 0.18),
-    0 4px 14px -4px rgba(184, 148, 96, 0.16);
-  --band-alt-bg: #f5f2fc;
-  --nav-scrolled-bg: #ffffff;
-  color-scheme: light;
 }
 
 body {
@@ -199,13 +226,13 @@ body {
 }
 
 [data-theme="purple-dark"] option {
-  background-color: #171428;
-  color: #f5f3ff;
+  background-color: #141220;
+  color: #f8f7ff;
 }
 
 [data-theme="white-purple"] option {
   background-color: #ffffff;
-  color: #1e1338;
+  color: #140f24;
 }
 
 [data-theme="purple-dark"] input[type="checkbox"],
@@ -241,13 +268,13 @@ body {
 }
 
 [data-theme="purple-dark"] .bg-slate-200 {
-  background-color: #252041;
+  background-color: #221f33;
 }
 
 [data-theme="purple-dark"] .hover\:bg-slate-50:hover,
 [data-theme="purple-dark"] .hover\:bg-slate-100:hover,
 [data-theme="purple-dark"] .hover\:bg-white:hover {
-  background-color: #221d3b;
+  background-color: #1e1b2e;
 }
 
 [data-theme="purple-dark"] .text-slate-950,
@@ -481,13 +508,13 @@ body {
 }
 
 [data-theme="white-purple"] .bg-slate-200 {
-  background-color: #e6dcfb;
+  background-color: #e5ddfb;
 }
 
 [data-theme="white-purple"] .hover\:bg-slate-50:hover,
 [data-theme="white-purple"] .hover\:bg-slate-100:hover,
 [data-theme="white-purple"] .hover\:bg-white:hover {
-  background-color: #ede6fd;
+  background-color: #f3eeff;
 }
 
 [data-theme="white-purple"] .text-slate-950,
@@ -834,8 +861,8 @@ body {
 }
 
 /* ============================================================================
-   Internest-Inspired Editorial Luxury Utilities (RMUTP Purple + Champagne Gold)
-   Clean contrast in both purple-dark and white-purple themes.
+   RMUTP Faculty of Science & Technology Editorial Utilities
+   Yellow + Royal Purple + White + Obsidian Black with clean WCAG contrast.
    Wrapped in @layer components so Tailwind v4 responsive utilities (e.g. hidden,
    lg:hidden, sm:block) always take precedence over component defaults.
    ============================================================================ */
@@ -854,7 +881,7 @@ body {
     font-weight: 600;
   }
 
-  /* Tracked uppercase champagne-gold / warm editorial eyebrow */
+  /* Tracked uppercase RMUTP Science eyebrow (Purple in Light, Science Yellow in Dark) */
   .rmutp-eyebrow {
     font-size: 11px;
     line-height: 1.4;
@@ -864,7 +891,7 @@ body {
     color: var(--gold-eyebrow);
   }
 
-  /* Champagne-gold brushed metallic CTA button/pill */
+  /* Science Golden-Yellow CTA button/pill with high-contrast deep ink text */
   .rmutp-btn-gold,
   [data-theme="purple-dark"] .rmutp-btn-gold,
   [data-theme="white-purple"] .rmutp-btn-gold {
@@ -878,9 +905,9 @@ body {
       var(--gold-deep) 100%
     );
     color: var(--gold-ink);
-    border: 1px solid rgba(234, 214, 183, 0.55);
-    box-shadow: 0 8px 22px -6px rgba(184, 148, 96, 0.38),
-      inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(202, 138, 4, 0.45);
+    box-shadow: 0 8px 22px -6px rgba(234, 179, 8, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
     transition: transform 240ms var(--spring-ease),
       box-shadow 260ms var(--spring-ease),
       filter 180ms ease;
@@ -918,7 +945,7 @@ body {
     transform: scale(0.98) translateY(0);
   }
 
-  /* Circular 42px champagne-gold diagonal-arrow explore button */
+  /* Circular 42px Science Yellow diagonal-arrow explore button */
   .rmutp-circle-arrow,
   [data-theme="purple-dark"] .rmutp-circle-arrow,
   [data-theme="white-purple"] .rmutp-circle-arrow {
@@ -937,8 +964,8 @@ body {
       var(--gold-deep) 100%
     );
     color: var(--gold-ink);
-    border: 1px solid rgba(234, 214, 183, 0.62);
-    box-shadow: 0 8px 20px -6px rgba(184, 148, 96, 0.4),
+    border: 1px solid rgba(202, 138, 4, 0.5);
+    box-shadow: 0 8px 20px -6px rgba(234, 179, 8, 0.42),
       inset 0 1px 0 rgba(255, 255, 255, 0.72);
     transition: transform 240ms var(--spring-ease),
       box-shadow 260ms var(--spring-ease),
@@ -988,7 +1015,7 @@ body {
   .rmutp-pill-search:focus-within {
     border-color: var(--gold-start);
     box-shadow: var(--pill-search-shadow),
-      0 0 0 3px rgba(216, 186, 142, 0.16),
+      0 0 0 3px rgba(250, 204, 21, 0.22),
       inset 0 1px 0 var(--surface-specular-strong);
   }
 

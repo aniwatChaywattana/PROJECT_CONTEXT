@@ -649,19 +649,27 @@ export default function RequestSkillPage() {
       <section
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
           isWhitePurple
-            ? "border-[var(--border-strong)]"
-            : "border-[#d8ba8e]/25"
+            ? "border-[#EAB308]/50"
+            : "border-[#FACC15]/25"
         }`}
       >
         {/* Dual-Theme Architectural Backdrop */}
         <EditorialBackdrop variant="twilight" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
               <span
                 className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
-                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                  isWhitePurple ? "" : "!text-[#FDE047]"
                 }`}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -684,19 +692,19 @@ export default function RequestSkillPage() {
             </div>
             <h1
               className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.65rem] ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
               }`}
             >
               <span
                 className={`font-light ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                  isWhitePurple ? "text-[#140F24]" : "text-white/95"
                 }`}
               >
                 {t("เสนอทักษะใหม่ & ", "Request & Vote on ")}
               </span>
               <span
                 className={`font-semibold ${
-                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                 }`}
               >
                 {t("ร่วมโหวตเพิ่มหมวดหมู่ทักษะ", "New Skill Categories")}
@@ -720,13 +728,13 @@ export default function RequestSkillPage() {
             <div
               className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                 isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/88"
-                  : "border-white/15 bg-[#120c22]/76"
+                  ? "border-[var(--border-strong)] bg-white/92"
+                  : "border-white/15 bg-[#111019]/85"
               }`}
             >
               <div
                 className={`text-xl font-semibold tabular-nums ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  isWhitePurple ? "text-[#140F24]" : "text-white"
                 }`}
               >
                 {pendingRequests.length}
@@ -742,20 +750,20 @@ export default function RequestSkillPage() {
             <div
               className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                 isWhitePurple
-                  ? "border-[#b89460]/55 bg-white/90"
-                  : "border-[#d8ba8e]/45 bg-[#120c22]/80"
+                  ? "border-[#EAB308]/70 bg-[#FEFCE8]/95"
+                  : "border-[#FACC15]/45 bg-[#111019]/88"
               }`}
             >
               <div
                 className={`text-xl font-semibold tabular-nums ${
-                  isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                  isWhitePurple ? "text-[#9A6B00]" : "text-[#FDE047]"
                 }`}
               >
                 {readyForAdminCount}
               </div>
               <div
                 className={`mt-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-                  isWhitePurple ? "text-[var(--text-muted)]" : "text-white/65"
+                  isWhitePurple ? "text-[#9A6B00]/80" : "text-white/65"
                 }`}
               >
                 {t("พร้อมส่งแอดมิน", "Ready for Admin")}
@@ -764,13 +772,13 @@ export default function RequestSkillPage() {
             <div
               className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                 isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/88"
-                  : "border-white/15 bg-[#120c22]/76"
+                  ? "border-[var(--border-strong)] bg-white/92"
+                  : "border-white/15 bg-[#111019]/85"
               }`}
             >
               <div
                 className={`text-xl font-semibold tabular-nums ${
-                  isWhitePurple ? "text-[#6d28d9]" : "text-violet-300"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#C4B5FD]"
                 }`}
               >
                 {resolvedRequests.length}
@@ -1617,7 +1625,9 @@ export default function RequestSkillPage() {
                       key={req.id}
                       className={`rmutp-card-3d rounded-2xl border p-4 sm:p-5 ${
                         isPending && isReadyForAdmin
-                          ? "border-[#d8ba8e]/65 bg-[var(--bg-subtle)] shadow-[0_8px_24px_-12px_rgba(216,186,142,0.4)]"
+                          ? isWhitePurple
+                            ? "border-[#EAB308]/75 bg-[var(--bg-subtle)] shadow-[0_8px_24px_-12px_rgba(234,179,8,0.35)]"
+                            : "border-[#FACC15]/55 bg-[var(--bg-subtle)] shadow-[0_8px_24px_-12px_rgba(250,204,21,0.28)]"
                           : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
                       }`}
                     >
@@ -1635,11 +1645,11 @@ export default function RequestSkillPage() {
 
                             {isPending && isReadyForAdmin && (
                               <span
-                                className="inline-flex items-center gap-1 rounded-full border border-[#d8ba8e]/70 px-2.5 py-0.5 text-[10px] font-bold text-[var(--gold-eyebrow)]"
-                                style={{
-                                  background:
-                                    "linear-gradient(135deg, rgba(216, 186, 142, 0.22), rgba(234, 214, 183, 0.28))",
-                                }}
+                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                                  isWhitePurple
+                                    ? "border-[#EAB308]/70 bg-[#FEF9C3] text-[#854D0E]"
+                                    : "border-[#FACC15]/50 bg-[#FACC15]/18 text-[#FDE047]"
+                                }`}
                               >
                                 <ShieldCheck className="h-3 w-3" />
                                 {t("พร้อมส่งให้แอดมิน", "Ready for Admin")}
@@ -1772,9 +1782,9 @@ export default function RequestSkillPage() {
                                   ...(isReadyForAdmin
                                     ? {
                                         background:
-                                          "linear-gradient(90deg, var(--gold-deep, #b89460) 0%, var(--gold-start, #d8ba8e) 55%, var(--gold-end, #ead6b7) 100%)",
+                                          "linear-gradient(90deg, #EAB308 0%, #FACC15 55%, #FDE047 100%)",
                                         boxShadow:
-                                          "0 0 12px rgba(216, 186, 142, 0.55)",
+                                          "0 0 12px rgba(250, 204, 21, 0.5)",
                                       }
                                     : {}),
                                 }}

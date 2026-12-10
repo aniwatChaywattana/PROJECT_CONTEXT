@@ -2,9 +2,11 @@ import { ACADEMIC_INTEGRITY_PLEDGE } from "@/lib/skills";
 
 export type AppLanguage = "th" | "en";
 export type AppTheme = "purple-dark" | "white-purple";
+export type AppThemeMode = "light" | "dark" | "system";
 
 export const DEFAULT_LANGUAGE: AppLanguage = "th";
-export const DEFAULT_THEME: AppTheme = "purple-dark";
+export const DEFAULT_THEME: AppTheme = "white-purple";
+export const DEFAULT_THEME_MODE: AppThemeMode = "light";
 
 export const LANG_STORAGE_KEY = "rmutp-lang";
 export const THEME_STORAGE_KEY = "rmutp-theme";
@@ -24,6 +26,32 @@ export function isValidAppLanguage(value: unknown): value is AppLanguage {
 
 export function isValidAppTheme(value: unknown): value is AppTheme {
   return value === "purple-dark" || value === "white-purple";
+}
+
+export function isValidAppThemeMode(value: unknown): value is AppThemeMode {
+  return value === "light" || value === "dark" || value === "system";
+}
+
+export function normalizeStoredThemeMode(value: unknown): AppThemeMode | null {
+  if (value === "light" || value === "white-purple") return "light";
+  if (value === "dark" || value === "purple-dark") return "dark";
+  if (value === "system") return "system";
+  return null;
+}
+
+export function resolveThemeFromMode(
+  mode: AppThemeMode,
+  prefersDark: boolean
+): AppTheme {
+  if (mode === "dark") return "purple-dark";
+  if (mode === "light") return "white-purple";
+  return prefersDark ? "purple-dark" : "white-purple";
+}
+
+export function getNextThemeMode(mode: AppThemeMode): AppThemeMode {
+  if (mode === "light") return "dark";
+  if (mode === "dark") return "system";
+  return "light";
 }
 
 export const NAV_LABELS = {
@@ -64,30 +92,60 @@ export const THEME_LABELS: Record<
   { th: string; en: string; shortTh: string; shortEn: string; descTh: string; descEn: string }
 > = {
   "purple-dark": {
-    th: "ธีมมืด",
+    th: "มืด",
     en: "Dark",
-    shortTh: "ธีมมืด",
+    shortTh: "มืด",
     shortEn: "Dark",
-    descTh: "ธีมมืด",
-    descEn: "Dark",
+    descTh: "โหมดมืด (ดำ-ม่วง-เหลือง)",
+    descEn: "Dark Mode (Black-Purple-Yellow)",
   },
   "white-purple": {
-    th: "ธีมสว่าง",
-    en: "White",
-    shortTh: "ธีมสว่าง",
-    shortEn: "White",
-    descTh: "ธีมสว่าง",
-    descEn: "White",
+    th: "สว่าง",
+    en: "Light",
+    shortTh: "สว่าง",
+    shortEn: "Light",
+    descTh: "โหมดสว่าง (ขาว-เหลือง-ม่วง)",
+    descEn: "Light Mode (White-Yellow-Purple)",
+  },
+};
+
+export const THEME_MODE_LABELS: Record<
+  AppThemeMode,
+  { th: string; en: string; shortTh: string; shortEn: string; descTh: string; descEn: string }
+> = {
+  light: {
+    th: "สว่าง",
+    en: "Light",
+    shortTh: "สว่าง",
+    shortEn: "Light",
+    descTh: "โหมดสว่าง (ขาว-เหลือง-ม่วง)",
+    descEn: "Light Mode",
+  },
+  dark: {
+    th: "มืด",
+    en: "Dark",
+    shortTh: "มืด",
+    shortEn: "Dark",
+    descTh: "โหมดมืด (ดำ-ม่วง-เหลือง)",
+    descEn: "Dark Mode",
+  },
+  system: {
+    th: "ตามระบบ",
+    en: "System",
+    shortTh: "ระบบ",
+    shortEn: "Auto",
+    descTh: "ปรับตามธีมของระบบอัตโนมัติ",
+    descEn: "Follow OS color scheme automatically",
   },
 };
 
 export const COMMON_LABELS = {
   footerTagline: {
-    th: "แลกเปลี่ยนความรู้เพื่อการเรียนรู้และแนะแนว ไม่ใช่การรับจ้างทำการบ้าน",
+    th: "แลกเปลี่ยนความรู้ซึ่งกันและกัน",
     en: "Peer knowledge exchange for learning and mentoring — never homework-for-hire",
   },
   footerIntegrity: {
-    th: "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น",
+    th: "เพื่อการเรียนรู้และแนะแนวร่วมกันแบบเป็นกันเอง",
     en: ACADEMIC_INTEGRITY_PLEDGE,
   },
   footerSessionsShort: { th: "นัดหมาย", en: "Sessions" },
@@ -105,7 +163,7 @@ export const COMMON_LABELS = {
   switchToEnglish: { th: "เปลี่ยนเป็นภาษาอังกฤษ", en: "Switch to English" },
   switchToThai: { th: "เปลี่ยนเป็นภาษาไทย", en: "Switch to Thai" },
   switchThemeTitle: {
-    th: "สลับธีม ม่วง-ดำ / ขาว-ม่วง",
-    en: "Switch theme: Purple-Black / White-Purple",
+    th: "สลับธีม (สว่าง / มืด / ตามระบบ)",
+    en: "Switch theme (Light / Dark / System)",
   },
 } as const satisfies Record<string, BilingualLabel>;

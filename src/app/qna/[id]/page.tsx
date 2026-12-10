@@ -417,6 +417,14 @@ export default function QnAThreadDetailPage() {
          ===================================================================== */}
       <section className="relative w-full overflow-hidden border-b border-[var(--border-subtle)]">
         <EditorialBackdrop variant="hero" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
           {/* Top Navigation Row */}
@@ -425,8 +433,8 @@ export default function QnAThreadDetailPage() {
               href="/qna"
               className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md transition ${
                 isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/85 text-[#4c1d95] hover:bg-white"
-                  : "border-white/15 bg-[#120c22]/75 text-white/90 hover:border-[#d8ba8e]/50 hover:text-[#ead6b7]"
+                  ? "border-[#5B21B6]/35 bg-white/92 text-[#5B21B6] hover:bg-white"
+                  : "border-white/15 bg-[#111019]/80 text-white/90 hover:border-[#FACC15]/55 hover:text-[#FDE047]"
               }`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -466,8 +474,8 @@ export default function QnAThreadDetailPage() {
                 <span
                   className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur-md ${
                     isWhitePurple
-                      ? "border-[#d8ba8e]/75 bg-[#fbf4e7]/95 text-[#7c5620]"
-                      : "border-[#d8ba8e]/45 bg-[#d8ba8e]/18 text-[#f5e7cf]"
+                      ? "border-[#EAB308]/70 bg-[#FEF9C3]/95 text-[#854D0E]"
+                      : "border-[#FACC15]/45 bg-[#FACC15]/18 text-[#FDE047]"
                   }`}
                 >
                   {lang === "th" && post.skillTag.nameTh
@@ -503,12 +511,12 @@ export default function QnAThreadDetailPage() {
 
               <h1
                 className={`rmutp-heading-editorial mt-3 text-2xl sm:text-3xl ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
                 }`}
               >
                 <strong
                   className={
-                    isWhitePurple ? "text-[#1e1338]" : "text-[#ffffff]"
+                    isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
                   }
                 >
                   {post.title}
@@ -617,7 +625,11 @@ export default function QnAThreadDetailPage() {
 
             <Link
               href={`/match?skill=${post.skillTag.slug}`}
-              className="rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/50 bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--gold-eyebrow)] hover:border-[#d8ba8e]"
+              className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                isWhitePurple
+                  ? "border-[#EAB308]/70 bg-[#FEFCE8] text-[#9A6B00] hover:border-[#EAB308]"
+                  : "border-[#FACC15]/45 bg-[#111019] text-[#FDE047] hover:border-[#FACC15]"
+              }`}
             >
               <span>
                 {t(
@@ -667,11 +679,15 @@ export default function QnAThreadDetailPage() {
                           <span
                             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                               isWhitePurple
-                                ? "border-[#d8ba8e]/85 bg-[#fbf4e7] text-[#7c5620]"
-                                : "border-[#d8ba8e]/50 bg-[#d8ba8e]/18 text-[#f5e7cf]"
+                                ? "border-[#EAB308]/70 bg-[#FEF9C3] text-[#854D0E]"
+                                : "border-[#FACC15]/45 bg-[#FACC15]/18 text-[#FDE047]"
                             }`}
                           >
-                            <Award className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
+                            <Award
+                              className={`h-3.5 w-3.5 ${
+                                isWhitePurple ? "text-[#9A6B00]" : "text-[#FACC15]"
+                              }`}
+                            />
                             {t("ติวเตอร์ยืนยันทักษะแล้ว", "Verified Mentor")}
                             {verifiedSkill?.verifiedScore != null
                               ? ` (${verifiedSkill.verifiedScore}%)`
@@ -746,11 +762,15 @@ export default function QnAThreadDetailPage() {
           <div
             className={`mt-3 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs ${
               isWhitePurple
-                ? "border-[#d8ba8e]/65 bg-[#fbf6ec] text-[#5c3d12]"
-                : "border-[#d8ba8e]/30 bg-[#d8ba8e]/10 text-[#f5e7cf]"
+                ? "border-[#EAB308]/60 bg-[#FEFCE8] text-[#140F24]"
+                : "border-[#FACC15]/30 bg-[#FACC15]/10 text-[#FEF08A]"
             }`}
           >
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]" />
+            <ShieldCheck
+              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                isWhitePurple ? "text-[#9A6B00]" : "text-[#FACC15]"
+              }`}
+            />
             <span>
               {t(
                 "เพื่อการเรียนรู้และแนะแนวร่วมกันเท่านั้น — ห้ามรับจ้างทำการบ้าน โกงข้อสอบ หรือทำชิ้นงานแทนกัน",
@@ -850,8 +870,8 @@ export default function QnAThreadDetailPage() {
           <div
             className={`w-full max-w-md rounded-[1.75rem] border p-6 shadow-2xl ${
               isWhitePurple
-                ? "border-[var(--border-strong)] bg-[#ffffff] text-[#1e1338]"
-                : "border-[var(--border-strong)] bg-[#151127] text-[#f5f3ff]"
+                ? "border-[var(--border-strong)] bg-[#ffffff] text-[#140F24]"
+                : "border-[#FACC15]/30 bg-[#111019] text-[#F8F7FF]"
             }`}
           >
             <div className="flex items-start justify-between gap-3">

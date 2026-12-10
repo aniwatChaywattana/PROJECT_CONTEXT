@@ -197,18 +197,30 @@ export default function QuizHubPage() {
       <section
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
           isWhitePurple
-            ? "border-[var(--border-subtle)]"
-            : "border-[#d8ba8e]/25"
+            ? "border-[#EAB308]/50"
+            : "border-[#FACC15]/25"
         }`}
       >
         {/* Dual-Theme Architectural Backdrop */}
         <EditorialBackdrop variant="twilight" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 p-6 sm:p-9">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                <span
+                  className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                    isWhitePurple ? "" : "!text-[#FDE047]"
+                  }`}
+                >
                   <ShieldCheck className="h-3.5 w-3.5" />
                   <span>
                     {t(
@@ -220,13 +232,13 @@ export default function QuizHubPage() {
                 <span
                   className={`rmutp-float inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-bold shadow-sm backdrop-blur-md ${
                     isWhitePurple
-                      ? "border-[#b89460]/60 bg-white/88 text-[#1e1338]"
-                      : "border-[#d8ba8e]/60 bg-[#120c22]/75 text-[#f5e7cf]"
+                      ? "border-[#EAB308]/65 bg-[#FEFCE8]/95 text-[#140F24]"
+                      : "border-[#FACC15]/50 bg-[#111019]/85 text-[#FDE047]"
                   }`}
                 >
                   <Layers
                     className={`h-3.5 w-3.5 ${
-                      isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                      isWhitePurple ? "text-[#9A6B00]" : "text-[#FACC15]"
                     }`}
                   />
                   {t(
@@ -237,8 +249,8 @@ export default function QuizHubPage() {
                 <span
                   className={`rmutp-float-delayed inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold shadow-xs backdrop-blur-md ${
                     isWhitePurple
-                      ? "border-[var(--border-strong)] bg-white/82 text-[#5b21b6]"
-                      : "border-[#a78bfa]/40 bg-[#1b1730]/75 text-[#ddd6fe]"
+                      ? "border-[#5B21B6]/30 bg-white/92 text-[#5B21B6]"
+                      : "border-[#A855F7]/40 bg-[#181624]/85 text-[#DDD6FE]"
                   }`}
                 >
                   <Sparkles className="h-3 w-3" />
@@ -251,7 +263,7 @@ export default function QuizHubPage() {
 
               <h1
                 className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.65rem] ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  isWhitePurple ? "text-[#140F24]" : "text-white"
                 }`}
               >
                 <span className="font-light">
@@ -259,7 +271,7 @@ export default function QuizHubPage() {
                 </span>
                 <span
                   className={`font-semibold ${
-                    isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("ยืนยันทักษะอัตโนมัติ", "Hub & Auto-Approve")}
@@ -284,25 +296,25 @@ export default function QuizHubPage() {
               <div
                 className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/86"
-                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                    ? "border-[var(--border-strong)] bg-white/92"
+                    : "border-[#FACC15]/25 bg-[#111019]/85"
                 }`}
               >
                 <div
                   className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("จำนวนข้อสอบ", "Questions")}
                 </div>
                 <div
                   className={`mt-1 flex items-center justify-center gap-1 text-lg font-bold ${
-                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    isWhitePurple ? "text-[#140F24]" : "text-white"
                   }`}
                 >
                   <HelpCircle
                     className={`h-4 w-4 ${
-                      isWhitePurple ? "text-[#6d28d9]" : "text-[#c4b5fd]"
+                      isWhitePurple ? "text-[#6D28D9]" : "text-[#C4B5FD]"
                     }`}
                   />
                   {t(`${questionsPerAttempt} ข้อ`, `${questionsPerAttempt} Qs`)}
@@ -322,25 +334,25 @@ export default function QuizHubPage() {
               <div
                 className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/86"
-                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                    ? "border-[var(--border-strong)] bg-white/92"
+                    : "border-[#FACC15]/25 bg-[#111019]/85"
                 }`}
               >
                 <div
                   className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("เวลาทำข้อสอบ", "Time Limit")}
                 </div>
                 <div
                   className={`mt-1 flex items-center justify-center gap-1 text-lg font-bold ${
-                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    isWhitePurple ? "text-[#140F24]" : "text-white"
                   }`}
                 >
                   <Clock
                     className={`h-4 w-4 ${
-                      isWhitePurple ? "text-[#6d28d9]" : "text-[#c4b5fd]"
+                      isWhitePurple ? "text-[#6D28D9]" : "text-[#C4B5FD]"
                     }`}
                   />
                   {t(`${timeLimitMin} นาที`, `${timeLimitMin} min`)}
@@ -357,20 +369,20 @@ export default function QuizHubPage() {
               <div
                 className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/86"
-                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                    ? "border-[var(--border-strong)] bg-white/92"
+                    : "border-[#FACC15]/25 bg-[#111019]/85"
                 }`}
               >
                 <div
                   className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("เกณฑ์อนุมัติทันที", "Auto-Pass")}
                 </div>
                 <div
                   className={`mt-1 flex items-center justify-center gap-1 text-lg font-bold ${
-                    isWhitePurple ? "text-teal-700" : "text-teal-300"
+                    isWhitePurple ? "text-emerald-700" : "text-emerald-300"
                   }`}
                 >
                   <Award className="h-4 w-4" />
@@ -388,20 +400,20 @@ export default function QuizHubPage() {
               <div
                 className={`rmutp-card-3d rounded-2xl border p-3.5 text-center backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/86"
-                    : "border-[#d8ba8e]/25 bg-[#120c22]/75"
+                    ? "border-[#EAB308]/65 bg-[#FEFCE8]/95"
+                    : "border-[#FACC15]/40 bg-[#111019]/85"
                 }`}
               >
                 <div
                   className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[#9A6B00]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("ป้ายของคุณ", "Your Badges")}
                 </div>
                 <div
                   className={`mt-1 text-lg font-bold ${
-                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ead6b7]"
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                   }`}
                 >
                   {data?.authenticated ? verifiedCount : "—"}
@@ -427,19 +439,19 @@ export default function QuizHubPage() {
           <div
             className={`grid gap-3.5 rounded-2xl border p-4 text-xs backdrop-blur-md lg:grid-cols-12 ${
               isWhitePurple
-                ? "border-[var(--border-strong)] bg-white/82 text-[var(--text-secondary)]"
-                : "border-[#d8ba8e]/25 bg-[#120c22]/78 text-white/80"
+                ? "border-[var(--border-strong)] bg-white/90 text-[var(--text-secondary)]"
+                : "border-[#FACC15]/25 bg-[#111019]/85 text-white/80"
             }`}
           >
             <div className="space-y-1.5 lg:col-span-7">
               <div
                 className={`flex items-center gap-1.5 font-bold ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  isWhitePurple ? "text-[#140F24]" : "text-white"
                 }`}
               >
                 <ShieldAlert
                   className={`h-4 w-4 ${
-                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                    isWhitePurple ? "text-[#6D28D9]" : "text-[#FACC15]"
                   }`}
                 />
                 <span>
@@ -524,19 +536,19 @@ export default function QuizHubPage() {
             <div
               className={`flex flex-col justify-between rounded-xl border p-3.5 lg:col-span-5 ${
                 isWhitePurple
-                  ? "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
-                  : "border-white/10 bg-[#1b1730]/80"
+                  ? "border-[var(--border-subtle)] bg-[#FCFBFF]"
+                  : "border-white/10 bg-[#181624]/85"
               }`}
             >
               <div>
                 <div
                   className={`flex items-center gap-1.5 text-[11px] font-bold ${
-                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    isWhitePurple ? "text-[#140F24]" : "text-white"
                   }`}
                 >
                   <FolderGit2
                     className={`h-3.5 w-3.5 ${
-                      isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                      isWhitePurple ? "text-[#6D28D9]" : "text-[#FACC15]"
                     }`}
                   />
                   <span>

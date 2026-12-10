@@ -513,18 +513,36 @@ export default function TimedQuizRunnerPage({
         <div
           className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
             isWhitePurple
-              ? "border-[var(--border-subtle)]"
-              : "border-[#d8ba8e]/25"
+              ? "border-[#EAB308]/50"
+              : "border-[#FACC15]/25"
           }`}
         >
           <EditorialBackdrop variant="twilight" />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+              isWhitePurple
+                ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+                : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+            }`}
+          />
 
           <div className="relative z-10 p-8 text-center sm:p-10">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700 shadow-sm">
+            <div
+              className={`mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border shadow-sm ${
+                isWhitePurple
+                  ? "border-[#EAB308]/60 bg-[#FEFCE8] text-[#9A6B00]"
+                  : "border-[#FACC15]/40 bg-[#FACC15]/15 text-[#FDE047]"
+              }`}
+            >
               <Lock className="h-6 w-6" />
             </div>
             <div className="mt-4 flex justify-center">
-              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <span
+                className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                  isWhitePurple ? "" : "!text-[#FDE047]"
+                }`}
+              >
                 <GraduationCap className="h-3.5 w-3.5" />
                 <span>
                   {t(
@@ -536,7 +554,7 @@ export default function TimedQuizRunnerPage({
             </div>
             <h1
               className={`rmutp-heading-editorial mt-2.5 text-2xl sm:text-3xl ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                isWhitePurple ? "text-[#140F24]" : "text-white"
               }`}
             >
               <span className="font-light">
@@ -544,7 +562,7 @@ export default function TimedQuizRunnerPage({
               </span>
               <span
                 className={`font-semibold ${
-                  isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                 }`}
               >
                 {t(
@@ -579,8 +597,8 @@ export default function TimedQuizRunnerPage({
                 href="/register"
                 className={`rmutp-pill-pop rounded-full border px-5 py-2.5 text-sm font-semibold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/86 text-[var(--text-primary)] hover:bg-white"
-                    : "border-[#d8ba8e]/35 bg-[#120c22]/75 text-white hover:border-[#d8ba8e]/65"
+                    ? "border-[#5B21B6]/35 bg-white/95 text-[#140F24] hover:bg-[#F5F3FF]"
+                    : "border-[#FACC15]/35 bg-[#111019]/80 text-white hover:border-[#FACC15]/70 hover:text-[#FDE047]"
                 }`}
               >
                 {t("สมัครสมาชิก", "Sign Up")}
@@ -617,8 +635,8 @@ export default function TimedQuizRunnerPage({
         <div
           className={`rmutp-banner-pop overflow-hidden rounded-3xl border bg-[var(--bg-surface)] shadow-[var(--card-shadow)] ${
             isWhitePurple
-              ? "border-[var(--border-strong)]"
-              : "border-[#d8ba8e]/30"
+              ? "border-[#EAB308]/55"
+              : "border-[#FACC15]/30"
           }`}
         >
           {/* Editorial Atmospheric Cooldown Header */}
@@ -821,14 +839,22 @@ export default function TimedQuizRunnerPage({
           className={`rmutp-banner-pop relative mt-4 overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
             autoApproved
               ? isWhitePurple
-                ? "border-teal-300"
-                : "border-teal-400/35"
+                ? "border-emerald-300"
+                : "border-emerald-400/35"
               : isWhitePurple
-                ? "border-amber-300"
-                : "border-[#d8ba8e]/35"
+                ? "border-[#EAB308]/60"
+                : "border-[#FACC15]/35"
           }`}
         >
           <EditorialBackdrop variant="twilight" />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+              isWhitePurple
+                ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+                : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+            }`}
+          />
 
           <div className="relative z-10 p-6 sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -836,8 +862,8 @@ export default function TimedQuizRunnerPage({
                 <div
                   className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-md ${
                     autoApproved
-                      ? "bg-teal-700 text-white"
-                      : "bg-amber-600 text-white"
+                      ? "bg-emerald-600 text-white"
+                      : "bg-[#FACC15] text-[#140F24]"
                   }`}
                 >
                   {autoApproved ? (
@@ -847,7 +873,11 @@ export default function TimedQuizRunnerPage({
                   )}
                 </div>
                 <div>
-                  <div className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                  <div
+                    className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                      isWhitePurple ? "" : "!text-[#FDE047]"
+                    }`}
+                  >
                     <ShieldCheck className="h-3.5 w-3.5" />
                     <span>
                       {autoApproved
@@ -863,7 +893,7 @@ export default function TimedQuizRunnerPage({
                   </div>
                   <h1
                     className={`rmutp-heading-editorial mt-1.5 text-2xl sm:text-3xl ${
-                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                      isWhitePurple ? "text-[#140F24]" : "text-white"
                     }`}
                   >
                     {autoApproved ? (
@@ -873,7 +903,7 @@ export default function TimedQuizRunnerPage({
                         </span>
                         <span
                           className={`font-semibold ${
-                            isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                            isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                           }`}
                         >
                           {skillDisplayName}
@@ -889,7 +919,7 @@ export default function TimedQuizRunnerPage({
                         </span>
                         <span
                           className={`font-semibold ${
-                            isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                            isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                           }`}
                         >
                           {skillDisplayName}
@@ -937,13 +967,13 @@ export default function TimedQuizRunnerPage({
               <div
                 className={`rmutp-card-3d shrink-0 rounded-2xl border px-6 py-4 text-center backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/88 shadow-sm"
-                    : "border-[#d8ba8e]/30 bg-[#120c22]/80 shadow-xl"
+                    ? "border-[var(--border-strong)] bg-white/92 shadow-sm"
+                    : "border-[#FACC15]/30 bg-[#111019]/85 shadow-xl"
                 }`}
               >
                 <div
                   className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("คะแนนรวม", "Final Score")}
@@ -1026,8 +1056,8 @@ export default function TimedQuizRunnerPage({
                 href="/profile"
                 className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/88 text-[var(--text-primary)] hover:bg-white"
-                    : "border-[#d8ba8e]/35 bg-[#120c22]/75 text-white hover:border-[#d8ba8e]/65"
+                    ? "border-[#5B21B6]/35 bg-white/95 text-[#140F24] hover:bg-[#F5F3FF]"
+                    : "border-[#FACC15]/35 bg-[#111019]/80 text-white hover:border-[#FACC15]/70 hover:text-[#FDE047]"
                 }`}
               >
                 {t("ดูป้าย Verified ในโปรไฟล์", "View Badge on Profile")}
@@ -1193,11 +1223,19 @@ export default function TimedQuizRunnerPage({
       <section
         className={`rmutp-banner-pop relative mb-5 overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
           isWhitePurple
-            ? "border-[var(--border-subtle)]"
-            : "border-[#d8ba8e]/25"
+            ? "border-[#EAB308]/50"
+            : "border-[#FACC15]/25"
         }`}
       >
         <EditorialBackdrop variant="twilight" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1205,14 +1243,18 @@ export default function TimedQuizRunnerPage({
               href="/quiz"
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
                 isWhitePurple
-                  ? "text-[var(--text-secondary)] hover:text-[#5b21b6]"
-                  : "text-white/75 hover:text-[#ead6b7]"
+                  ? "text-[var(--text-secondary)] hover:text-[#5B21B6]"
+                  : "text-white/75 hover:text-[#FDE047]"
               }`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {t("ศูนย์ทดสอบทักษะ", "Quiz Hub")}
             </Link>
-            <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+            <span
+              className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                isWhitePurple ? "" : "!text-[#FDE047]"
+              }`}
+            >
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>
                 {categoryDisplayName} •{" "}
@@ -1223,7 +1265,7 @@ export default function TimedQuizRunnerPage({
 
           <h1
             className={`rmutp-heading-editorial mt-2.5 text-2xl sm:text-3xl ${
-              isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+              isWhitePurple ? "text-[#140F24]" : "text-white"
             }`}
           >
             <span className="font-light">
@@ -1231,7 +1273,7 @@ export default function TimedQuizRunnerPage({
             </span>
             <span
               className={`font-semibold ${
-                isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
               }`}
             >
               {skillDisplayName}
@@ -1260,13 +1302,13 @@ export default function TimedQuizRunnerPage({
             <span
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
                 isWhitePurple
-                  ? "border-[#b89460]/55 bg-white/88 text-[#1e1338]"
-                  : "border-[#d8ba8e]/50 bg-[#120c22]/75 text-[#f5e7cf]"
+                  ? "border-[#EAB308]/65 bg-[#FEFCE8]/95 text-[#140F24]"
+                  : "border-[#FACC15]/45 bg-[#111019]/85 text-[#FDE047]"
               }`}
             >
               <Layers
                 className={`h-3 w-3 ${
-                  isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                  isWhitePurple ? "text-[#9A6B00]" : "text-[#FACC15]"
                 }`}
               />
               {t(
@@ -1277,8 +1319,8 @@ export default function TimedQuizRunnerPage({
             <span
               className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
                 isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/82 text-[#5b21b6]"
-                  : "border-[#a78bfa]/40 bg-[#1b1730]/75 text-[#ddd6fe]"
+                  ? "border-[#5B21B6]/30 bg-white/92 text-[#5B21B6]"
+                  : "border-[#A855F7]/40 bg-[#181624]/85 text-[#DDD6FE]"
               }`}
             >
               <Award className="h-3 w-3" />
@@ -1295,8 +1337,8 @@ export default function TimedQuizRunnerPage({
       <div
         className={`sticky top-[65px] z-30 rounded-2xl border p-4 shadow-[var(--card-shadow)] backdrop-blur-md ${
           isWhitePurple
-            ? "border-[var(--border-strong)] bg-white/92"
-            : "border-[#d8ba8e]/30 bg-[#131122]/92"
+            ? "border-[var(--border-strong)] bg-white/95"
+            : "border-[#FACC15]/30 bg-[#111019]/95"
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1326,8 +1368,8 @@ export default function TimedQuizRunnerPage({
                 : isWarningTime
                   ? "border-amber-300 bg-amber-50 text-amber-800"
                   : isWhitePurple
-                    ? "border-[#b89460]/60 bg-[#faf8ff] text-[#1e1338]"
-                    : "border-[#d8ba8e]/50 bg-[#1b1730] text-[#f5e7cf]"
+                    ? "border-[#EAB308]/70 bg-[#FEFCE8] text-[#140F24]"
+                    : "border-[#FACC15]/45 bg-[#181624] text-[#FDE047]"
             }`}
             aria-live="polite"
           >
@@ -1338,8 +1380,8 @@ export default function TimedQuizRunnerPage({
                   : isWarningTime
                     ? "text-amber-600"
                     : isWhitePurple
-                      ? "text-[#9a743f]"
-                      : "text-[#ead6b7]"
+                      ? "text-[#9A6B00]"
+                      : "text-[#FACC15]"
               }`}
             />
             {formatTimer(timeLeftSec)}
@@ -1454,8 +1496,8 @@ export default function TimedQuizRunnerPage({
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${
                             selected
                               ? isWhitePurple
-                                ? "border-[#6d28d9] bg-[#f3effe] text-[#1e1338] ring-1 ring-[#6d28d9]/35"
-                                : "border-[#d8ba8e] bg-[#231b3c] text-[#f5f3ff] ring-1 ring-[#d8ba8e]/45"
+                                ? "border-[#6D28D9] bg-[#F5F3FF] text-[#140F24] ring-1 ring-[#6D28D9]/35"
+                                : "border-[#FACC15] bg-[#181624] text-[#F8F7FF] ring-1 ring-[#FACC15]/45"
                               : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
@@ -1472,8 +1514,8 @@ export default function TimedQuizRunnerPage({
                               className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold uppercase ${
                                 selected
                                   ? isWhitePurple
-                                    ? "bg-[#6d28d9] text-white"
-                                    : "bg-[#d8ba8e] text-[#1a1228]"
+                                    ? "bg-[#6D28D9] text-white"
+                                    : "bg-[#FACC15] text-[#140F24]"
                                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                               }`}
                             >
@@ -1508,8 +1550,8 @@ export default function TimedQuizRunnerPage({
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-sm transition ${
                             selected
                               ? isWhitePurple
-                                ? "border-[#6d28d9] bg-[#f3effe] text-[#1e1338] ring-1 ring-[#6d28d9]/35"
-                                : "border-[#d8ba8e] bg-[#231b3c] text-[#f5f3ff] ring-1 ring-[#d8ba8e]/45"
+                                ? "border-[#6D28D9] bg-[#F5F3FF] text-[#140F24] ring-1 ring-[#6D28D9]/35"
+                                : "border-[#FACC15] bg-[#181624] text-[#F8F7FF] ring-1 ring-[#FACC15]/45"
                               : "border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
@@ -1524,8 +1566,8 @@ export default function TimedQuizRunnerPage({
                               className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold uppercase ${
                                 selected
                                   ? isWhitePurple
-                                    ? "bg-[#6d28d9] text-white"
-                                    : "bg-[#d8ba8e] text-[#1a1228]"
+                                    ? "bg-[#6D28D9] text-white"
+                                    : "bg-[#FACC15] text-[#140F24]"
                                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                               }`}
                             >
@@ -1563,8 +1605,8 @@ export default function TimedQuizRunnerPage({
                           className={`grid gap-2.5 rounded-xl border p-3.5 transition sm:grid-cols-12 sm:items-center ${
                             isMatched
                               ? isWhitePurple
-                                ? "border-[#6d28d9]/50 bg-[#f3effe]/75"
-                                : "border-[#d8ba8e]/50 bg-[#231b3c]/80"
+                                ? "border-[#6D28D9]/50 bg-[#F5F3FF]/80"
+                                : "border-[#FACC15]/50 bg-[#181624]/85"
                               : "border-[var(--border-subtle)] bg-[var(--bg-subtle)]"
                           }`}
                         >
@@ -1573,8 +1615,8 @@ export default function TimedQuizRunnerPage({
                               className={`mt-0.5 inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md px-1.5 text-[11px] font-bold ${
                                 isMatched
                                   ? isWhitePurple
-                                    ? "bg-[#6d28d9] text-white"
-                                    : "bg-[#d8ba8e] text-[#1a1228]"
+                                    ? "bg-[#6D28D9] text-white"
+                                    : "bg-[#FACC15] text-[#140F24]"
                                   : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                               }`}
                             >

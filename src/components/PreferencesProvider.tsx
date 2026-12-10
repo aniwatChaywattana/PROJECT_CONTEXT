@@ -28,15 +28,19 @@ import {
 import {
   type AppLanguage,
   type AppTheme,
+  type AppThemeMode,
   COMMON_LABELS,
   DEFAULT_LANGUAGE,
   DEFAULT_THEME,
+  DEFAULT_THEME_MODE,
   LANG_STORAGE_KEY,
   NAV_LABELS,
   THEME_STORAGE_KEY,
+  getNextThemeMode,
   isValidAppLanguage,
-  isValidAppTheme,
+  normalizeStoredThemeMode,
   pickText,
+  resolveThemeFromMode,
 } from "@/lib/i18n";
 import { BRAND_NAME } from "@/lib/skills";
 
@@ -45,7 +49,10 @@ export interface PreferencesContextValue {
   setLang: (nextLang: AppLanguage) => void;
   toggleLang: () => void;
   theme: AppTheme;
+  themeMode: AppThemeMode;
   setTheme: (nextTheme: AppTheme) => void;
+  setThemeMode: (nextMode: AppThemeMode) => void;
+  cycleThemeMode: () => void;
   toggleTheme: () => void;
   t: (th: string, en: string) => string;
 }
@@ -55,12 +62,22 @@ const DEFAULT_CONTEXT: PreferencesContextValue = {
   setLang: () => {},
   toggleLang: () => {},
   theme: DEFAULT_THEME,
+  themeMode: DEFAULT_THEME_MODE,
   setTheme: () => {},
+  setThemeMode: () => {},
+  cycleThemeMode: () => {},
   toggleTheme: () => {},
   t: (th, en) => pickText(DEFAULT_LANGUAGE, th, en),
 };
 
 const PreferencesContext = createContext<PreferencesContextValue>(DEFAULT_CONTEXT);
+
+function getSystemPrefersDark(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
 
 function syncDocumentPreferences(lang: AppLanguage, theme: AppTheme) {
   if (typeof document === "undefined") return;
@@ -85,16 +102,18 @@ function writeStorage(key: string, value: string) {
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   // Always initialize to deterministic defaults so SSR and initial hydration match cleanly.
   const [lang, setLangState] = useState<AppLanguage>(DEFAULT_LANGUAGE);
+  const [themeMode, setThemeModeState] = useState<AppThemeMode>(DEFAULT_THEME_MODE);
   const [theme, setThemeState] = useState<AppTheme>(DEFAULT_THEME);
   const [hydrated, setHydrated] = useState(false);
 
   const mountedRef = useRef(false);
   const langRef = useRef<AppLanguage>(DEFAULT_LANGUAGE);
+  const themeModeRef = useRef<AppThemeMode>(DEFAULT_THEME_MODE);
   const themeRef = useRef<AppTheme>(DEFAULT_THEME);
 
   useEffect(() => {
     let resolvedLang: AppLanguage = DEFAULT_LANGUAGE;
-    let resolvedTheme: AppTheme = DEFAULT_THEME;
+    let resolvedMode: AppThemeMode = DEFAULT_THEME_MODE;
 
     try {
       const storedLang = window.localStorage.getItem(LANG_STORAGE_KEY);
@@ -102,18 +121,26 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         resolvedLang = storedLang;
       }
       const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (isValidAppTheme(storedTheme)) {
-        resolvedTheme = storedTheme;
+      const normalizedMode = normalizeStoredThemeMode(storedTheme);
+      if (normalizedMode) {
+        resolvedMode = normalizedMode;
       }
     } catch {
       // Ignore storage access errors and keep defaults.
     }
 
+    const resolvedTheme = resolveThemeFromMode(
+      resolvedMode,
+      getSystemPrefersDark()
+    );
+
     langRef.current = resolvedLang;
+    themeModeRef.current = resolvedMode;
     themeRef.current = resolvedTheme;
     mountedRef.current = true;
 
     setLangState(resolvedLang);
+    setThemeModeState(resolvedMode);
     setThemeState(resolvedTheme);
     setHydrated(true);
     syncDocumentPreferences(resolvedLang, resolvedTheme);
@@ -124,23 +151,63 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
         setLangState(event.newValue);
         syncDocumentPreferences(event.newValue, themeRef.current);
       }
-      if (event.key === THEME_STORAGE_KEY && isValidAppTheme(event.newValue)) {
-        themeRef.current = event.newValue;
-        setThemeState(event.newValue);
-        syncDocumentPreferences(langRef.current, event.newValue);
+      if (event.key === THEME_STORAGE_KEY) {
+        const nextMode =
+          normalizeStoredThemeMode(event.newValue) ?? DEFAULT_THEME_MODE;
+        const nextResolved = resolveThemeFromMode(
+          nextMode,
+          getSystemPrefersDark()
+        );
+        themeModeRef.current = nextMode;
+        themeRef.current = nextResolved;
+        setThemeModeState(nextMode);
+        setThemeState(nextResolved);
+        syncDocumentPreferences(langRef.current, nextResolved);
       }
     };
 
     window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+
+    const mediaQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+
+    const handleSystemColorSchemeChange = (event: MediaQueryListEvent) => {
+      if (themeModeRef.current !== "system") return;
+      const nextResolved = resolveThemeFromMode("system", event.matches);
+      themeRef.current = nextResolved;
+      setThemeState(nextResolved);
+      syncDocumentPreferences(langRef.current, nextResolved);
+    };
+
+    if (mediaQuery) {
+      if (typeof mediaQuery.addEventListener === "function") {
+        mediaQuery.addEventListener("change", handleSystemColorSchemeChange);
+      } else if (typeof mediaQuery.addListener === "function") {
+        mediaQuery.addListener(handleSystemColorSchemeChange);
+      }
+    }
+
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      if (mediaQuery) {
+        if (typeof mediaQuery.removeEventListener === "function") {
+          mediaQuery.removeEventListener("change", handleSystemColorSchemeChange);
+        } else if (typeof mediaQuery.removeListener === "function") {
+          mediaQuery.removeListener(handleSystemColorSchemeChange);
+        }
+      }
+    };
   }, []);
 
   useEffect(() => {
     if (!mountedRef.current || !hydrated) return;
     langRef.current = lang;
+    themeModeRef.current = themeMode;
     themeRef.current = theme;
     syncDocumentPreferences(lang, theme);
-  }, [lang, theme, hydrated]);
+  }, [lang, themeMode, theme, hydrated]);
 
   const setLang = useCallback((nextLang: AppLanguage) => {
     langRef.current = nextLang;
@@ -157,21 +224,33 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     syncDocumentPreferences(next, themeRef.current);
   }, []);
 
-  const setTheme = useCallback((nextTheme: AppTheme) => {
-    themeRef.current = nextTheme;
-    setThemeState(nextTheme);
-    writeStorage(THEME_STORAGE_KEY, nextTheme);
-    syncDocumentPreferences(langRef.current, nextTheme);
+  const setThemeMode = useCallback((nextMode: AppThemeMode) => {
+    const nextResolved = resolveThemeFromMode(nextMode, getSystemPrefersDark());
+    themeModeRef.current = nextMode;
+    themeRef.current = nextResolved;
+    setThemeModeState(nextMode);
+    setThemeState(nextResolved);
+    writeStorage(THEME_STORAGE_KEY, nextMode);
+    syncDocumentPreferences(langRef.current, nextResolved);
   }, []);
 
+  const setTheme = useCallback(
+    (nextTheme: AppTheme) => {
+      const nextMode: AppThemeMode =
+        nextTheme === "purple-dark" ? "dark" : "light";
+      setThemeMode(nextMode);
+    },
+    [setThemeMode]
+  );
+
+  const cycleThemeMode = useCallback(() => {
+    const nextMode = getNextThemeMode(themeModeRef.current);
+    setThemeMode(nextMode);
+  }, [setThemeMode]);
+
   const toggleTheme = useCallback(() => {
-    const next: AppTheme =
-      themeRef.current === "purple-dark" ? "white-purple" : "purple-dark";
-    themeRef.current = next;
-    setThemeState(next);
-    writeStorage(THEME_STORAGE_KEY, next);
-    syncDocumentPreferences(langRef.current, next);
-  }, []);
+    cycleThemeMode();
+  }, [cycleThemeMode]);
 
   const t = useCallback(
     (th: string, en: string) => pickText(lang, th, en),
@@ -184,11 +263,25 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLang,
       toggleLang,
       theme,
+      themeMode,
       setTheme,
+      setThemeMode,
+      cycleThemeMode,
       toggleTheme,
       t,
     }),
-    [lang, setLang, toggleLang, theme, setTheme, toggleTheme, t]
+    [
+      lang,
+      setLang,
+      toggleLang,
+      theme,
+      themeMode,
+      setTheme,
+      setThemeMode,
+      cycleThemeMode,
+      toggleTheme,
+      t,
+    ]
   );
 
   return (
@@ -298,14 +391,14 @@ export function FloatingConcierge() {
           className="rmutp-fade-up mb-3 w-[calc(100vw-2.5rem)] max-w-[320px] overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] backdrop-blur-xl"
           style={{
             boxShadow: isDarkTheme
-              ? "0 24px 60px -12px rgba(3, 2, 12, 0.8), 0 0 0 1px rgba(216, 186, 142, 0.16)"
-              : "0 22px 54px -14px rgba(45, 22, 92, 0.22), 0 0 0 1px rgba(184, 148, 96, 0.22)",
+              ? "0 24px 60px -12px rgba(3, 2, 10, 0.86), 0 0 0 1px rgba(250, 204, 21, 0.22)"
+              : "0 22px 54px -14px rgba(20, 15, 36, 0.18), 0 0 0 1px rgba(91, 33, 182, 0.16)",
           }}
         >
-          {/* Top champagne-gold editorial hairline */}
+          {/* Top RMUTP Science Purple-Yellow hairline */}
           <div
             aria-hidden="true"
-            className="h-[2px] w-full bg-gradient-to-r from-[#b89460] via-[#ead6b7] to-[var(--accent-primary)]"
+            className="h-[2.5px] w-full bg-gradient-to-r from-[#5B21B6] via-[#FACC15] to-[#7C3AED]"
           />
 
           <div className="p-4">
@@ -353,7 +446,13 @@ export function FloatingConcierge() {
                     className="group flex items-center justify-between gap-3 rounded-2xl border border-transparent px-2.5 py-2 transition-colors hover:border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#d8ba8e]/35 bg-[var(--accent-soft)] text-[var(--gold-eyebrow)] transition-colors group-hover:border-[#d8ba8e]/70">
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          isDarkTheme
+                            ? "border-[#FACC15]/30 bg-[#7C3AED]/20 text-[#FDE047] group-hover:border-[#FACC15]/70 group-hover:bg-[#FACC15]/15"
+                            : "border-[#5B21B6]/20 bg-[#F3EEFF] text-[#5B21B6] group-hover:border-[#EAB308]/70 group-hover:bg-[#FEF9C3] group-hover:text-[#140F24]"
+                        }`}
+                      >
                         <Icon className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
@@ -397,11 +496,15 @@ export function FloatingConcierge() {
           "ต้องการความช่วยเหลือ? เปิดเมนูลัดนักศึกษา",
           "Student Support — Open quick navigation"
         )}
-        className="group inline-flex items-center gap-2.5 rounded-full border border-[#d8ba8e]/45 bg-[var(--nav-scrolled-bg)] py-1.5 pl-4 pr-1.5 text-xs font-medium text-[var(--text-primary)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#d8ba8e]/80"
+        className={`group inline-flex items-center gap-2.5 rounded-full border py-1.5 pl-4 pr-1.5 text-xs font-semibold backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 ${
+          isDarkTheme
+            ? "border-[#FACC15]/40 bg-[#111019]/95 text-[#F8F7FF] hover:border-[#FACC15]/80"
+            : "border-[#5B21B6]/25 bg-white/95 text-[#140F24] hover:border-[#5B21B6]/60"
+        }`}
         style={{
           boxShadow: isDarkTheme
-            ? "0 16px 36px -10px rgba(3, 2, 12, 0.78), 0 0 0 1px rgba(216, 186, 142, 0.14)"
-            : "0 16px 34px -10px rgba(45, 22, 92, 0.2), 0 4px 12px -4px rgba(184, 148, 96, 0.22)",
+            ? "0 16px 36px -10px rgba(3, 2, 10, 0.82), 0 0 0 1px rgba(168, 85, 247, 0.24)"
+            : "0 16px 34px -10px rgba(20, 15, 36, 0.16), 0 4px 12px -4px rgba(234, 179, 8, 0.24)",
         }}
       >
         <span className="tracking-[0.01em]">
@@ -409,7 +512,7 @@ export function FloatingConcierge() {
         </span>
         <span
           aria-hidden="true"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#ead6b7]/70 bg-gradient-to-br from-[#d8ba8e] via-[#ead6b7] to-[#b89460] text-[#1a1228] shadow-sm transition-transform duration-300 group-hover:scale-105"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#CA8A04]/45 bg-gradient-to-br from-[#FDE047] via-[#FACC15] to-[#EAB308] text-[#140F24] shadow-sm transition-transform duration-300 group-hover:scale-105"
         >
           {open ? (
             <X className="h-4 w-4" />
@@ -423,7 +526,8 @@ export function FloatingConcierge() {
 }
 
 export function AppFooter() {
-  const { lang, t } = usePreferences();
+  const { lang, theme, t } = usePreferences();
+  const isDarkTheme = theme === "purple-dark";
 
   const brandParts = BRAND_NAME.split(" ");
   const brandLead = brandParts[0] ?? "RMUTP";
@@ -434,17 +538,21 @@ export function AppFooter() {
 
   return (
     <footer
-      className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-xl transition-colors"
+      className={`relative z-10 border-t backdrop-blur-xl transition-colors ${
+        isDarkTheme
+          ? "border-[#A855F7]/20 bg-[#0A0910]/95"
+          : "border-[#E5DDFB] bg-[#FCFBFF]/95"
+      }`}
       style={{ boxShadow: "var(--footer-shadow)" }}
     >
-      {/* Layered architectural top specular hairline */}
+      {/* Layered RMUTP Science top specular hairline (Yellow + Royal Purple) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#5B21B6]/50 via-[#FACC15]/80 to-[#5B21B6]/50"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-16 top-px h-px bg-gradient-to-r from-transparent via-violet-500/45 to-transparent"
+        className="pointer-events-none absolute inset-x-16 top-[2px] h-px bg-gradient-to-r from-transparent via-[#7C3AED]/40 to-transparent"
       />
 
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pb-10 lg:pt-16">
@@ -493,8 +601,18 @@ export function AppFooter() {
               )}
             </p>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d8ba8e]/35 bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-medium text-[var(--text-primary)]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--gold-eyebrow)]" />
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium ${
+                isDarkTheme
+                  ? "border-[#FACC15]/35 bg-[#7C3AED]/15 text-[#F8F7FF]"
+                  : "border-[#5B21B6]/20 bg-[#FEF9C3]/80 text-[#140F24]"
+              }`}
+            >
+              <ShieldCheck
+                className={`h-3.5 w-3.5 shrink-0 ${
+                  isDarkTheme ? "text-[#FACC15]" : "text-[#5B21B6]"
+                }`}
+              />
               <span>
                 {t(
                   "วิทยาการคอมพิวเตอร์ • มทร.พระนคร",

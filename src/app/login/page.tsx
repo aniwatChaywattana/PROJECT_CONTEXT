@@ -116,30 +116,30 @@ export default function LoginPage() {
 
   return (
     <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      {/* Ambient Purple & Champagne-Gold Backdrop Glow */}
+      {/* Ambient RMUTP Science Purple & Golden-Yellow Backdrop Glow */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -left-16 top-6 h-64 w-64 rounded-full blur-3xl ${
-          isWhitePurple ? "bg-violet-400/14" : "bg-violet-500/20"
+          isWhitePurple ? "bg-[#6D28D9]/12" : "bg-[#7C3AED]/22"
         }`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute right-6 top-0 h-44 w-44 rounded-full blur-3xl ${
-          isWhitePurple ? "bg-amber-300/10" : "bg-amber-300/14"
+          isWhitePurple ? "bg-[#FACC15]/20" : "bg-[#FACC15]/14"
         }`}
       />
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -right-14 bottom-4 h-60 w-60 rounded-full blur-3xl ${
-          isWhitePurple ? "bg-fuchsia-400/10" : "bg-fuchsia-500/15"
+          isWhitePurple ? "bg-[#5B21B6]/10" : "bg-[#A855F7]/15"
         }`}
       />
 
       {/* Editorial Split Card: Atmospheric Campus Panel + Crest Auth Form */}
       <div
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-glass)] backdrop-blur-xl lg:grid lg:grid-cols-12 ${
-          isWhitePurple ? "ring-1 ring-[#b89460]/30" : "ring-1 ring-[#d8ba8e]/25"
+          isWhitePurple ? "ring-1 ring-[#EAB308]/45" : "ring-1 ring-[#FACC15]/25"
         }`}
       >
         {/* Atmospheric Architectural Editorial Panel */}
@@ -155,8 +155,8 @@ export default function LoginPage() {
             aria-hidden="true"
             className={`pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
               isWhitePurple
-                ? "from-[#6d28d9] via-[#b89460] to-[#7c3aed]"
-                : "from-violet-500 via-[#d8ba8e] to-emerald-500"
+                ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+                : "from-[#7C3AED] via-[#FACC15] to-emerald-400"
             }`}
           />
 
@@ -165,13 +165,13 @@ export default function LoginPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/92 text-[#4c1d95]"
-                    : "border-[#d8ba8e]/65 bg-black/45 text-[#f3e3c6]"
+                    ? "border-[#EAB308]/65 bg-[#FEFCE8]/95 text-[#140F24]"
+                    : "border-[#FACC15]/50 bg-[#08080C]/75 text-[#FDE047]"
                 }`}
               >
                 <GraduationCap
                   className={`h-3.5 w-3.5 ${
-                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FACC15]"
                   }`}
                 />
                 <span>
@@ -181,8 +181,8 @@ export default function LoginPage() {
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-emerald-200 bg-white/92 text-emerald-700"
-                    : "border-white/20 bg-black/35 text-white/90"
+                    ? "border-emerald-300 bg-white/95 text-emerald-800"
+                    : "border-white/20 bg-[#08080C]/65 text-white/90"
                 }`}
               >
                 <ShieldCheck
@@ -197,7 +197,7 @@ export default function LoginPage() {
             <div className="mt-8 lg:mt-0">
               <div
                 className={`rmutp-eyebrow ${
-                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                  isWhitePurple ? "" : "!text-[#FDE047]"
                 }`}
               >
                 {t(
@@ -207,7 +207,7 @@ export default function LoginPage() {
               </div>
               <h2
                 className={`mt-2.5 text-2xl leading-snug tracking-tight sm:text-3xl ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                  isWhitePurple ? "text-[#140F24]" : "text-white"
                 }`}
               >
                 <span className="font-light">
@@ -215,7 +215,7 @@ export default function LoginPage() {
                 </span>
                 <span
                   className={`font-semibold ${
-                    isWhitePurple ? "text-[#5b21b6]" : ""
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("อย่างโปร่งใสและมีระดับ", "Built for RMUTP")}
@@ -243,16 +243,16 @@ export default function LoginPage() {
               <div
                 className={`grid grid-cols-2 gap-3 text-[11px] ${
                   isWhitePurple
-                    ? "text-[var(--text-primary)]"
-                    : "text-white/85"
+                    ? "text-[#140F24]"
+                    : "text-white/90"
                 }`}
               >
                 <div>
                   <div
                     className={`text-[10px] font-semibold uppercase tracking-wider ${
                       isWhitePurple
-                        ? "text-[var(--gold-eyebrow)]"
-                        : "text-[#ead6b7]"
+                        ? "text-[#9A6B00]"
+                        : "text-[#FDE047]"
                     }`}
                   >
                     {t("1-Click Demo", "1-Click Demo")}
@@ -265,8 +265,8 @@ export default function LoginPage() {
                   <div
                     className={`text-[10px] font-semibold uppercase tracking-wider ${
                       isWhitePurple
-                        ? "text-[var(--gold-eyebrow)]"
-                        : "text-[#ead6b7]"
+                        ? "text-[#9A6B00]"
+                        : "text-[#FDE047]"
                     }`}
                   >
                     {t("Academic Integrity", "Academic Integrity")}
@@ -323,7 +323,13 @@ export default function LoginPage() {
                   )}
                 </span>
               </div>
-              <span className="rmutp-pill-pop rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--accent-secondary)]">
+              <span
+                className={`rmutp-pill-pop rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                  isWhitePurple
+                    ? "border-[#EAB308]/70 bg-[#FEF9C3] text-[#854D0E]"
+                    : "border-[#FACC15]/45 bg-[#FACC15]/15 text-[#FDE047]"
+                }`}
+              >
                 Instant
               </span>
             </div>

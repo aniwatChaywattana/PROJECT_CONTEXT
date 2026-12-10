@@ -17,15 +17,15 @@ export function EditorialBackdrop({ variant = "hero" }: EditorialBackdropProps) 
   const background =
     variant === "twilight"
       ? isWhitePurple
-        ? "radial-gradient(ellipse 80% 70% at 80% 20%, rgba(216,186,142,0.28) 0%, transparent 58%), radial-gradient(ellipse 75% 65% at 15% 82%, rgba(124,58,237,0.18) 0%, transparent 60%), linear-gradient(135deg, #faf8ff 0%, #efe7ff 52%, #f9f6ff 100%)"
-        : "radial-gradient(ellipse 80% 70% at 80% 20%, rgba(216,186,142,0.20) 0%, transparent 58%), radial-gradient(ellipse 75% 65% at 15% 82%, rgba(124,58,237,0.34) 0%, transparent 60%), linear-gradient(135deg, #0b0618 0%, #1a0f38 52%, #0c0719 100%)"
+        ? "radial-gradient(ellipse 78% 68% at 82% 20%, rgba(250,204,21,0.26) 0%, transparent 56%), radial-gradient(ellipse 74% 64% at 15% 82%, rgba(109,40,217,0.15) 0%, transparent 58%), linear-gradient(135deg, #ffffff 0%, #fcfbff 52%, #f7f3ff 100%)"
+        : "radial-gradient(ellipse 78% 68% at 82% 20%, rgba(250,204,21,0.18) 0%, transparent 56%), radial-gradient(ellipse 74% 64% at 15% 82%, rgba(124,58,237,0.32) 0%, transparent 58%), linear-gradient(135deg, #08080c 0%, #140f24 52%, #0b0914 100%)"
       : isWhitePurple
-      ? "radial-gradient(ellipse 85% 65% at 50% 8%, rgba(124,58,237,0.16) 0%, rgba(237,233,254,0.68) 54%, rgba(250,248,255,0.98) 100%), linear-gradient(135deg, #fbfaff 0%, #f1eaff 50%, #f9f6ff 100%)"
-      : "radial-gradient(ellipse 85% 65% at 50% 8%, rgba(124,58,237,0.34) 0%, rgba(28,15,58,0.72) 52%, rgba(9,6,18,0.98) 100%), linear-gradient(135deg, #0b0618 0%, #1d103b 50%, #100822 100%)";
+      ? "radial-gradient(ellipse 80% 62% at 50% 8%, rgba(109,40,217,0.14) 0%, transparent 56%), radial-gradient(ellipse 68% 54% at 88% 18%, rgba(250,204,21,0.22) 0%, transparent 58%), linear-gradient(135deg, #ffffff 0%, #fcfbff 52%, #f8f5ff 100%)"
+      : "radial-gradient(ellipse 82% 62% at 50% 8%, rgba(124,58,237,0.30) 0%, rgba(20,15,36,0.74) 54%, rgba(8,8,12,0.99) 100%), radial-gradient(ellipse 64% 50% at 86% 20%, rgba(250,204,21,0.15) 0%, transparent 60%), linear-gradient(135deg, #08080c 0%, #140f24 50%, #0b0914 100%)";
 
   const gridTint = isWhitePurple
-    ? "rgba(109, 40, 217, 0.055)"
-    : "rgba(234, 214, 183, 0.055)";
+    ? "rgba(91, 33, 182, 0.055)"
+    : "rgba(250, 204, 21, 0.06)";
 
   return (
     <div
@@ -44,7 +44,11 @@ export function EditorialBackdrop({ variant = "hero" }: EditorialBackdropProps) 
             "radial-gradient(ellipse 80% 75% at 50% 45%, black 18%, transparent 100%)",
         }}
       />
-      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/45 to-transparent" />
+      <div
+        className={`absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent to-transparent ${
+          isWhitePurple ? "via-[#eab308]/55" : "via-[#facc15]/45"
+        }`}
+      />
     </div>
   );
 }

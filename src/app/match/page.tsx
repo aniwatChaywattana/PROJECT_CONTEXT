@@ -713,19 +713,27 @@ function MatchDirectoryContent() {
       <section
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
           isWhitePurple
-            ? "border-[var(--border-strong)]"
-            : "border-[#d8ba8e]/25"
+            ? "border-[#EAB308]/50"
+            : "border-[#FACC15]/25"
         }`}
       >
         {/* Dual-Theme Architectural Backdrop */}
         <EditorialBackdrop variant="hero" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-9 lg:flex-row lg:items-end lg:justify-between lg:p-10">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-3">
               <span
                 className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
-                  isWhitePurple ? "" : "!text-[#ead6b7]"
+                  isWhitePurple ? "" : "!text-[#FDE047]"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -739,8 +747,8 @@ function MatchDirectoryContent() {
               <div
                 className={`rmutp-float inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-[11px] font-bold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-emerald-300 bg-white/90 text-emerald-700 shadow-sm"
-                    : "border-emerald-400/40 bg-[#0d1f1c]/75 text-emerald-300"
+                    ? "border-emerald-300 bg-white/95 text-emerald-800 shadow-sm"
+                    : "border-emerald-400/40 bg-[#08080C]/80 text-emerald-300"
                 }`}
               >
                 <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
@@ -757,19 +765,19 @@ function MatchDirectoryContent() {
 
             <h1
               className={`rmutp-heading-editorial mt-3.5 text-3xl sm:text-4xl lg:text-[2.65rem] ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
               }`}
             >
               <span
                 className={`font-light ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                  isWhitePurple ? "text-[#140F24]" : "text-white/95"
                 }`}
               >
                 {t("ค้นหาติวเตอร์ที่ใช่ ", "Find Your Peer Mentor ")}
               </span>
               <span
                 className={`font-semibold ${
-                  isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                 }`}
               >
                 {t("จับคู่แบบถ่วงน้ำหนัก (0–100)", "With Weighted Precision")}
@@ -800,7 +808,7 @@ function MatchDirectoryContent() {
                   {t("เสนอ / โหวตทักษะใหม่", "Request / Vote Skill")}
                 </span>
                 {pendingSkillRequestsCount > 0 && (
-                  <span className="rounded-full bg-[#1a1228]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#1a1228]">
+                  <span className="rounded-full bg-[#140F24]/15 px-1.5 py-0.5 text-[10px] font-extrabold text-[#140F24]">
                     {pendingSkillRequestsCount}
                   </span>
                 )}
@@ -811,8 +819,8 @@ function MatchDirectoryContent() {
                 href="/quiz"
                 className={`rmutp-pill-pop inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-semibold backdrop-blur-md transition-colors ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/88 text-[#4c1d95] shadow-sm hover:bg-white"
-                    : "border-white/25 bg-[#120c22]/60 text-white hover:border-[#ead6b7]/70 hover:bg-[#120c22]/85"
+                    ? "border-[#5B21B6]/35 bg-white/95 text-[#5B21B6] shadow-sm hover:bg-[#F5F3FF]"
+                    : "border-[#FACC15]/30 bg-[#111019]/80 text-white hover:border-[#FACC15]/70 hover:text-[#FDE047]"
                 }`}
               >
                 <Award className="h-3.5 w-3.5" />
@@ -830,14 +838,14 @@ function MatchDirectoryContent() {
                 pts: "35",
                 note: t("แท็ก & ระดับ", "Tag & Level"),
                 valueClass: isWhitePurple
-                  ? "text-[#6d28d9]"
-                  : "text-violet-300",
+                  ? "text-[#5B21B6]"
+                  : "text-[#C4B5FD]",
               },
               {
                 eyebrow: t("เวลา & รูปแบบ", "Schedule & Mode"),
                 pts: "25",
                 note: t("เวลาว่างตรงกัน", "Slot Overlap"),
-                valueClass: isWhitePurple ? "text-teal-700" : "text-teal-300",
+                valueClass: isWhitePurple ? "text-cyan-700" : "text-cyan-300",
               },
               {
                 eyebrow: t("แบบทดสอบยืนยัน", "Verified Quiz"),
@@ -852,16 +860,16 @@ function MatchDirectoryContent() {
                 pts: "20",
                 note: t("คะแนนจากเพื่อน", "Peer Reviews"),
                 valueClass: isWhitePurple
-                  ? "text-[#9a743f]"
-                  : "text-[#ead6b7]",
+                  ? "text-[#9A6B00]"
+                  : "text-[#FDE047]",
               },
             ].map((tile) => (
               <div
                 key={tile.eyebrow}
                 className={`rmutp-card-3d rounded-2xl border p-3.5 backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/88"
-                    : "border-white/15 bg-[#120c22]/75"
+                    ? "border-[var(--border-strong)] bg-white/95"
+                    : "border-[#FACC15]/20 bg-[#111019]/85"
                 }`}
               >
                 <div
@@ -1061,8 +1069,8 @@ function MatchDirectoryContent() {
                 role="listbox"
                 style={{
                   boxShadow: isWhitePurple
-                    ? "0 20px 44px -12px rgba(45, 22, 92, 0.2), 0 0 0 1px rgba(139, 92, 246, 0.14)"
-                    : "0 24px 56px -12px rgba(3, 2, 12, 0.8), 0 0 0 1px rgba(216, 186, 142, 0.16)",
+                    ? "0 20px 44px -12px rgba(20, 15, 36, 0.16), 0 0 0 1px rgba(91, 33, 182, 0.14)"
+                    : "0 24px 56px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(250, 204, 21, 0.22)",
                 }}
                 className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-1.5"
               >
@@ -1687,7 +1695,7 @@ function MatchDirectoryContent() {
                           value: breakdown.reputationScore,
                           max: 20,
                           barColor:
-                            "bg-gradient-to-r from-amber-500 to-orange-400 shadow-[0_0_10px_rgba(245,158,11,0.3)]",
+                            "bg-gradient-to-r from-[#EAB308] to-[#FACC15] shadow-[0_0_10px_rgba(250,204,21,0.35)]",
                         },
                       ].map((metric) => {
                         const pct = Math.min(
@@ -2037,7 +2045,7 @@ function MatchDirectoryContent() {
       {bookingMentor && (
         <div
           className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm ${
-            isWhitePurple ? "bg-[#1e1338]/45" : "bg-black/65"
+            isWhitePurple ? "bg-[#140F24]/45" : "bg-black/75"
           }`}
           role="dialog"
           aria-modal="true"
@@ -2290,7 +2298,13 @@ function MatchDirectoryContent() {
                   )}
                 </div>
 
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+                <label
+                  className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
+                    isWhitePurple
+                      ? "border-[#EAB308]/60 bg-[#FEFCE8] text-[#140F24]"
+                      : "border-[#FACC15]/35 bg-[#FACC15]/10 text-[#FEF08A]"
+                  }`}
+                >
                   <input
                     type="checkbox"
                     checked={learningPledgeAccepted}
@@ -2300,8 +2314,12 @@ function MatchDirectoryContent() {
                     className="mt-0.5 h-4 w-4 rounded"
                   />
                   <span>
-                    <strong className="inline-flex items-center gap-1 font-semibold text-amber-950">
-                      <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
+                    <strong
+                      className={`inline-flex items-center gap-1 font-semibold ${
+                        isWhitePurple ? "text-[#9A6B00]" : "text-[#FDE047]"
+                      }`}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" />
                       {t(
                         "ข้อตกลงความซื่อสัตย์ทางวิชาการ (Learning-Only Pledge):",
                         "Learning-Only Pledge:"

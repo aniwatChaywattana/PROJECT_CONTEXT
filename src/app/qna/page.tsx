@@ -296,11 +296,23 @@ export default function QnABoardPage() {
          ===================================================================== */}
       <section className="relative w-full overflow-hidden border-b border-[var(--border-subtle)]">
         <EditorialBackdrop variant="hero" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
-              <p className="rmutp-eyebrow flex items-center gap-2">
+              <p
+                className={`rmutp-eyebrow flex items-center gap-2 ${
+                  isWhitePurple ? "" : "!text-[#FDE047]"
+                }`}
+              >
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>
                   {t(
@@ -312,19 +324,19 @@ export default function QnABoardPage() {
 
               <h1
                 className={`rmutp-heading-editorial mt-3 text-3xl sm:text-4xl lg:text-[2.75rem] ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#140F24]" : "text-[#ffffff]"
                 }`}
               >
                 <span
                   className={
-                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                    isWhitePurple ? "text-[#140F24]" : "text-white/95"
                   }
                 >
                   {t("ถาม-ตอบและแลกเปลี่ยน", "Community Q&A")}
                 </span>{" "}
                 <strong
                   className={
-                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                   }
                 >
                   {t("แนวคิดการเรียนรู้", "& Concept Exchange")}
@@ -369,8 +381,8 @@ export default function QnABoardPage() {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold backdrop-blur-md ${
                     isWhitePurple
-                      ? "border-[var(--border-strong)] bg-white/88 text-[#4c1d95]"
-                      : "border-[#d8ba8e]/45 bg-[#120c22]/75 text-[#f5e7cf]"
+                      ? "border-[var(--border-strong)] bg-white/95 text-[#5B21B6]"
+                      : "border-[#FACC15]/40 bg-[#111019]/85 text-[#FDE047]"
                   }`}
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-[var(--gold-eyebrow)]" />
@@ -410,11 +422,15 @@ export default function QnABoardPage() {
         <div
           className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-xs sm:text-sm ${
             isWhitePurple
-              ? "border-[#d8ba8e]/65 bg-[#fbf6ec] text-[#5c3d12]"
-              : "border-[#d8ba8e]/30 bg-[#d8ba8e]/10 text-[#f5e7cf]"
+              ? "border-[#EAB308]/60 bg-[#FEFCE8] text-[#140F24]"
+              : "border-[#FACC15]/30 bg-[#FACC15]/10 text-[#FEF08A]"
           }`}
         >
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold-eyebrow)]" />
+          <ShieldCheck
+            className={`mt-0.5 h-4 w-4 shrink-0 ${
+              isWhitePurple ? "text-[#9A6B00]" : "text-[#FACC15]"
+            }`}
+          />
           <div>
             <span className="font-semibold">
               {t("เพื่อการเรียนรู้และแนะแนวเท่านั้น: ", "Learning & Mentoring Only: ")}
@@ -823,8 +839,8 @@ export default function QnABoardPage() {
                       <span
                         className={`inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold ${
                           isWhitePurple
-                            ? "border-[#d8ba8e]/75 bg-[#fbf4e7] text-[#7c5620]"
-                            : "border-[#d8ba8e]/45 bg-[#d8ba8e]/15 text-[#f5e7cf]"
+                            ? "border-[#EAB308]/70 bg-[#FEF9C3] text-[#854D0E]"
+                            : "border-[#FACC15]/45 bg-[#FACC15]/15 text-[#FDE047]"
                         }`}
                       >
                         {lang === "th" && post.skillTag.nameTh

@@ -552,8 +552,20 @@ export default function ProfilePage() {
             <span>{error}</span>
           </div>
         )}
-        <div className="rmutp-banner-pop relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--card-shadow)]">
+        <div
+          className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border bg-[var(--bg-surface)] shadow-[var(--card-shadow)] ${
+            isWhitePurple ? "border-[#EAB308]/50" : "border-[#FACC15]/25"
+          }`}
+        >
           <EditorialBackdrop variant="hero" />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+              isWhitePurple
+                ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+                : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+            }`}
+          />
 
           <div className="relative z-10 p-8 text-center sm:p-10">
             <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl rmutp-crest-frame p-1.5">
@@ -565,7 +577,11 @@ export default function ProfilePage() {
             </div>
 
             <div className="mt-4 flex justify-center">
-              <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+              <span
+                className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                  isWhitePurple ? "" : "!text-[#FDE047]"
+                }`}
+              >
                 <GraduationCap className="h-3.5 w-3.5" />
                 <span>
                   {t(
@@ -578,7 +594,7 @@ export default function ProfilePage() {
 
             <h1
               className={`rmutp-heading-editorial mt-3 text-2xl sm:text-3xl ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                isWhitePurple ? "text-[#140F24]" : "text-white"
               }`}
             >
               <span className="font-light">
@@ -586,7 +602,7 @@ export default function ProfilePage() {
               </span>
               <span
                 className={`font-semibold ${
-                  isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                  isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                 }`}
               >
                 {t("เพื่อจัดการโปรไฟล์", "to Manage Your Profile")}
@@ -618,8 +634,8 @@ export default function ProfilePage() {
                 href="/register"
                 className={`rmutp-pill-pop rounded-full border px-6 py-2.5 text-sm font-semibold backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/85 text-[var(--text-primary)] hover:bg-white"
-                    : "border-[#d8ba8e]/35 bg-[#120c22]/75 text-white hover:border-[#d8ba8e]/65"
+                    ? "border-[#5B21B6]/35 bg-white/95 text-[#140F24] hover:bg-[#F5F3FF]"
+                    : "border-[#FACC15]/35 bg-[#111019]/80 text-white hover:border-[#FACC15]/70 hover:text-[#FDE047]"
                 }`}
               >
                 {t("สมัครสมาชิก", "Sign Up")}
@@ -637,12 +653,20 @@ export default function ProfilePage() {
       <section
         className={`rmutp-banner-pop relative overflow-hidden rounded-3xl border shadow-[var(--card-shadow)] ${
           isWhitePurple
-            ? "border-[var(--border-subtle)]"
-            : "border-[#d8ba8e]/25"
+            ? "border-[#EAB308]/50"
+            : "border-[#FACC15]/25"
         }`}
       >
         {/* Dual-Theme Architectural Backdrop */}
         <EditorialBackdrop variant="hero" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r ${
+            isWhitePurple
+              ? "from-[#5B21B6] via-[#FACC15] to-[#6D28D9]"
+              : "from-[#7C3AED] via-[#FACC15] to-[#A855F7]"
+          }`}
+        />
 
         <div className="relative z-10 p-6 sm:p-8 lg:p-9">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -657,7 +681,11 @@ export default function ProfilePage() {
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rmutp-eyebrow inline-flex items-center gap-1.5">
+                  <span
+                    className={`rmutp-eyebrow inline-flex items-center gap-1.5 ${
+                      isWhitePurple ? "" : "!text-[#FDE047]"
+                    }`}
+                  >
                     <GraduationCap className="h-3.5 w-3.5" />
                     <span>
                       {t(
@@ -671,7 +699,7 @@ export default function ProfilePage() {
                 <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
                   <h1
                     className={`rmutp-heading-editorial text-2xl sm:text-3xl lg:text-4xl ${
-                      isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                      isWhitePurple ? "text-[#140F24]" : "text-white"
                     }`}
                   >
                     <span className="font-light">
@@ -679,7 +707,7 @@ export default function ProfilePage() {
                     </span>
                     <span
                       className={`font-semibold ${
-                        isWhitePurple ? "text-[#5b21b6]" : "text-white"
+                        isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                       }`}
                     >
                       {user.displayName}
@@ -703,8 +731,8 @@ export default function ProfilePage() {
                     <span
                       className={`rmutp-float inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-md ${
                         isWhitePurple
-                          ? "border-amber-300 bg-amber-50/95 text-amber-800"
-                          : "border-amber-400/45 bg-amber-500/20 text-amber-200"
+                          ? "border-[#EAB308]/70 bg-[#FEF9C3] text-[#854D0E]"
+                          : "border-[#FACC15]/45 bg-[#FACC15]/18 text-[#FDE047]"
                       }`}
                     >
                       <AlertTriangle className="h-3.5 w-3.5" />
@@ -736,24 +764,24 @@ export default function ProfilePage() {
             <div
               className={`grid shrink-0 grid-cols-3 divide-x rounded-2xl border backdrop-blur-md ${
                 isWhitePurple
-                  ? "divide-[var(--border-subtle)] border-[var(--border-strong)] bg-white/85 shadow-sm"
-                  : "divide-white/15 border-[#d8ba8e]/30 bg-[#120c22]/75 shadow-xl"
+                  ? "divide-[var(--border-subtle)] border-[var(--border-strong)] bg-white/92 shadow-sm"
+                  : "divide-white/15 border-[#FACC15]/30 bg-[#111019]/85 shadow-xl"
               }`}
             >
               <div className="px-4 py-3 text-center">
                 <div
                   className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("คะแนนเฉลี่ย", "Avg Rating")}
                 </div>
                 <div
                   className={`mt-1 flex items-center justify-center gap-1 text-base font-bold ${
-                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white"
+                    isWhitePurple ? "text-[#140F24]" : "text-white"
                   }`}
                 >
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  <Star className="h-3.5 w-3.5 fill-[#FACC15] text-[#EAB308]" />
                   <span>{user.avgRating.toFixed(1)}</span>
                 </div>
                 <div
@@ -768,14 +796,14 @@ export default function ProfilePage() {
               <div className="px-4 py-3 text-center">
                 <div
                   className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("ตรงเวลา", "Punctuality")}
                 </div>
                 <div
                   className={`mt-1 text-base font-bold ${
-                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ead6b7]"
+                    isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                   }`}
                 >
                   {Math.round(user.punctualityScore)}%
@@ -792,7 +820,7 @@ export default function ProfilePage() {
               <div className="px-4 py-3 text-center">
                 <div
                   className={`text-[10px] font-semibold uppercase tracking-[0.12em] ${
-                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#e5cb9f]"
+                    isWhitePurple ? "text-[var(--text-muted)]" : "text-[#FDE047]"
                   }`}
                 >
                   {t("สกิลยืนยัน", "Verified Skills")}
@@ -820,9 +848,19 @@ export default function ProfilePage() {
 
       {/* Email Verification Widget if Unverified */}
       {!user.emailVerified && (
-        <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-5 shadow-xs">
+        <div
+          className={`rounded-2xl border p-5 shadow-xs ${
+            isWhitePurple
+              ? "border-[#EAB308]/65 bg-[#FEFCE8]"
+              : "border-[#FACC15]/35 bg-[#FACC15]/10"
+          }`}
+        >
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+            <ShieldCheck
+              className={`mt-0.5 h-5 w-5 shrink-0 ${
+                isWhitePurple ? "text-[#9A6B00]" : "text-[#FACC15]"
+              }`}
+            />
             <div className="flex-1">
               <h2 className="text-sm font-bold text-[var(--text-primary)]">
                 {t(

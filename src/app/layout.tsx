@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
 };
 
-const PREFERENCE_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("rmutp-theme");if(t==="purple-dark"||t==="white-purple"){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t==="purple-dark"?"dark":"light";}var l=localStorage.getItem("rmutp-lang");if(l==="th"||l==="en"){document.documentElement.lang=l;}}catch(e){}})();`;
+const PREFERENCE_INIT_SCRIPT = `(function(){try{var raw=localStorage.getItem("rmutp-theme");var resolved="white-purple";if(raw==="dark"||raw==="purple-dark"){resolved="purple-dark";}else if(raw==="system"){resolved=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"purple-dark":"white-purple";}else{resolved="white-purple";}document.documentElement.setAttribute("data-theme",resolved);document.documentElement.style.colorScheme=resolved==="purple-dark"?"dark":"light";var l=localStorage.getItem("rmutp-lang");if(l==="th"||l==="en"){document.documentElement.lang=l;}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     <html
       lang="th"
-      data-theme="purple-dark"
+      data-theme="white-purple"
       suppressHydrationWarning
       className={`${inter.variable} ${notoSansThai.variable}`}
     >

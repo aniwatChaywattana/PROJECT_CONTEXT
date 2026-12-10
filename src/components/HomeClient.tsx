@@ -166,9 +166,9 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
     hoursTh: "แนะนำช่วงเย็น 17:00–20:00 น. & เสาร์–อาทิตย์",
     hoursEn: "Best in evenings 17:00–20:00 & weekends",
     darkBackdrop:
-      "radial-gradient(circle at 80% 18%, rgba(216,186,142,0.28) 0%, transparent 52%), radial-gradient(circle at 18% 72%, rgba(124,58,237,0.42) 0%, transparent 58%), linear-gradient(155deg, #160d2e 0%, #24134b 48%, #0d081a 100%)",
+      "radial-gradient(circle at 80% 18%, rgba(250,204,21,0.24) 0%, transparent 52%), radial-gradient(circle at 18% 72%, rgba(124,58,237,0.38) 0%, transparent 58%), linear-gradient(155deg, #08080c 0%, #1a1038 48%, #0b0914 100%)",
     lightBackdrop:
-      "radial-gradient(circle at 82% 16%, rgba(216,186,142,0.34) 0%, transparent 52%), radial-gradient(circle at 16% 68%, rgba(124,58,237,0.22) 0%, transparent 56%), linear-gradient(155deg, #f3ecff 0%, #e4d8fd 52%, #faf8ff 100%)",
+      "radial-gradient(circle at 82% 16%, rgba(250,204,21,0.32) 0%, transparent 52%), radial-gradient(circle at 16% 68%, rgba(109,40,217,0.18) 0%, transparent 56%), linear-gradient(155deg, #ffffff 0%, #f4eeff 52%, #fcfbff 100%)",
     icon: Building2,
   },
   {
@@ -187,9 +187,9 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
     hoursTh: "เปิดให้บริการตลอดวันทำการ & รอบเสาร์",
     hoursEn: "Available weekdays & Saturday study blocks",
     darkBackdrop:
-      "radial-gradient(circle at 22% 20%, rgba(168,85,247,0.36) 0%, transparent 52%), radial-gradient(circle at 84% 78%, rgba(216,186,142,0.22) 0%, transparent 56%), linear-gradient(145deg, #120b26 0%, #1f1440 50%, #0a0717 100%)",
+      "radial-gradient(circle at 22% 20%, rgba(147,51,234,0.34) 0%, transparent 52%), radial-gradient(circle at 84% 78%, rgba(245,197,49,0.22) 0%, transparent 56%), linear-gradient(145deg, #08080c 0%, #191032 50%, #0b0914 100%)",
     lightBackdrop:
-      "radial-gradient(circle at 22% 20%, rgba(139,92,246,0.22) 0%, transparent 52%), radial-gradient(circle at 84% 76%, rgba(216,186,142,0.30) 0%, transparent 56%), linear-gradient(145deg, #f8f5ff 0%, #ebe1ff 50%, #fdfaf5 100%)",
+      "radial-gradient(circle at 22% 20%, rgba(109,40,217,0.18) 0%, transparent 52%), radial-gradient(circle at 84% 76%, rgba(250,204,21,0.28) 0%, transparent 56%), linear-gradient(145deg, #ffffff 0%, #f3ecff 50%, #fffdf5 100%)",
     icon: Library,
   },
   {
@@ -208,9 +208,9 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
     hoursTh: "ช่วงพักกลางวันและหลังเลิกเรียน",
     hoursEn: "Midday breaks & after-class sessions",
     darkBackdrop:
-      "radial-gradient(circle at 78% 24%, rgba(56,189,248,0.26) 0%, transparent 52%), radial-gradient(circle at 20% 76%, rgba(124,58,237,0.38) 0%, transparent 58%), linear-gradient(150deg, #0b1026 0%, #19123d 52%, #0a0718 100%)",
+      "radial-gradient(circle at 78% 24%, rgba(56,189,248,0.24) 0%, transparent 52%), radial-gradient(circle at 20% 76%, rgba(124,58,237,0.36) 0%, transparent 58%), radial-gradient(circle at 50% 10%, rgba(250,204,21,0.14) 0%, transparent 50%), linear-gradient(150deg, #080910 0%, #14112e 52%, #08080c 100%)",
     lightBackdrop:
-      "radial-gradient(circle at 78% 24%, rgba(99,102,241,0.22) 0%, transparent 52%), radial-gradient(circle at 20% 76%, rgba(167,139,250,0.24) 0%, transparent 58%), linear-gradient(150deg, #eef2ff 0%, #e9e0ff 52%, #faf8ff 100%)",
+      "radial-gradient(circle at 78% 24%, rgba(14,165,233,0.18) 0%, transparent 52%), radial-gradient(circle at 20% 76%, rgba(109,40,217,0.18) 0%, transparent 58%), radial-gradient(circle at 50% 10%, rgba(250,204,21,0.18) 0%, transparent 52%), linear-gradient(150deg, #ffffff 0%, #eef4ff 52%, #fcfbff 100%)",
     icon: Laptop,
   },
   {
@@ -229,9 +229,9 @@ const CAMPUS_SPOTS: CampusSpotItem[] = [
     hoursTh: "ช่วงค่ำ ≥ 19:00 น. & เสาร์–อาทิตย์ ยืดหยุ่น",
     hoursEn: "Weekday evenings ≥ 19:00 & flexible weekends",
     darkBackdrop:
-      "radial-gradient(circle at 76% 22%, rgba(52,211,153,0.24) 0%, transparent 52%), radial-gradient(circle at 24% 78%, rgba(139,92,246,0.36) 0%, transparent 58%), linear-gradient(155deg, #0a1420 0%, #1a123b 52%, #090614 100%)",
+      "radial-gradient(circle at 76% 22%, rgba(52,211,153,0.22) 0%, transparent 52%), radial-gradient(circle at 24% 78%, rgba(124,58,237,0.34) 0%, transparent 58%), radial-gradient(circle at 82% 80%, rgba(250,204,21,0.14) 0%, transparent 50%), linear-gradient(155deg, #080d14 0%, #14102b 52%, #08080c 100%)",
     lightBackdrop:
-      "radial-gradient(circle at 76% 22%, rgba(16,185,129,0.18) 0%, transparent 52%), radial-gradient(circle at 24% 78%, rgba(124,58,237,0.20) 0%, transparent 58%), linear-gradient(155deg, #f0fdf8 0%, #ede7ff 52%, #faf8ff 100%)",
+      "radial-gradient(circle at 76% 22%, rgba(16,185,129,0.16) 0%, transparent 52%), radial-gradient(circle at 24% 78%, rgba(109,40,217,0.16) 0%, transparent 58%), radial-gradient(circle at 82% 80%, rgba(250,204,21,0.18) 0%, transparent 52%), linear-gradient(155deg, #ffffff 0%, #f2fdf8 52%, #fcfbff 100%)",
     icon: Monitor,
   },
 ];
@@ -603,8 +603,8 @@ export default function HomeClient({
                       className="absolute inset-0"
                       style={{
                         background: isWhitePurple
-                          ? "linear-gradient(180deg, rgba(250,248,255,0.88) 0%, rgba(244,239,255,0.80) 50%, rgba(250,248,255,0.96) 100%)"
-                          : "linear-gradient(180deg, rgba(10,6,20,0.82) 0%, rgba(18,11,36,0.58) 50%, rgba(9,6,18,0.92) 100%)",
+                          ? "linear-gradient(180deg, rgba(255,255,255,0.90) 0%, rgba(252,251,255,0.82) 50%, rgba(255,255,255,0.96) 100%)"
+                          : "linear-gradient(180deg, rgba(8,8,12,0.84) 0%, rgba(17,16,25,0.62) 50%, rgba(8,8,12,0.94) 100%)",
                       }}
                     />
                   </>
@@ -659,8 +659,12 @@ export default function HomeClient({
               </div>
             );
           })}
-          {/* Subtle Champagne Bottom Hairline Accent */}
-          <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/40 to-transparent" />
+          {/* Subtle Science Yellow Bottom Hairline Accent */}
+          <div
+            className={`absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent to-transparent ${
+              isWhitePurple ? "via-[#eab308]/55" : "via-[#facc15]/45"
+            }`}
+          />
         </div>
 
         {/* Hero Foreground */}
@@ -679,13 +683,13 @@ export default function HomeClient({
               <span
                 className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase backdrop-blur-md ${
                   isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/88 text-[#4c1d95] shadow-sm"
-                    : "border-[#d8ba8e]/45 bg-[#120c22]/70 text-[#f5e7cf]"
+                    ? "border-[#eab308]/65 bg-white/95 text-[#140f24] shadow-sm"
+                    : "border-[#facc15]/40 bg-[#0b0a12]/80 text-[#fef08a]"
                 }`}
               >
                 <GraduationCap
                   className={`h-3.5 w-3.5 ${
-                    isWhitePurple ? "text-[#6d28d9]" : "text-[#ead6b7]"
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#facc15]"
                   }`}
                 />
                 <span>
@@ -701,26 +705,26 @@ export default function HomeClient({
           {/* Internest Signature Two-Weight Centered H1 */}
           <h1
             className={`mx-auto mt-6 max-w-4xl text-3xl leading-[1.15] tracking-tight sm:text-5xl lg:text-[3.5rem] ${
-              isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+              isWhitePurple ? "text-[#140f24]" : "text-[#ffffff]"
             }`}
           >
             <span
               className={`block font-light ${
-                isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                isWhitePurple ? "text-[#140f24]" : "text-white/95"
               }`}
             >
               {t(
-                "แลกเปลี่ยนทักษะวิทย์คอมอย่างมั่นใจ",
+                "แลกเปลี่ยนทักษะอย่างมั่นใจ",
                 "Peer-to-Peer CS Skill Exchange"
               )}
             </span>
             <span
               className={`mt-1 block font-semibold ${
-                isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                isWhitePurple ? "text-[#5b21b6]" : "text-[#fde047]"
               }`}
             >
               {t(
-                "ยืนยันสกิลจริง จับคู่ตรงเวลาว่าง",
+                "จับคู่ผู้สอนได้ตามต้องการ",
                 "Verified Mentors, Real Campus Schedules"
               )}
             </span>
@@ -732,8 +736,8 @@ export default function HomeClient({
             }`}
           >
             {t(
-              "แพลตฟอร์มพี่สอนน้องสำหรับนักศึกษาคณะวิทยาศาสตร์และเทคโนโลยี มทร.พระนคร ทดสอบยืนยันสกิล 20 ข้ออนุมัติอัตโนมัติ จับคู่ตามเวลาค่ำหลัง 19:00 น. และเสาร์–อาทิตย์ เพื่อการเรียนรู้จริงเท่านั้น",
-              "The student mentoring network for RMUTP Computer Science — 20-question auto-approved skill verification, evening & weekend availability matching, and strict Learning-Only integrity."
+              "แพลตฟอร์มสำหรับนักศึกษาคณะวิทยาศาสตร์และเทคโนโลยี มหาวิทยาลัยเทคโนโลยีราชมงคลพระนคร ศูนย์พระนครเหนือ ",
+              "The student mentoring network for RMUTP Computer Science."
             )}
           </p>
 
@@ -825,7 +829,13 @@ export default function HomeClient({
                                     <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
                                       {match.name}
                                     </span>
-                                    <span className="shrink-0 rounded-full border border-[#d8ba8e]/50 bg-[#d8ba8e]/15 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--text-primary)] uppercase">
+                                    <span
+                                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase ${
+                                        isWhitePurple
+                                          ? "border-[#eab308]/65 bg-[#fef9c3] text-[#140f24]"
+                                          : "border-[#facc15]/45 bg-[#facc15]/15 text-[#fde047]"
+                                      }`}
+                                    >
                                       {getFuzzyBadgeLabel(match.matchKind, t)}
                                     </span>
                                   </div>
@@ -974,13 +984,13 @@ export default function HomeClient({
                 href="/match"
                 className={`inline-flex items-center gap-1.5 font-semibold tracking-[0.08em] transition-colors ${
                   isWhitePurple
-                    ? "text-[#4c1d95] hover:text-[#6d28d9]"
-                    : "text-white/90 hover:text-[#ead6b7]"
+                    ? "text-[#5b21b6] hover:text-[#140f24]"
+                    : "text-white/90 hover:text-[#facc15]"
                 }`}
               >
                 <SlidersHorizontal
                   className={`h-3.5 w-3.5 ${
-                    isWhitePurple ? "text-[#9a743f]" : "text-[#d8ba8e]"
+                    isWhitePurple ? "text-[#ca8a04]" : "text-[#facc15]"
                   }`}
                 />
                 <span>
@@ -1003,20 +1013,22 @@ export default function HomeClient({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-semibold tracking-[0.08em] uppercase transition-all backdrop-blur-md ${
                   verifiedOnly
                     ? isWhitePurple
-                      ? "border-[#6d28d9] bg-[#6d28d9] text-white shadow-md"
-                      : "border-[#ead6b7] bg-[#d8ba8e]/25 text-[#ffffff] shadow-md"
+                      ? "border-[#5b21b6] bg-[#5b21b6] text-white shadow-md"
+                      : "border-[#facc15] bg-[#facc15] text-[#140f24] shadow-md"
                     : isWhitePurple
-                    ? "border-[var(--border-strong)] bg-white/88 text-[#4c3d6b] hover:border-[#7c3aed] hover:text-[#1e1338]"
-                    : "border-white/25 bg-[#0f0a1f]/45 text-white/85 hover:border-[#d8ba8e]/60 hover:text-white"
+                    ? "border-[#5b21b6]/25 bg-white/92 text-[#140f24] hover:border-[#5b21b6] hover:text-[#5b21b6]"
+                    : "border-white/25 bg-[#0c0b14]/65 text-white/90 hover:border-[#facc15]/70 hover:text-white"
                 }`}
               >
                 <CheckCircle2
                   className={`h-3.5 w-3.5 ${
                     verifiedOnly
-                      ? "text-[#ead6b7]"
+                      ? isWhitePurple
+                        ? "text-[#facc15]"
+                        : "text-[#5b21b6]"
                       : isWhitePurple
-                      ? "text-[#7c3aed]"
-                      : "text-white/60"
+                      ? "text-[#6d28d9]"
+                      : "text-[#facc15]/80"
                   }`}
                 />
                 <span>
@@ -1033,12 +1045,12 @@ export default function HomeClient({
 
               <span
                 className={`hidden items-center gap-1.5 text-[11px] font-medium sm:inline-flex ${
-                  isWhitePurple ? "text-[#4c3d6b]" : "text-white/75"
+                  isWhitePurple ? "text-[#140f24]/80" : "text-white/80"
                 }`}
               >
                 <ShieldCheck
                   className={`h-3.5 w-3.5 ${
-                    isWhitePurple ? "text-emerald-600" : "text-emerald-300"
+                    isWhitePurple ? "text-emerald-600" : "text-emerald-400"
                   }`}
                 />
                 <span>
@@ -1135,8 +1147,8 @@ export default function HomeClient({
                 className="pointer-events-none absolute inset-0"
                 style={{
                   background: isWhitePurple
-                    ? "radial-gradient(circle at 18% 22%, rgba(124,58,237,0.34) 0%, transparent 52%), radial-gradient(circle at 82% 80%, rgba(216,186,142,0.38) 0%, transparent 56%), linear-gradient(135deg, #4c1d95 0%, #6d28d9 36%, #efe9ff 72%, #faf8ff 100%)"
-                    : "radial-gradient(circle at 18% 24%, rgba(216,186,142,0.26) 0%, transparent 48%), radial-gradient(circle at 75% 75%, rgba(124,58,237,0.36) 0%, transparent 56%), linear-gradient(135deg, #1b0f38 0%, #120926 52%, #0a0616 100%)",
+                    ? "radial-gradient(circle at 18% 22%, rgba(91,33,182,0.34) 0%, transparent 52%), radial-gradient(circle at 82% 80%, rgba(250,204,21,0.36) 0%, transparent 56%), linear-gradient(135deg, #3b0764 0%, #5b21b6 36%, #f4eeff 72%, #ffffff 100%)"
+                    : "radial-gradient(circle at 18% 24%, rgba(250,204,21,0.22) 0%, transparent 48%), radial-gradient(circle at 75% 75%, rgba(124,58,237,0.36) 0%, transparent 56%), linear-gradient(135deg, #140f24 0%, #0e0c18 52%, #08080c 100%)",
                 }}
               />
               <div
@@ -1146,11 +1158,11 @@ export default function HomeClient({
                   backgroundImage: `linear-gradient(to right, ${
                     isWhitePurple
                       ? "rgba(255,255,255,0.16)"
-                      : "rgba(234,214,183,0.06)"
+                      : "rgba(250,204,21,0.065)"
                   } 1px, transparent 1px), linear-gradient(to bottom, ${
                     isWhitePurple
                       ? "rgba(255,255,255,0.16)"
-                      : "rgba(234,214,183,0.06)"
+                      : "rgba(250,204,21,0.065)"
                   } 1px, transparent 1px)`,
                   backgroundSize: "48px 48px",
                 }}
@@ -1161,8 +1173,8 @@ export default function HomeClient({
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-0 left-0 w-[35%] ${
                   isWhitePurple
-                    ? "bg-gradient-to-t from-[#2e1065]/75 via-[#4c1d95]/20 to-transparent"
-                    : "bg-gradient-to-r from-[#090612]/45 to-transparent"
+                    ? "bg-gradient-to-t from-[#140f24]/80 via-[#3b0764]/20 to-transparent"
+                    : "bg-gradient-to-r from-[#08080c]/55 to-transparent"
                 }`}
               />
 
@@ -1170,7 +1182,7 @@ export default function HomeClient({
               <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-0 left-[35%] z-10 hidden w-px sm:block ${
-                  isWhitePurple ? "bg-white/80" : "bg-white/45"
+                  isWhitePurple ? "bg-[#facc15]/75" : "bg-[#facc15]/35"
                 }`}
               />
 
@@ -1179,8 +1191,8 @@ export default function HomeClient({
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-0 z-10 backdrop-blur-md sm:left-[35%] ${
                   isWhitePurple
-                    ? "bg-[#faf8ff]/72 sm:bg-[#faf8ff]/66"
-                    : "bg-[#0d081a]/55 sm:bg-[#0d081a]/48"
+                    ? "bg-white/75 sm:bg-white/68"
+                    : "bg-[#0b0a12]/60 sm:bg-[#0b0a12]/52"
                 }`}
               />
 
@@ -1188,15 +1200,15 @@ export default function HomeClient({
               <div className="pointer-events-none absolute inset-y-0 left-0 z-20 hidden w-[35%] sm:block">
                 <div className="absolute bottom-6 left-6 right-4 text-white">
                   <span
-                    className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase backdrop-blur-sm ${
+                    className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.14em] uppercase backdrop-blur-sm ${
                       isWhitePurple
-                        ? "border-white/70 bg-white/92 text-[#4c1d95] shadow-sm"
-                        : "border-white/30 bg-[#0d081a]/60 text-white"
+                        ? "border-[#facc15] bg-[#facc15] text-[#140f24] shadow-sm"
+                        : "border-[#facc15]/45 bg-[#0b0a12]/80 text-[#fde047]"
                     }`}
                   >
                     {t("โหวตจากนักศึกษา", "PEER ROADMAP")}
                   </span>
-                  <p className="mt-2 text-xs leading-relaxed text-white/90 drop-shadow-sm">
+                  <p className="mt-2 text-xs leading-relaxed text-white/95 drop-shadow-sm">
                     {t(
                       "ขับเคลื่อนคลังทักษะตามความต้องการจริงในสาขา",
                       "Community-driven skill expansion."
@@ -1210,8 +1222,8 @@ export default function HomeClient({
                 <div
                   className={`w-full rounded-[1.5rem] border p-5 shadow-2xl backdrop-blur-xl sm:p-6 ${
                     isWhitePurple
-                      ? "border-[var(--border-strong)] bg-white/92 text-[var(--text-primary)]"
-                      : "border-white/15 bg-[#100a1f]/78 text-[#ffffff]"
+                      ? "border-[var(--border-strong)] bg-white/95 text-[var(--text-primary)]"
+                      : "border-white/15 bg-[#100e1a]/86 text-[#ffffff]"
                   }`}
                 >
                   <div
@@ -1226,7 +1238,7 @@ export default function HomeClient({
                         className={`text-[10px] font-semibold tracking-[0.16em] uppercase ${
                           isWhitePurple
                             ? "text-[var(--gold-eyebrow)]"
-                            : "text-[#ead6b7]"
+                            : "text-[#facc15]"
                         }`}
                       >
                         {t("คำขอทักษะที่กำลังรอโหวต", "PENDING SKILL VOTES")}
@@ -1244,8 +1256,8 @@ export default function HomeClient({
                     <span
                       className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                         isWhitePurple
-                          ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[#5b21b6]"
-                          : "border-[#d8ba8e]/45 bg-[#d8ba8e]/15 text-[#f5e7cf]"
+                          ? "border-[#5b21b6]/25 bg-[#f5f0ff] text-[#5b21b6]"
+                          : "border-[#facc15]/40 bg-[#facc15]/15 text-[#fde047]"
                       }`}
                     >
                       {stats.pendingSkillRequestsCount}{" "}
@@ -1284,7 +1296,7 @@ export default function HomeClient({
                             className={`rounded-xl border px-3.5 py-2.5 transition-colors ${
                               isWhitePurple
                                 ? "border-[var(--border-subtle)] bg-[var(--bg-subtle)]/90 hover:border-[var(--border-strong)]"
-                                : "border-white/10 bg-white/[0.05] hover:border-[#d8ba8e]/40"
+                                : "border-white/10 bg-white/[0.05] hover:border-[#facc15]/45"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -1319,8 +1331,8 @@ export default function HomeClient({
                                       ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
                                       : "bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-300/40"
                                     : isWhitePurple
-                                    ? "bg-[#f6ecdb] text-[#7c5620] ring-1 ring-[#d8ba8e]/65"
-                                    : "bg-[#d8ba8e]/20 text-[#f5e7cf] ring-1 ring-[#d8ba8e]/40"
+                                    ? "bg-[#fef9c3] text-[#140f24] ring-1 ring-[#eab308]/65"
+                                    : "bg-[#facc15]/18 text-[#fde047] ring-1 ring-[#facc15]/40"
                                 }`}
                               >
                                 {req.requestCount}/
@@ -1340,8 +1352,8 @@ export default function HomeClient({
                                   ready
                                     ? "bg-emerald-500"
                                     : isWhitePurple
-                                    ? "bg-gradient-to-r from-[#6d28d9] to-[#b89460]"
-                                    : "bg-gradient-to-r from-[#d8ba8e] to-[#ead6b7]"
+                                    ? "bg-gradient-to-r from-[#5b21b6] to-[#eab308]"
+                                    : "bg-gradient-to-r from-[#f5c531] to-[#facc15]"
                                 }`}
                                 style={{ width: `${pct}%` }}
                               />
@@ -1413,12 +1425,12 @@ export default function HomeClient({
                   style={{
                     backgroundImage: `linear-gradient(to right, ${
                       isWhitePurple
-                        ? "rgba(109,40,217,0.06)"
-                        : "rgba(234,214,183,0.05)"
+                        ? "rgba(91,33,182,0.06)"
+                        : "rgba(250,204,21,0.055)"
                     } 1px, transparent 1px), linear-gradient(to bottom, ${
                       isWhitePurple
-                        ? "rgba(109,40,217,0.06)"
-                        : "rgba(234,214,183,0.05)"
+                        ? "rgba(91,33,182,0.06)"
+                        : "rgba(250,204,21,0.055)"
                     } 1px, transparent 1px)`,
                     backgroundSize: "44px 44px",
                   }}
@@ -1426,23 +1438,19 @@ export default function HomeClient({
                 {/* Large Subtle Architectural Venue Emblem */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-6 top-6 opacity-[0.12]"
+                  className="pointer-events-none absolute right-6 top-6 opacity-[0.14]"
                 >
                   <activeSpot.icon
                     className={`h-28 w-28 ${
-                      isWhitePurple ? "text-[#5b21b6]" : "text-[#ead6b7]"
+                      isWhitePurple ? "text-[#5b21b6]" : "text-[#facc15]"
                     }`}
                   />
                 </div>
 
                 {/* Top-Left Crisp White Pill */}
                 <div className="relative z-10 flex items-center justify-between p-5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#1a1228] uppercase shadow-sm">
-                    <MapPin
-                      className={`h-3 w-3 ${
-                        isWhitePurple ? "text-[#6d28d9]" : "text-[#8c6732]"
-                      }`}
-                    />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-[#140f24] uppercase shadow-sm">
+                    <MapPin className="h-3 w-3 text-[#5b21b6]" />
                     <span>
                       {t(activeSpot.modeTagTh, activeSpot.modeTagEn)}
                     </span>
@@ -1453,7 +1461,7 @@ export default function HomeClient({
                 <div
                   className={`relative z-10 ${
                     isWhitePurple
-                      ? "m-3 rounded-[1.5rem] border border-[var(--border-strong)] bg-white/94 p-5 text-[var(--text-primary)] shadow-lg backdrop-blur-md"
+                      ? "m-3 rounded-[1.5rem] border border-[var(--border-strong)] bg-white/95 p-5 text-[var(--text-primary)] shadow-lg backdrop-blur-md"
                       : "p-6 text-[#ffffff]"
                   }`}
                 >
@@ -1461,7 +1469,7 @@ export default function HomeClient({
                     className={`text-[11px] font-semibold tracking-[0.12em] uppercase ${
                       isWhitePurple
                         ? "text-[var(--gold-eyebrow)]"
-                        : "text-[#ead6b7]"
+                        : "text-[#facc15]"
                     }`}
                   >
                     {t(activeSpot.hoursTh, activeSpot.hoursEn)}
@@ -1714,15 +1722,15 @@ export default function HomeClient({
               const headerGradient =
                 idx % 3 === 0
                   ? isWhitePurple
-                    ? "radial-gradient(circle at 82% 22%, rgba(216,186,142,0.34) 0%, transparent 55%), linear-gradient(135deg, #4c1d95 0%, #6d28d9 56%, #8b5cf6 100%)"
-                    : "radial-gradient(circle at 82% 22%, rgba(216,186,142,0.24) 0%, transparent 55%), linear-gradient(135deg, #1b0f38 0%, #2b1557 56%, #130b24 100%)"
+                    ? "radial-gradient(circle at 84% 20%, rgba(250,204,21,0.42) 0%, transparent 52%), linear-gradient(135deg, #3b0764 0%, #5b21b6 55%, #7c3aed 100%)"
+                    : "radial-gradient(circle at 84% 20%, rgba(250,204,21,0.26) 0%, transparent 52%), linear-gradient(135deg, #0b0a14 0%, #24124a 56%, #110e1e 100%)"
                   : idx % 3 === 1
                   ? isWhitePurple
-                    ? "radial-gradient(circle at 20% 24%, rgba(167,139,250,0.42) 0%, transparent 55%), linear-gradient(135deg, #3b1775 0%, #5b21b6 54%, #7c3aed 100%)"
-                    : "radial-gradient(circle at 20% 24%, rgba(99,102,241,0.32) 0%, transparent 55%), linear-gradient(135deg, #121032 0%, #24144b 54%, #0f0a1f 100%)"
+                    ? "radial-gradient(circle at 18% 22%, rgba(56,189,248,0.34) 0%, transparent 52%), radial-gradient(circle at 85% 80%, rgba(250,204,21,0.28) 0%, transparent 50%), linear-gradient(135deg, #1e1b4b 0%, #4c1d95 54%, #6d28d9 100%)"
+                    : "radial-gradient(circle at 18% 22%, rgba(56,189,248,0.28) 0%, transparent 52%), linear-gradient(135deg, #090c18 0%, #1b133d 54%, #0b0a14 100%)"
                   : isWhitePurple
-                  ? "radial-gradient(circle at 75% 75%, rgba(52,211,153,0.25) 0%, transparent 55%), linear-gradient(135deg, #311564 0%, #5b21b6 55%, #6d28d9 100%)"
-                  : "radial-gradient(circle at 75% 75%, rgba(52,211,153,0.22) 0%, transparent 55%), linear-gradient(135deg, #11162c 0%, #221346 55%, #120b24 100%)";
+                  ? "radial-gradient(circle at 78% 76%, rgba(52,211,153,0.30) 0%, transparent 52%), radial-gradient(circle at 18% 20%, rgba(250,204,21,0.26) 0%, transparent 48%), linear-gradient(135deg, #1e1338 0%, #5b21b6 55%, #6d28d9 100%)"
+                  : "radial-gradient(circle at 78% 76%, rgba(52,211,153,0.24) 0%, transparent 52%), linear-gradient(135deg, #091219 0%, #1d123b 55%, #0b0a14 100%)";
 
               return (
                 <article
@@ -1749,7 +1757,7 @@ export default function HomeClient({
 
                       {/* Top-Left Uppercase White Trust-Tier Pill */}
                       <div className="absolute left-4 top-4 z-10">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1 text-[10px] font-bold tracking-[0.13em] text-[#1a1228] uppercase shadow-md">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffffff] px-3 py-1 text-[10px] font-bold tracking-[0.13em] text-[#140f24] uppercase shadow-md">
                           {trustLabel === "PEER-PROVEN" ? (
                             <ShieldCheck className="h-3 w-3 text-emerald-700" />
                           ) : trustLabel === "QUIZ-VERIFIED" ? (
@@ -1766,13 +1774,13 @@ export default function HomeClient({
                         <span
                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md ${
                             isWhitePurple
-                              ? "border-white/75 bg-white/92 text-[#4c1d95] shadow-sm"
-                              : "border-[#d8ba8e]/45 bg-[#120c22]/80 text-[#f5e7cf]"
+                              ? "border-[#facc15]/80 bg-white/95 text-[#140f24] shadow-sm"
+                              : "border-[#facc15]/45 bg-[#0b0a12]/85 text-[#fde047]"
                           }`}
                         >
                           <Sparkles
                             className={`h-3 w-3 ${
-                              isWhitePurple ? "text-[#9a743f]" : "text-[#ead6b7]"
+                              isWhitePurple ? "text-[#ca8a04]" : "text-[#facc15]"
                             }`}
                           />
                           <span>
@@ -1789,8 +1797,8 @@ export default function HomeClient({
                         <div
                           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border text-base font-bold shadow-lg backdrop-blur-md ${
                             isWhitePurple
-                              ? "border-[#d8ba8e]/75 bg-white/95 text-[#4c1d95]"
-                              : "border-[#d8ba8e]/50 bg-[#140d29]/85 text-[#f5e7cf]"
+                              ? "border-[#facc15]/80 bg-white/95 text-[#5b21b6]"
+                              : "border-[#facc15]/50 bg-[#0e0c18]/90 text-[#facc15]"
                           }`}
                         >
                           {getInitial(mentor.displayName)}
@@ -1798,8 +1806,8 @@ export default function HomeClient({
                         <span
                           className={`truncate rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-sm ${
                             isWhitePurple
-                              ? "border-white/75 bg-white/92 text-[#1e1338] shadow-sm"
-                              : "border-white/15 bg-[#0e091c]/70 text-white/85"
+                              ? "border-white/80 bg-white/95 text-[#140f24] shadow-sm"
+                              : "border-white/15 bg-[#0a0912]/80 text-white/90"
                           }`}
                         >
                           {mentor.slots.length}{" "}
@@ -1840,7 +1848,7 @@ export default function HomeClient({
                             {t("เรตติ้ง", "Rating")}
                           </p>
                           <p className="mt-1 inline-flex items-center justify-center gap-1 text-sm font-semibold text-[var(--text-primary)]">
-                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            <Star className="h-3.5 w-3.5 fill-[#eab308] text-[#eab308]" />
                             <span>{mentor.avgRating.toFixed(1)}</span>
                           </p>
                         </div>
@@ -1979,8 +1987,8 @@ export default function HomeClient({
             className="pointer-events-none absolute inset-0"
             style={{
               background: isWhitePurple
-                ? "radial-gradient(ellipse 75% 60% at 22% 24%, rgba(124,58,237,0.20) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 80% 30%, rgba(216,186,142,0.28) 0%, transparent 58%), linear-gradient(160deg, #ede6fe 0%, #f6f2ff 52%, #faf8ff 100%)"
-                : "radial-gradient(ellipse 75% 60% at 22% 24%, rgba(124,58,237,0.34) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 80% 30%, rgba(216,186,142,0.20) 0%, transparent 58%), linear-gradient(160deg, #160c30 0%, #100922 52%, #090612 100%)",
+                ? "radial-gradient(ellipse 75% 60% at 22% 24%, rgba(109,40,217,0.16) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 80% 30%, rgba(250,204,21,0.24) 0%, transparent 58%), linear-gradient(160deg, #ffffff 0%, #fcfbff 52%, #f4eeff 100%)"
+                : "radial-gradient(ellipse 75% 60% at 22% 24%, rgba(124,58,237,0.32) 0%, transparent 60%), radial-gradient(ellipse 70% 55% at 80% 30%, rgba(250,204,21,0.18) 0%, transparent 58%), linear-gradient(160deg, #08080c 0%, #120f20 52%, #0b0a12 100%)",
             }}
           />
           <div
@@ -1989,12 +1997,12 @@ export default function HomeClient({
             style={{
               backgroundImage: `linear-gradient(to right, ${
                 isWhitePurple
-                  ? "rgba(109,40,217,0.08)"
-                  : "rgba(234,214,183,0.07)"
+                  ? "rgba(91,33,182,0.075)"
+                  : "rgba(250,204,21,0.065)"
               } 1px, transparent 1px), linear-gradient(to bottom, ${
                 isWhitePurple
-                  ? "rgba(109,40,217,0.08)"
-                  : "rgba(234,214,183,0.07)"
+                  ? "rgba(91,33,182,0.075)"
+                  : "rgba(250,204,21,0.065)"
               } 1px, transparent 1px)`,
               backgroundSize: "52px 52px",
             }}
@@ -2020,8 +2028,10 @@ export default function HomeClient({
                   <span
                     className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xl transition-all ${
                       active
-                        ? "bg-gradient-to-br from-[#d8ba8e] to-[#ead6b7] text-[#1a1228] ring-4 ring-[#d8ba8e]/45"
-                        : "bg-[#ffffff] text-[#1a1228] ring-4 ring-white/35 hover:ring-[#ead6b7]/60"
+                        ? "bg-gradient-to-br from-[#facc15] to-[#eab308] text-[#140f24] ring-4 ring-[#facc15]/45"
+                        : isWhitePurple
+                        ? "bg-[#ffffff] text-[#140f24] ring-4 ring-[#5b21b6]/20 hover:ring-[#facc15]/70"
+                        : "bg-[#ffffff] text-[#140f24] ring-4 ring-white/30 hover:ring-[#facc15]/70"
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -2030,11 +2040,11 @@ export default function HomeClient({
                     className={`mt-2 block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-[0.12em] uppercase backdrop-blur-md transition-all ${
                       active
                         ? isWhitePurple
-                          ? "bg-[#5b21b6] text-white shadow-md ring-1 ring-white/60"
-                          : "bg-[#120c22]/90 text-[#ead6b7] ring-1 ring-[#d8ba8e]/50"
+                          ? "bg-[#5b21b6] text-white shadow-md ring-1 ring-[#facc15]/70"
+                          : "bg-[#0b0a12]/95 text-[#facc15] ring-1 ring-[#facc15]/55"
                         : isWhitePurple
-                        ? "bg-white/92 text-[#1e1338] shadow-sm ring-1 ring-[#c9b5f5]/70"
-                        : "bg-[#120c22]/70 text-white/90"
+                        ? "bg-white/95 text-[#140f24] shadow-sm ring-1 ring-[#5b21b6]/25"
+                        : "bg-[#0c0b14]/80 text-white/90 ring-1 ring-white/15"
                     }`}
                   >
                     {spot.step} • {t(spot.badgeTh, spot.badgeEn)}
@@ -2049,8 +2059,8 @@ export default function HomeClient({
             <div
               className={`pointer-events-auto rounded-[1.5rem] border p-6 shadow-2xl backdrop-blur-xl ${
                 isWhitePurple
-                  ? "border-[var(--border-strong)] bg-white/95 text-[var(--text-primary)]"
-                  : "border-white/15 bg-[#0f0a1f]/88 text-[#ffffff]"
+                  ? "border-[var(--border-strong)] bg-white/96 text-[var(--text-primary)]"
+                  : "border-white/15 bg-[#0e0d18]/92 text-[#ffffff]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -2058,7 +2068,7 @@ export default function HomeClient({
                   className={`inline-flex items-center gap-2 text-[10px] font-bold tracking-[0.16em] uppercase ${
                     isWhitePurple
                       ? "text-[var(--gold-eyebrow)]"
-                      : "text-[#ead6b7]"
+                      : "text-[#facc15]"
                   }`}
                 >
                   <activeHotspot.icon className="h-3.5 w-3.5" />
@@ -2070,8 +2080,8 @@ export default function HomeClient({
                 <span
                   className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
                     isWhitePurple
-                      ? "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[#5b21b6]"
-                      : "border-[#d8ba8e]/40 bg-[#d8ba8e]/15 text-[#f5e7cf]"
+                      ? "border-[#5b21b6]/25 bg-[#f5f0ff] text-[#5b21b6]"
+                      : "border-[#facc15]/40 bg-[#facc15]/15 text-[#fde047]"
                   }`}
                 >
                   {t(activeHotspot.metricTh, activeHotspot.metricEn)}
@@ -2112,10 +2122,10 @@ export default function HomeClient({
                       className={`h-2 rounded-full transition-all ${
                         dot.id === activeHotspot.id
                           ? isWhitePurple
-                            ? "w-6 bg-[#6d28d9]"
-                            : "w-6 bg-[#ead6b7]"
+                            ? "w-6 bg-[#5b21b6]"
+                            : "w-6 bg-[#facc15]"
                           : isWhitePurple
-                          ? "w-2 bg-[var(--border-strong)] hover:bg-[#7c3aed]"
+                          ? "w-2 bg-[var(--border-strong)] hover:bg-[#6d28d9]"
                           : "w-2 bg-white/30 hover:bg-white/60"
                       }`}
                     />
@@ -2126,8 +2136,8 @@ export default function HomeClient({
                   href={activeHotspot.href}
                   className={`group inline-flex items-center gap-2.5 text-xs font-semibold ${
                     isWhitePurple
-                      ? "text-[#5b21b6] hover:text-[#4c1d95]"
-                      : "text-[#f5e7cf] hover:text-white"
+                      ? "text-[#5b21b6] hover:text-[#140f24]"
+                      : "text-[#facc15] hover:text-white"
                   }`}
                 >
                   <span>{t(activeHotspot.ctaTh, activeHotspot.ctaEn)}</span>
@@ -2217,7 +2227,9 @@ export default function HomeClient({
                     <span
                       className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-[0.1em] uppercase ${
                         tag.isCore
-                          ? "border-[#d8ba8e]/55 bg-[#d8ba8e]/15 text-[var(--text-primary)]"
+                          ? isWhitePurple
+                            ? "border-[#eab308]/65 bg-[#fef9c3] text-[#140f24]"
+                            : "border-[#facc15]/45 bg-[#facc15]/15 text-[#fde047]"
                           : "border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
                       }`}
                     >
@@ -2429,7 +2441,13 @@ export default function HomeClient({
           <div className="rmutp-card-3d flex flex-col justify-between rounded-[1.5rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
             <div>
               <div className="flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#d8ba8e]/45 bg-[#d8ba8e]/15 text-[#b89460]">
+                <span
+                  className={`flex h-10 w-10 items-center justify-center rounded-2xl border ${
+                    isWhitePurple
+                      ? "border-[#eab308]/55 bg-[#fef9c3] text-[#854d0e]"
+                      : "border-[#facc15]/40 bg-[#facc15]/15 text-[#facc15]"
+                  }`}
+                >
                   <Award className="h-5 w-5" />
                 </span>
                 <span className="text-[10px] font-bold tracking-[0.14em] text-[var(--text-muted)] uppercase">
@@ -2507,8 +2525,8 @@ export default function HomeClient({
           className="pointer-events-none absolute inset-0"
           style={{
             background: isWhitePurple
-              ? "radial-gradient(ellipse 75% 70% at 85% 20%, rgba(216,186,142,0.28) 0%, transparent 58%), radial-gradient(ellipse 70% 65% at 15% 80%, rgba(124,58,237,0.16) 0%, transparent 60%), linear-gradient(135deg, #faf8ff 0%, #f1eaff 52%, #f8f4ff 100%)"
-              : "radial-gradient(ellipse 75% 70% at 85% 20%, rgba(216,186,142,0.20) 0%, transparent 58%), radial-gradient(ellipse 70% 65% at 15% 80%, rgba(124,58,237,0.34) 0%, transparent 60%), linear-gradient(135deg, #0b0618 0%, #190e36 52%, #0c0719 100%)",
+              ? "radial-gradient(ellipse 75% 70% at 85% 20%, rgba(250,204,21,0.26) 0%, transparent 56%), radial-gradient(ellipse 70% 65% at 15% 80%, rgba(109,40,217,0.15) 0%, transparent 58%), linear-gradient(135deg, #ffffff 0%, #fcfbff 52%, #f5f0ff 100%)"
+              : "radial-gradient(ellipse 75% 70% at 85% 20%, rgba(250,204,21,0.18) 0%, transparent 56%), radial-gradient(ellipse 70% 65% at 15% 80%, rgba(124,58,237,0.34) 0%, transparent 58%), linear-gradient(135deg, #08080c 0%, #140f24 52%, #0b0914 100%)",
           }}
         />
         <div
@@ -2517,19 +2535,21 @@ export default function HomeClient({
           style={{
             backgroundImage: `linear-gradient(to right, ${
               isWhitePurple
-                ? "rgba(109,40,217,0.05)"
-                : "rgba(234,214,183,0.05)"
+                ? "rgba(91,33,182,0.055)"
+                : "rgba(250,204,21,0.055)"
             } 1px, transparent 1px), linear-gradient(to bottom, ${
               isWhitePurple
-                ? "rgba(109,40,217,0.05)"
-                : "rgba(234,214,183,0.05)"
+                ? "rgba(91,33,182,0.055)"
+                : "rgba(250,204,21,0.055)"
             } 1px, transparent 1px)`,
             backgroundSize: "60px 60px",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d8ba8e]/65 to-transparent"
+          className={`pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent ${
+            isWhitePurple ? "via-[#eab308]/60" : "via-[#facc15]/55"
+          }`}
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
@@ -2540,7 +2560,7 @@ export default function HomeClient({
                 className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${
                   isWhitePurple
                     ? "text-[var(--gold-eyebrow)]"
-                    : "text-[#ead6b7]"
+                    : "text-[#facc15]"
                 }`}
               >
                 <GraduationCap className="h-3.5 w-3.5" />
@@ -2553,19 +2573,19 @@ export default function HomeClient({
               </div>
               <h2
                 className={`mt-4 text-3xl leading-[1.15] tracking-tight sm:text-5xl ${
-                  isWhitePurple ? "text-[var(--text-primary)]" : "text-[#ffffff]"
+                  isWhitePurple ? "text-[#140f24]" : "text-[#ffffff]"
                 }`}
               >
                 <span
                   className={`block font-light ${
-                    isWhitePurple ? "text-[var(--text-primary)]" : "text-white/95"
+                    isWhitePurple ? "text-[#140f24]" : "text-white/95"
                   }`}
                 >
                   {t("พร้อมแลกเปลี่ยน", "Ready to exchange")}
                 </span>
                 <span
                   className={`mt-1 block font-semibold ${
-                    isWhitePurple ? "text-[#5b21b6]" : "text-[#ffffff]"
+                    isWhitePurple ? "text-[#5b21b6]" : "text-[#fde047]"
                   }`}
                 >
                   {t("ความรู้หรือยัง?", "skills with RMUTP peers?")}
@@ -2608,8 +2628,8 @@ export default function HomeClient({
                   href={isLoggedIn ? "/quiz" : "/match"}
                   className={`inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-xs font-semibold tracking-[0.08em] uppercase backdrop-blur-md transition-colors ${
                     isWhitePurple
-                      ? "border-[var(--border-strong)] bg-white/90 text-[#4c1d95] shadow-sm hover:border-[#6d28d9] hover:bg-white"
-                      : "border-white/30 bg-[#120c22]/55 text-[#ffffff] hover:border-[#ead6b7] hover:bg-[#120c22]/80"
+                      ? "border-[#5b21b6]/30 bg-white/95 text-[#140f24] shadow-sm hover:border-[#5b21b6] hover:text-[#5b21b6]"
+                      : "border-white/30 bg-[#0d0c16]/75 text-[#ffffff] hover:border-[#facc15] hover:text-[#fde047]"
                   }`}
                 >
                   <span>
