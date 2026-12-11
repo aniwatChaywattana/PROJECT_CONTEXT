@@ -676,6 +676,16 @@ body {
   }
 }
 
+@keyframes navGradientFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
 /* Subtle global tactile smoothness for interactive buttons */
 :where(button:not(:disabled)) {
   transition-property: transform, box-shadow, background-color, border-color,
@@ -1037,6 +1047,12 @@ body {
   .rmutp-band-alt {
     background-color: var(--band-alt-bg);
   }
+
+  /* Smooth flowing multi-stop gradient bar for active Navbar link underlines */
+  .rmutp-nav-underline-flow {
+    background-size: 200% 100%;
+    animation: navGradientFlow 4.2s ease-in-out infinite;
+  }
 }
 
 /* Keep transparent inputs/selects inside pill search bars seamless in both themes
@@ -1073,7 +1089,8 @@ body {
   .rmutp-float-delayed,
   .rmutp-banner-pop,
   .rmutp-fade-up,
-  .rmutp-pulse-glow {
+  .rmutp-pulse-glow,
+  .rmutp-nav-underline-flow {
     animation: none !important;
   }
 

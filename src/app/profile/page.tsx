@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
+import { formatLocalizedName, splitBilingualName } from "@/lib/i18n";
 import {
   AVAILABILITY_SLOTS,
   SESSION_DURATION_OPTIONS,
@@ -107,6 +108,8 @@ interface UserProfileDto {
   emailVerified: boolean;
   verificationCode: string | null;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   studentCode: string | null;
   major: string;
   yearLevel: number;
@@ -144,7 +147,8 @@ export default function ProfilePage() {
   const [categories, setCategories] = useState<SkillCategoryDto[]>([]);
 
   // Form states
-  const [displayName, setDisplayName] = useState("");
+  const [displayNameTh, setDisplayNameTh] = useState("");
+  const [displayNameEn, setDisplayNameEn] = useState("");
   const [studentCode, setStudentCode] = useState("");
   const [major, setMajor] = useState("Computer Science");
   const [yearLevel, setYearLevel] = useState(2);
@@ -169,7 +173,9 @@ export default function ProfilePage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const hydrateFormFromUser = useCallback((u: UserProfileDto) => {
-    setDisplayName(u.displayName);
+    const split = splitBilingualName(u.displayName);
+    setDisplayNameTh((u.displayNameTh ?? "").trim() || split.nameTh);
+    setDisplayNameEn((u.displayNameEn ?? "").trim() || split.nameEn);
     setStudentCode(u.studentCode ?? "");
     setMajor(u.major);
     setYearLevel(u.yearLevel);
@@ -380,6 +386,18 @@ export default function ProfilePage() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedTh = displayNameTh.trim();
+    const trimmedEn = displayNameEn.trim();
+    if (!trimmedTh && !trimmedEn) {
+      setError(
+        t(
+          "กรุณากรอกชื่อ-นามสกุลอย่างน้อย 1 ภาษา (ภาษาไทยหรือภาษาอังกฤษ)",
+          "Please enter your Thai or English full name."
+        )
+      );
+      return;
+    }
+
     setSaving(true);
     setError(null);
     setSuccessMessage(null);
@@ -401,7 +419,8 @@ export default function ProfilePage() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          displayName,
+          displayNameTh: trimmedTh,
+          displayNameEn: trimmedEn,
           studentCode: studentCode.trim() || null,
           major,
           yearLevel: Number(yearLevel),
@@ -710,7 +729,7 @@ export default function ProfilePage() {
                         isWhitePurple ? "text-[#5B21B6]" : "text-[#FDE047]"
                       }`}
                     >
-                      {user.displayName}
+                      {formatLocalizedName(lang, user)}
                     </span>
                   </h1>
                 </div>
@@ -968,24 +987,55 @@ export default function ProfilePage() {
           </div>
           <div className="rmutp-hairline my-4" />
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="prof-displayName"
+                htmlFor="prof-displayNameTh"
                 className="block text-xs font-semibold text-[var(--text-secondary)]"
               >
-                {t("ชื่อที่แสดง *", "Display Name *")}
+                {t("ชื่อ-นามสกุล (ภาษาไทย)", "Thai Full Name")}
               </label>
               <input
-                id="prof-displayName"
+                id="prof-displayNameTh"
                 type="text"
-                required
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
+                value={displayNameTh}
+                onChange={(e) => setDisplayNameTh(e.target.value)}
+                placeholder="สมชาย ใจดี"
                 className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
               />
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                {t(
+                  "แสดงเมื่อใช้งานเว็บไซต์ในโหมดภาษาไทย (TH)",
+                  "Displayed when Thai (TH) language mode is active"
+                )}
+              </p>
             </div>
 
+            <div>
+              <label
+                htmlFor="prof-displayNameEn"
+                className="block text-xs font-semibold text-[var(--text-secondary)]"
+              >
+                {t("ชื่อ-นามสกุล (ภาษาอังกฤษ)", "English Full Name")}
+              </label>
+              <input
+                id="prof-displayNameEn"
+                type="text"
+                value={displayNameEn}
+                onChange={(e) => setDisplayNameEn(e.target.value)}
+                placeholder="Somchai Jaidee"
+                className="mt-1.5 w-full rounded-xl border px-3 py-2 text-sm"
+              />
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                {t(
+                  "แสดงเมื่อใช้งานเว็บไซต์ในโหมดภาษาอังกฤษ (EN)",
+                  "Displayed when English (EN) language mode is active"
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label
                 htmlFor="prof-studentCode"
@@ -1439,9 +1489,7 @@ export default function ProfilePage() {
             {categories.map((cat) => (
               <div key={cat.id} className="space-y-2">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  {lang === "en"
-                    ? cat.name
-                    : `${cat.nameTh ?? cat.name} • ${cat.name}`}
+                  {lang === "th" && cat.nameTh ? cat.nameTh : cat.name}
                 </h3>
                 <div className="grid gap-3 md:grid-cols-2">
                   {cat.skills.map((skill) => {
@@ -1491,7 +1539,9 @@ export default function ProfilePage() {
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-sm font-bold text-[var(--text-primary)]">
-                                  {skill.name}
+                                  {lang === "th" && skill.nameTh
+                                    ? skill.nameTh
+                                    : skill.name}
                                 </span>
                                 {!skill.isCore && (
                                   <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
@@ -1499,11 +1549,6 @@ export default function ProfilePage() {
                                   </span>
                                 )}
                               </div>
-                              {skill.nameTh && (
-                                <div className="text-xs text-[var(--text-secondary)]">
-                                  {skill.nameTh}
-                                </div>
-                              )}
                             </div>
                           </label>
 
@@ -1712,7 +1757,9 @@ export default function ProfilePage() {
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-xs font-bold text-[var(--text-primary)]">
-                            {skill.name}
+                            {lang === "th" && skill.nameTh
+                              ? skill.nameTh
+                              : skill.name}
                           </span>
                           {!skill.isCore && (
                             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
@@ -1720,11 +1767,6 @@ export default function ProfilePage() {
                             </span>
                           )}
                         </div>
-                        {skill.nameTh && (
-                          <div className="text-[11px] text-[var(--text-secondary)]">
-                            {skill.nameTh}
-                          </div>
-                        )}
                       </div>
                     </label>
 
@@ -1937,7 +1979,9 @@ export default function ProfilePage() {
               >
                 <div>
                   <span className="font-semibold text-[var(--text-primary)]">
-                    {attempt.skillTag.name}
+                    {lang === "th" && attempt.skillTag.nameTh
+                      ? attempt.skillTag.nameTh
+                      : attempt.skillTag.name}
                   </span>{" "}
                   <span className="text-[var(--text-muted)]">
                     (

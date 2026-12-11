@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
-import type { AppLanguage } from "@/lib/i18n";
+import { formatLocalizedName, type AppLanguage } from "@/lib/i18n";
 import { detectsHomeworkForHireText } from "@/lib/rules";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
@@ -43,6 +43,8 @@ interface CommentItem {
   author: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
     major: string;
     yearLevel: number;
     avgRating: number;
@@ -62,6 +64,8 @@ interface PostDetail {
   author: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
     major: string;
     yearLevel: number;
     avgRating: number;
@@ -78,6 +82,8 @@ interface PostDetail {
 interface CurrentUserSummary {
   id: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   role: "STUDENT" | "ADMIN";
 }
 
@@ -479,10 +485,8 @@ export default function QnAThreadDetailPage() {
                   }`}
                 >
                   {lang === "th" && post.skillTag.nameTh
-                    ? `${post.skillTag.nameTh} (${post.skillTag.name})`
-                    : `${post.skillTag.name}${
-                        post.skillTag.nameTh ? ` (${post.skillTag.nameTh})` : ""
-                      }`}
+                    ? post.skillTag.nameTh
+                    : post.skillTag.name}
                 </span>
                 {post.isResolved ? (
                   <span
@@ -582,7 +586,7 @@ export default function QnAThreadDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold text-[var(--text-primary)]">
-                {post.author.displayName}
+                {formatLocalizedName(lang, post.author)}
               </span>
               <span>·</span>
               <span>
@@ -668,7 +672,7 @@ export default function QnAThreadDetailPage() {
                     <div className="flex flex-wrap items-start justify-between gap-2.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-sm font-bold text-[var(--text-primary)]">
-                          {comment.author.displayName}
+                          {formatLocalizedName(lang, comment.author)}
                         </span>
                         <span className="text-xs text-[var(--text-muted)]">
                           {comment.author.major} ({t("ชั้นปีที่", "Year")}{" "}
@@ -838,7 +842,7 @@ export default function QnAThreadDetailPage() {
                 <span className="text-xs text-[var(--text-muted)]">
                   {t("กำลังตอบในชื่อ", "Replying as")}{" "}
                   <strong className="text-[var(--text-primary)]">
-                    {currentUser.displayName}
+                    {formatLocalizedName(lang, currentUser)}
                   </strong>
                 </span>
                 <button

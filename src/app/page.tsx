@@ -105,6 +105,8 @@ export default async function HomePage() {
       select: {
         id: true,
         displayName: true,
+        displayNameTh: true,
+        displayNameEn: true,
         major: true,
         yearLevel: true,
         bio: true,
@@ -244,6 +246,8 @@ export default async function HomePage() {
     return {
       id: mentor.id,
       displayName: mentor.displayName,
+      displayNameTh: mentor.displayNameTh,
+      displayNameEn: mentor.displayNameEn,
       major: mentor.major,
       yearLevel: mentor.yearLevel,
       bio: mentor.bio,

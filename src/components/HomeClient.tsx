@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
+import { formatLocalizedName } from "@/lib/i18n";
 import { HERO_BG_SLIDES, HERO_SLIDE_INTERVAL_MS } from "@/lib/hero-slides";
 import {
   QUIZ_COOLDOWN_HOURS,
@@ -91,6 +92,8 @@ export interface HomeMentorSkillItem {
 export interface HomeTopMentorItem {
   id: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   major: string;
   yearLevel: number;
   bio: string;
@@ -371,11 +374,7 @@ export default function HomeClient({
 
   const handleSelectFuzzyMatch = (match: FuzzySkillMatch) => {
     setSelectedSkillSlug(match.slug);
-    setSkillQuery(
-      lang === "th" && match.nameTh
-        ? `${match.name} (${match.nameTh})`
-        : match.name
-    );
+    setSkillQuery(lang === "th" && match.nameTh ? match.nameTh : match.name);
     setIsFuzzyOpen(false);
     setHighlightedIndex(0);
   };
@@ -827,7 +826,9 @@ export default function HomeClient({
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2">
                                     <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                                      {match.name}
+                                      {lang === "th" && match.nameTh
+                                        ? match.nameTh
+                                        : match.name}
                                     </span>
                                     <span
                                       className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase ${
@@ -840,7 +841,6 @@ export default function HomeClient({
                                     </span>
                                   </div>
                                   <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
-                                    {match.nameTh ? `${match.nameTh} • ` : ""}
                                     {t("คำที่ตรง:", "Matched:")}{" "}
                                     <span className="font-medium text-[var(--text-secondary)]">
                                       {match.matchedTerm}
@@ -1308,7 +1308,9 @@ export default function HomeClient({
                                       : "text-white"
                                   }`}
                                 >
-                                  {req.displayName}
+                                  {lang === "th" && req.nameTh
+                                    ? req.nameTh
+                                    : req.displayName}
                                 </p>
                                 <p
                                   className={`truncate text-[11px] ${
@@ -1319,9 +1321,7 @@ export default function HomeClient({
                                 >
                                   {lang === "en"
                                     ? req.categoryName
-                                    : req.nameTh ||
-                                      req.categoryNameTh ||
-                                      req.categoryName}
+                                    : req.categoryNameTh || req.categoryName}
                                 </p>
                               </div>
                               <span
@@ -1716,6 +1716,7 @@ export default function HomeClient({
         ) : (
           <div className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0">
             {topMentors.map((mentor, idx) => {
+              const mentorName = formatLocalizedName(lang, mentor);
               const primarySkill = mentor.skills[0] ?? null;
               const trustLabel = getTrustPillShortLabel(mentor.primaryTrustTier);
               const extraSkillCount = Math.max(0, mentor.skills.length - 1);
@@ -1801,7 +1802,7 @@ export default function HomeClient({
                               : "border-[#facc15]/50 bg-[#0e0c18]/90 text-[#facc15]"
                           }`}
                         >
-                          {getInitial(mentor.displayName)}
+                          {getInitial(mentorName)}
                         </div>
                         <span
                           className={`truncate rounded-full border px-3 py-1 text-[11px] font-medium backdrop-blur-sm ${
@@ -1829,7 +1830,7 @@ export default function HomeClient({
 
                       {/* Mentor Name & Bio */}
                       <h3 className="mt-1 truncate text-lg font-semibold text-[var(--text-primary)]">
-                        {mentor.displayName}
+                        {mentorName}
                       </h3>
                       <p className="mt-1 line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-[var(--text-secondary)]">
                         {mentor.bio ||
@@ -1885,8 +1886,9 @@ export default function HomeClient({
                           className="truncate text-sm font-semibold text-[var(--text-primary)]"
                           title={
                             primarySkill
-                              ? primarySkill.skillNameTh ||
-                                primarySkill.skillName
+                              ? lang === "th" && primarySkill.skillNameTh
+                                ? primarySkill.skillNameTh
+                                : primarySkill.skillName
                               : undefined
                           }
                         >
@@ -1911,8 +1913,8 @@ export default function HomeClient({
                           : "/match"
                       }
                       aria-label={t(
-                        `ดูรายละเอียดและจับคู่กับ ${mentor.displayName}`,
-                        `Match with ${mentor.displayName}`
+                        `ดูรายละเอียดและจับคู่กับ ${mentorName}`,
+                        `Match with ${mentorName}`
                       )}
                       className="rmutp-circle-arrow inline-flex shrink-0 items-center justify-center"
                     >
@@ -2238,13 +2240,8 @@ export default function HomeClient({
                   </div>
 
                   <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-secondary)]">
-                    {tag.name}
+                    {lang === "th" && tag.nameTh ? tag.nameTh : tag.name}
                   </h3>
-                  {tag.nameTh && (
-                    <p className="mt-0.5 text-xs font-medium text-[var(--gold-eyebrow)]">
-                      {tag.nameTh}
-                    </p>
-                  )}
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {tag.description}
                   </p>
@@ -2306,7 +2303,7 @@ export default function HomeClient({
                     <Link
                       href={`/match?skill=${tag.slug}`}
                       aria-label={t(
-                        `ค้นหาผู้สอนทักษะ ${tag.name}`,
+                        `ค้นหาผู้สอนทักษะ ${tag.nameTh || tag.name}`,
                         `Find mentors for ${tag.name}`
                       )}
                       className="rmutp-circle-arrow inline-flex shrink-0 items-center justify-center"
@@ -2392,7 +2389,7 @@ export default function HomeClient({
               className="group inline-flex items-center gap-3 text-xs font-semibold tracking-[0.1em] text-[var(--text-primary)] uppercase"
             >
               <span className="transition-colors group-hover:text-[var(--accent-secondary)]">
-                {t("บอร์ดถาม-ตอบ", "COMMUNITY Q&A")}
+                {t(" Q&A", "COMMUNITY Q&A")}
               </span>
               <span className="rmutp-circle-arrow inline-flex items-center justify-center">
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -2603,7 +2600,7 @@ export default function HomeClient({
                 }`}
               >
                 {t(
-                  "เริ่มต้นด้วยอีเมล @mail.rmutp.ac.th หรือ @rmutp.ac.th ยืนยันสกิลแรกของคุณ หรือจับคู่พี่ติวเตอร์ที่ว่างตรงกันได้ทันทีในไม่กี่นาที",
+                  "พร้อมเริ่มต้นการใช้งานกันรึยังด้วยอีเมล @rmutp.ac.th ยืนยันสกิลแรกของนักศึกษา พร้อมจับคู่ติวเตอร์ที่ว่างตรงกันได้ทันที",
                   "Sign in with your @mail.rmutp.ac.th or @rmutp.ac.th email to verify your first skill badge or match with a compatible CS mentor tonight."
                 )}
               </p>

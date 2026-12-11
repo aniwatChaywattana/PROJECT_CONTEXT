@@ -8,6 +8,8 @@ const SAFE_PARTICIPANT_SELECT = {
   id: true,
   email: true,
   displayName: true,
+  displayNameTh: true,
+  displayNameEn: true,
   studentCode: true,
   major: true,
   yearLevel: true,
@@ -58,6 +60,8 @@ export async function GET() {
               select: {
                 id: true,
                 displayName: true,
+                displayNameTh: true,
+                displayNameEn: true,
               },
             },
           },

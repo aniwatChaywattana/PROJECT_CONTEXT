@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
-import type { AppLanguage } from "@/lib/i18n";
+import { formatLocalizedName, type AppLanguage } from "@/lib/i18n";
 import {
   ACADEMIC_INTEGRITY_PLEDGE,
   BRAND_NAME,
@@ -43,6 +43,8 @@ interface Participant {
   id: string;
   email: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   studentCode: string | null;
   major: string;
   yearLevel: number;
@@ -62,6 +64,8 @@ interface ChatMessageItem {
   sender: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
   };
 }
 
@@ -77,10 +81,14 @@ interface ReviewItem {
   reviewer: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
   };
   targetUser: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
   };
 }
 
@@ -116,6 +124,8 @@ interface SessionDetail {
 interface CurrentUserSummary {
   id: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   role: "STUDENT" | "ADMIN";
 }
 
@@ -814,21 +824,6 @@ export default function SessionDetailPage() {
                     ? session.skillTag.nameTh
                     : session.skillTag.name}
                 </strong>
-                {session.skillTag.nameTh && (
-                  <span
-                    className={`ml-2.5 text-lg font-light sm:text-2xl ${
-                      isWhitePurple
-                        ? "text-[var(--text-muted)]"
-                        : "text-white/75"
-                    }`}
-                  >
-                    (
-                    {lang === "th"
-                      ? session.skillTag.name
-                      : session.skillTag.nameTh}
-                    )
-                  </span>
-                )}
               </h1>
             </div>
 
@@ -1022,7 +1017,7 @@ export default function SessionDetailPage() {
                             : ""}
                         </div>
                         <div className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
-                          {person.displayName}
+                          {formatLocalizedName(lang, person)}
                         </div>
                         <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
                           {person.major} · {t("ชั้นปีที่", "Year")}{" "}
@@ -1141,8 +1136,8 @@ export default function SessionDetailPage() {
                     ) : (
                       <p className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-900">
                         {t(
-                          `กำลังรอให้ ${session.mentor.displayName} ตอบรับนัดหมายนี้ คุณสามารถส่งข้อความคุยในกล่องแชทด้านข้างได้ระหว่างรอ`,
-                          `Waiting for ${session.mentor.displayName} to accept this appointment. You can message them in the chat panel while waiting.`
+                          `กำลังรอให้ ${formatLocalizedName(lang, session.mentor)} ตอบรับนัดหมายนี้ คุณสามารถส่งข้อความคุยในกล่องแชทด้านข้างได้ระหว่างรอ`,
+                          `Waiting for ${formatLocalizedName(lang, session.mentor)} to accept this appointment. You can message them in the chat panel while waiting.`
                         )}
                       </p>
                     )}
@@ -1416,8 +1411,8 @@ export default function SessionDetailPage() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-[var(--text-primary)]">
-                            {rev.reviewer.displayName} →{" "}
-                            {rev.targetUser.displayName}
+                            {formatLocalizedName(lang, rev.reviewer)} →{" "}
+                            {formatLocalizedName(lang, rev.targetUser)}
                           </span>
                           <span className="font-semibold text-amber-500">
                             ★ {rev.rating}/5 · {t("ตรงต่อเวลา", "Punctuality")}{" "}
@@ -1511,7 +1506,7 @@ export default function SessionDetailPage() {
                     >
                       <div className="mb-1 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
                         <span className="font-semibold text-[var(--text-secondary)]">
-                          {msg.sender.displayName}
+                          {formatLocalizedName(lang, msg.sender)}
                         </span>
                         <span>{formatMessageTime(msg.createdAt, lang)}</span>
                       </div>
@@ -1627,7 +1622,7 @@ export default function SessionDetailPage() {
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                   {t("ผู้ถูกรายงาน:", "Reporting participant:")}{" "}
                   <strong className="text-[var(--text-primary)]">
-                    {partner.displayName}
+                    {formatLocalizedName(lang, partner)}
                   </strong>
                 </p>
               </div>

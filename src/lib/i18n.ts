@@ -20,6 +20,100 @@ export function pickText(lang: AppLanguage, th: string, en: string): string {
   return lang === "en" ? en : th;
 }
 
+export interface BilingualNameInput {
+  displayName?: string | null;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
+}
+
+const THAI_SCRIPT_REGEX = /[\u0E00-\u0E7F]/;
+
+export function splitBilingualName(raw: string | null | undefined): {
+  nameTh: string;
+  nameEn: string;
+} {
+  if (!raw || typeof raw !== "string") {
+    return { nameTh: "", nameEn: "" };
+  }
+
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { nameTh: "", nameEn: "" };
+  }
+
+  const parenMatch = trimmed.match(/^(.+?)\s*\(([^()]+)\)\s*$/);
+  if (parenMatch) {
+    const outside = parenMatch[1].trim();
+    const inside = parenMatch[2].trim();
+    const outsideHasThai = THAI_SCRIPT_REGEX.test(outside);
+    const insideHasThai = THAI_SCRIPT_REGEX.test(inside);
+
+    if (!outsideHasThai && insideHasThai) {
+      return { nameTh: inside, nameEn: outside };
+    }
+    if (outsideHasThai && !insideHasThai) {
+      return { nameTh: outside, nameEn: inside };
+    }
+  }
+
+  if (THAI_SCRIPT_REGEX.test(trimmed)) {
+    return { nameTh: trimmed, nameEn: "" };
+  }
+  return { nameTh: "", nameEn: trimmed };
+}
+
+export function formatLocalizedName(
+  lang: AppLanguage,
+  input: BilingualNameInput | string | null | undefined
+): string {
+  if (!input) return "";
+
+  if (typeof input === "string") {
+    const trimmed = input.trim();
+    if (!trimmed) return "";
+    const { nameTh, nameEn } = splitBilingualName(trimmed);
+    return lang === "th"
+      ? nameTh || nameEn || trimmed
+      : nameEn || nameTh || trimmed;
+  }
+
+  const rawDisplay =
+    typeof input.displayName === "string" ? input.displayName.trim() : "";
+  const split = splitBilingualName(rawDisplay);
+
+  const explicitTh =
+    typeof input.displayNameTh === "string" ? input.displayNameTh.trim() : "";
+  const explicitEn =
+    typeof input.displayNameEn === "string" ? input.displayNameEn.trim() : "";
+
+  const nameTh = explicitTh
+    ? splitBilingualName(explicitTh).nameTh || explicitTh
+    : split.nameTh;
+  const nameEn = explicitEn
+    ? splitBilingualName(explicitEn).nameEn || explicitEn
+    : split.nameEn;
+
+  if (lang === "th") {
+    return nameTh || nameEn || rawDisplay || "";
+  }
+  return nameEn || nameTh || rawDisplay || "";
+}
+
+export function composeDisplayName(
+  nameTh?: string | null,
+  nameEn?: string | null,
+  fallback?: string | null
+): string {
+  const th = typeof nameTh === "string" ? nameTh.trim() : "";
+  const en = typeof nameEn === "string" ? nameEn.trim() : "";
+  const fb = typeof fallback === "string" ? fallback.trim() : "";
+
+  if (th && en) {
+    return `${en} (${th})`;
+  }
+  return th || en || fb || "";
+}
+
 export function isValidAppLanguage(value: unknown): value is AppLanguage {
   return value === "th" || value === "en";
 }

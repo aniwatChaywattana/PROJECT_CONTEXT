@@ -8,15 +8,15 @@ import {
   Award,
   Calendar,
   CheckCircle2,
+  Compass,
   Home,
   Languages,
   LogIn,
   LogOut,
   Menu,
-  MessageSquare,
+  MessageCircleQuestion,
   Monitor,
   Moon,
-  Search,
   ShieldAlert,
   Sparkles,
   Sun,
@@ -29,6 +29,7 @@ import {
   COMMON_LABELS,
   NAV_LABELS,
   THEME_MODE_LABELS,
+  formatLocalizedName,
   pickText,
 } from "@/lib/i18n";
 import { BRAND_NAME } from "@/lib/skills";
@@ -37,6 +38,8 @@ interface NavUser {
   id: string;
   email: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   emailVerified: boolean;
   role: "STUDENT" | "ADMIN";
 }
@@ -47,7 +50,7 @@ const NAV_LINKS = [
     href: "/match",
     labelTh: NAV_LABELS.match.th,
     labelEn: NAV_LABELS.match.en,
-    icon: Search,
+    icon: Compass,
   },
   {
     href: "/quiz",
@@ -71,7 +74,7 @@ const NAV_LINKS = [
     href: "/qna",
     labelTh: NAV_LABELS.qna.th,
     labelEn: NAV_LABELS.qna.en,
-    icon: MessageSquare,
+    icon: MessageCircleQuestion,
   },
   {
     href: "/profile",
@@ -164,14 +167,16 @@ export default function Navbar() {
     currentThemeInfo.shortTh,
     currentThemeInfo.shortEn
   );
+  const localizedUserName = user ? formatLocalizedName(lang, user) : "";
 
   const renderThemeIcon = (sizeClass: string, animated = false) => {
     const motionClass = animated
-      ? "transition-transform duration-300 group-hover:scale-110"
+      ? "transition-transform duration-300 ease-out group-hover:scale-110"
       : "";
     if (themeMode === "dark") {
       return (
         <Moon
+          aria-hidden="true"
           className={`${sizeClass} shrink-0 ${
             isDarkTheme ? "text-[#FDE047]" : "text-[#5B21B6]"
           } ${animated ? `${motionClass} group-hover:-rotate-12` : ""}`}
@@ -181,14 +186,16 @@ export default function Navbar() {
     if (themeMode === "system") {
       return (
         <Monitor
+          aria-hidden="true"
           className={`${sizeClass} shrink-0 ${
             isDarkTheme ? "text-[#C084FC]" : "text-[#5B21B6]"
-          } ${motionClass}`}
+          } ${animated ? `${motionClass} group-hover:rotate-6` : ""}`}
         />
       );
     }
     return (
       <Sun
+        aria-hidden="true"
         className={`${sizeClass} shrink-0 ${
           isDarkTheme ? "text-[#FACC15]" : "text-[#B45309]"
         } ${animated ? `${motionClass} group-hover:rotate-12` : ""}`}
@@ -224,11 +231,11 @@ export default function Navbar() {
       />
 
       {/* Clean Single-Row Main Bar */}
-      <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-3 px-3 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-2.5 px-3 sm:px-6">
         {/* Left: Official RMUTP Crest + Brand */}
         <Link
           href="/"
-          className={`group flex shrink-0 items-center gap-2.5 transition-colors ${
+          className={`group flex shrink-0 items-center gap-2.5 transition-all duration-200 active:scale-95 ${
             isDarkTheme ? "text-[#FFFFFF]" : "text-[#140F24]"
           }`}
         >
@@ -240,10 +247,10 @@ export default function Navbar() {
             />
           </span>
           <span
-            className={`whitespace-nowrap text-sm tracking-tight transition-colors xl:text-[15px] ${
+            className={`whitespace-nowrap text-sm tracking-tight transition-colors duration-200 xl:text-[15px] ${
               isDarkTheme
                 ? "text-[#FFFFFF] group-hover:text-[#FDE047]"
-                : "text-[#140F24] group-hover:text-[#5B21B6]"
+                : "text-[#140F24] group-hover:text-[#4C1D95]"
             }`}
           >
             <span className="font-semibold">{brandLead}</span>
@@ -251,35 +258,60 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Center: Desktop Primary Navigation (bounded flex-1, never overlaps neighbors) */}
+        {/* Center: Desktop Primary Navigation (airy icon + label links with animated gradient underline) */}
         <nav
           aria-label="Primary Navigation"
-          className={`hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1 py-2 no-scrollbar lg:flex ${
-            links.length > 7 ? "xl:gap-1 2xl:gap-1.5" : "xl:gap-1.5"
+          className={`hidden min-w-0 flex-1 items-center gap-0.5 overflow-x-auto px-1.5 py-2.5 no-scrollbar lg:flex ${
+            links.length > 7 ? "xl:gap-1 2xl:gap-1.5" : "xl:gap-1.5 2xl:gap-2"
           }`}
         >
           {links.map((item) => {
+            const Icon = item.icon;
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center rounded-full border py-1.5 tracking-[0.01em] whitespace-nowrap transition-colors first:ml-auto last:mr-auto ${
+                className={`group relative inline-flex shrink-0 items-center gap-1.5 rounded-lg pt-1.5 pb-2.5 tracking-[0.01em] whitespace-nowrap transition-colors duration-200 first:ml-auto last:mr-auto ${
                   links.length > 7
-                    ? "px-2 text-[12px] xl:px-2.5 xl:text-[12.5px] 2xl:px-3.5 2xl:text-[13px]"
-                    : "px-2.5 text-[12.5px] xl:px-3.5 xl:text-[13px]"
+                    ? "px-1.5 text-[12px] xl:px-2 xl:text-[12.5px] 2xl:px-2.5 2xl:text-[13px]"
+                    : "px-2 text-[12.5px] xl:px-2.5 xl:text-[13px]"
                 } ${
                   active
                     ? isDarkTheme
-                      ? "border-[#A855F7]/45 bg-[#6D28D9] font-semibold text-[#FFFFFF] shadow-sm shadow-[#7C3AED]/35"
-                      : "border-transparent bg-[#5B21B6] font-semibold text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/30"
+                      ? "font-semibold text-[#FACC15] drop-shadow-[0_0_8px_rgba(250,204,21,0.28)]"
+                      : "font-bold text-[#4C1D95]"
                     : isDarkTheme
-                      ? "border-transparent font-medium text-[#F8F7FF]/85 hover:bg-[#7C3AED]/20 hover:text-[#FFFFFF]"
-                      : "border-transparent font-medium text-[#140F24]/90 hover:bg-[#140F24]/10 hover:text-[#140F24]"
+                      ? "font-medium text-[#FFFFFF]/85 hover:text-[#FFFFFF]"
+                      : "font-medium text-[#140F24]/90 hover:text-[#4C1D95]"
                 }`}
               >
+                <Icon
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 ${
+                    active
+                      ? isDarkTheme
+                        ? "scale-105 text-[#FACC15]"
+                        : "scale-105 text-[#5B21B6]"
+                      : isDarkTheme
+                        ? "text-[#C4B5FD]/85 group-hover:text-[#FACC15]"
+                        : "text-[#140F24]/75 group-hover:text-[#4C1D95]"
+                  }`}
+                />
                 <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-1.5 bottom-0.5 h-[3px] origin-center rounded-full transition-all duration-300 ease-out ${
+                    isDarkTheme
+                      ? "bg-gradient-to-r from-[#FACC15] via-[#A855F7] to-[#38BDF8] shadow-[0_2px_12px_rgba(250,204,21,0.45)]"
+                      : "bg-gradient-to-r from-[#4C1D95] via-[#7C3AED] to-[#0EA5E9] shadow-[0_2px_10px_rgba(109,40,217,0.45)]"
+                  } ${
+                    active
+                      ? "rmutp-nav-underline-flow scale-x-100 opacity-100"
+                      : "scale-x-0 opacity-0 group-hover:scale-x-75 group-hover:opacity-65"
+                  }`}
+                />
               </Link>
             );
           })}
@@ -299,7 +331,7 @@ export default function Navbar() {
               COMMON_LABELS.switchThemeTitle.th,
               COMMON_LABELS.switchThemeTitle.en
             )}: ${currentThemeLabel}`}
-            className={`group rmutp-pill-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors xl:text-xs ${
+            className={`group rmutp-pill-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11.5px] font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 xl:text-xs ${
               isDarkTheme
                 ? "border-[#A855F7]/30 bg-[#141220] text-[#F8F7FF] hover:border-[#FACC15]/55 hover:bg-[#1C182D]"
                 : "border-[#5B21B6]/25 bg-white/95 text-[#140F24] shadow-sm hover:border-[#5B21B6]/55 hover:bg-white"
@@ -320,45 +352,47 @@ export default function Navbar() {
                 : COMMON_LABELS.switchToThai.en
             }
             aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
-            className={`group rmutp-pill-pop inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors xl:text-xs ${
+            className={`group rmutp-pill-pop inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2 py-1 text-[11.5px] font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 xl:text-xs ${
               isDarkTheme
                 ? "border-[#A855F7]/30 bg-[#141220] text-[#F8F7FF] hover:border-[#FACC15]/55 hover:bg-[#1C182D]"
                 : "border-[#5B21B6]/25 bg-white/95 text-[#140F24] shadow-sm hover:border-[#5B21B6]/55 hover:bg-white"
             }`}
           >
             <Languages
-              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+              aria-hidden="true"
+              className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:-rotate-6 group-hover:scale-110 ${
                 isDarkTheme ? "text-[#C084FC]" : "text-[#5B21B6]"
               }`}
             />
             <span
-              className={
+              className={`rounded-full transition-colors duration-200 ${
                 lang === "th"
                   ? isDarkTheme
-                    ? "text-[#FACC15]"
-                    : "text-[#5B21B6]"
+                    ? "bg-[#FACC15]/20 px-1.5 py-0.5 font-bold text-[#FACC15]"
+                    : "bg-[#5B21B6]/15 px-1.5 py-0.5 font-bold text-[#4C1D95]"
                   : isDarkTheme
-                    ? "text-[#9E95BE]"
-                    : "text-[#140F24]/45"
-              }
+                    ? "px-0.5 text-[#9E95BE]"
+                    : "px-0.5 text-[#140F24]/45"
+              }`}
             >
               TH
             </span>
             <span
+              aria-hidden="true"
               className={isDarkTheme ? "text-[#9E95BE]/60" : "text-[#140F24]/30"}
             >
               /
             </span>
             <span
-              className={
+              className={`rounded-full transition-colors duration-200 ${
                 lang === "en"
                   ? isDarkTheme
-                    ? "text-[#FACC15]"
-                    : "text-[#5B21B6]"
+                    ? "bg-[#FACC15]/20 px-1.5 py-0.5 font-bold text-[#FACC15]"
+                    : "bg-[#5B21B6]/15 px-1.5 py-0.5 font-bold text-[#4C1D95]"
                   : isDarkTheme
-                    ? "text-[#9E95BE]"
-                    : "text-[#140F24]/45"
-              }
+                    ? "px-0.5 text-[#9E95BE]"
+                    : "px-0.5 text-[#140F24]/45"
+              }`}
             >
               EN
             </span>
@@ -381,7 +415,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/profile"
-                title={`${user.displayName} — ${
+                title={`${localizedUserName} — ${
                   user.emailVerified
                     ? t(NAV_LABELS.verifiedTitle.th, NAV_LABELS.verifiedTitle.en)
                     : t(
@@ -389,30 +423,30 @@ export default function Navbar() {
                         NAV_LABELS.verifyEmailTitle.en
                       )
                 }`}
-                className={`rmutp-pill-pop inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                className={`group rmutp-pill-pop inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 ${
                   isDarkTheme
                     ? user.emailVerified
-                      ? "border-[#A855F7]/30 bg-[#141220] text-[#F8F7FF] hover:border-[#FACC15]/50 hover:bg-[#1C182D]"
-                      : "border-[#FACC15]/55 bg-[#FACC15]/15 text-[#FDE047] hover:border-[#FACC15]"
+                      ? "border-[#A855F7]/30 bg-[#141220] text-[#F8F7FF] hover:border-[#FACC15]/55 hover:bg-[#1C182D] hover:ring-2 hover:ring-[#FACC15]/30"
+                      : "border-[#FACC15]/55 bg-[#FACC15]/15 text-[#FDE047] hover:border-[#FACC15] hover:ring-2 hover:ring-[#FACC15]/40"
                     : user.emailVerified
-                      ? "border-[#5B21B6]/25 bg-white/95 text-[#140F24] shadow-sm hover:border-[#5B21B6]/55 hover:bg-white"
-                      : "border-[#92400E]/40 bg-[#FEF3C7] text-[#140F24] shadow-sm hover:bg-white"
+                      ? "border-[#5B21B6]/25 bg-white/95 text-[#140F24] shadow-sm hover:border-[#5B21B6]/60 hover:bg-white hover:ring-2 hover:ring-[#5B21B6]/25"
+                      : "border-[#92400E]/40 bg-[#FEF3C7] text-[#140F24] shadow-sm hover:bg-white hover:ring-2 hover:ring-[#B45309]/30"
                 }`}
               >
                 {user.emailVerified ? (
                   <CheckCircle2
                     aria-hidden="true"
-                    className={`h-3.5 w-3.5 shrink-0 ${
+                    className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                       isDarkTheme ? "text-emerald-400" : "text-emerald-600"
                     }`}
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="h-2 w-2 shrink-0 rounded-full bg-amber-500 ring-2 ring-amber-400/40"
+                    className="h-2 w-2 shrink-0 rounded-full bg-amber-500 ring-2 ring-amber-400/40 transition-transform duration-200 group-hover:scale-125"
                   />
                 )}
-                <span className="max-w-[115px] truncate">{user.displayName}</span>
+                <span className="max-w-[115px] truncate">{localizedUserName}</span>
               </Link>
 
               <button
@@ -421,13 +455,16 @@ export default function Navbar() {
                 disabled={loggingOut}
                 title={t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}
                 aria-label={t(NAV_LABELS.logout.th, NAV_LABELS.logout.en)}
-                className={`rmutp-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${
+                className={`group rmutp-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 ${
                   isDarkTheme
                     ? "border-[#A855F7]/30 bg-[#141220] text-[#D4CDF2] hover:border-[#FACC15]/50 hover:bg-[#1C182D] hover:text-[#FFFFFF]"
                     : "border-[#140F24]/25 bg-[#140F24]/10 text-[#140F24] hover:border-[#140F24]/45 hover:bg-[#140F24]/18"
                 }`}
               >
-                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <LogOut
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                />
                 {loggingOut ? (
                   <span>
                     {t(NAV_LABELS.loggingOut.th, NAV_LABELS.loggingOut.en)}
@@ -448,24 +485,30 @@ export default function Navbar() {
             <>
               <Link
                 href="/login"
-                className={`rmutp-pill-pop inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`group rmutp-pill-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 ${
                   isDarkTheme
                     ? "border-[#A855F7]/35 bg-[#141220] text-[#F8F7FF] hover:border-[#FACC15]/55 hover:bg-[#7C3AED]/20"
                     : "border-[#5B21B6]/30 bg-white/95 text-[#140F24] shadow-sm hover:border-[#5B21B6] hover:bg-white"
                 }`}
               >
-                <LogIn className="h-3.5 w-3.5 shrink-0" />
+                <LogIn
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5"
+                />
                 <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
               </Link>
               <Link
                 href="/register"
                 className={
                   isDarkTheme
-                    ? "rmutp-btn-gold inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.01em]"
-                    : "rmutp-btn-pop inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#4C1D95]/30 bg-[#5B21B6] px-3.5 py-1.5 text-xs font-semibold tracking-[0.01em] text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/30 hover:bg-[#4C1D95]"
+                    ? "group rmutp-btn-gold inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold tracking-[0.01em] transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95"
+                    : "group rmutp-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#4C1D95]/30 bg-gradient-to-r from-[#5B21B6] to-[#6D28D9] px-3.5 py-1.5 text-xs font-semibold tracking-[0.01em] text-[#FFFFFF] shadow-[0_6px_18px_-4px_rgba(91,33,182,0.45)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:from-[#4C1D95] hover:to-[#5B21B6] hover:shadow-[0_10px_24px_-4px_rgba(91,33,182,0.55)] active:scale-95"
                 }
               >
-                <UserPlus className="h-3.5 w-3.5 shrink-0" />
+                <UserPlus
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:scale-110"
+                />
                 <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>
               </Link>
             </>
@@ -481,25 +524,29 @@ export default function Navbar() {
               COMMON_LABELS.switchThemeTitle.th,
               COMMON_LABELS.switchThemeTitle.en
             )}: ${currentThemeLabel}`}
-            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 transition-colors ${
+            className={`group rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 ${
               isDarkTheme
                 ? "border-[#A855F7]/30 bg-[#141220] text-[#F8F7FF]"
                 : "border-[#5B21B6]/25 bg-white/95 text-[#140F24] shadow-sm"
             }`}
           >
-            {renderThemeIcon("h-4 w-4")}
+            {renderThemeIcon("h-4 w-4", true)}
           </button>
 
           <button
             type="button"
             onClick={toggleLang}
             aria-label={t(NAV_LABELS.languageLabel.th, NAV_LABELS.languageLabel.en)}
-            className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-2 text-xs font-semibold transition-colors ${
+            className={`group rmutp-pill-pop inline-flex items-center gap-1 rounded-full border px-2.5 py-2 text-xs font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 ${
               isDarkTheme
                 ? "border-[#A855F7]/30 bg-[#141220] text-[#FACC15]"
                 : "border-[#5B21B6]/25 bg-white/95 text-[#5B21B6] shadow-sm"
             }`}
           >
+            <Languages
+              aria-hidden="true"
+              className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:-rotate-6 group-hover:scale-110"
+            />
             <span>{lang.toUpperCase()}</span>
           </button>
 
@@ -508,13 +555,17 @@ export default function Navbar() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={t(NAV_LABELS.toggleMenu.th, NAV_LABELS.toggleMenu.en)}
             aria-expanded={mobileOpen}
-            className={`rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 transition-colors ${
+            className={`group rmutp-pill-pop inline-flex items-center justify-center rounded-full border p-2 transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-95 ${
               isDarkTheme
                 ? "border-[#A855F7]/30 bg-[#141220] text-[#FFFFFF]"
                 : "border-[#5B21B6]/25 bg-white/95 text-[#140F24] shadow-sm"
             }`}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5 transition-transform duration-200 group-hover:rotate-90" />
+            ) : (
+              <Menu className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+            )}
           </button>
         </div>
       </div>
@@ -540,10 +591,10 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleTheme}
-              className="rmutp-pill-pop flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="group rmutp-pill-pop flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] active:scale-95"
             >
               <span className="flex items-center gap-1.5">
-                {renderThemeIcon("h-3.5 w-3.5")}
+                {renderThemeIcon("h-3.5 w-3.5", true)}
                 <span>{t(NAV_LABELS.themeLabel.th, NAV_LABELS.themeLabel.en)}</span>
               </span>
               <span
@@ -558,11 +609,12 @@ export default function Navbar() {
             <button
               type="button"
               onClick={toggleLang}
-              className="rmutp-pill-pop flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              className="group rmutp-pill-pop flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] active:scale-95"
             >
               <span className="flex items-center gap-1.5">
                 <Languages
-                  className={`h-3.5 w-3.5 ${
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 ${
                     isDarkTheme ? "text-[#C084FC]" : "text-[#5B21B6]"
                   }`}
                 />
@@ -589,29 +641,62 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`group flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`group relative flex items-center justify-between overflow-hidden rounded-xl border px-3.5 py-2.5 text-sm transition-all duration-200 active:scale-[0.99] ${
                     active
                       ? isDarkTheme
-                        ? "border-[#A855F7]/45 bg-[#6D28D9] font-semibold text-[#FFFFFF] shadow-sm shadow-[#7C3AED]/30"
-                        : "border-transparent bg-[#5B21B6] font-semibold text-[#FFFFFF] shadow-sm shadow-[#5B21B6]/25"
-                      : "border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                        ? "border-[#A855F7]/35 bg-[#7C3AED]/15 font-semibold text-[#FACC15]"
+                        : "border-[#5B21B6]/20 bg-[#5B21B6]/[0.07] font-semibold text-[#4C1D95]"
+                      : "border-transparent font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  {/* Sleek gradient left indicator on active mobile item */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-2 left-1 w-[3.5px] rounded-full transition-all duration-300 ${
+                      isDarkTheme
+                        ? "bg-gradient-to-b from-[#FACC15] via-[#A855F7] to-[#38BDF8]"
+                        : "bg-gradient-to-b from-[#4C1D95] via-[#7C3AED] to-[#0EA5E9]"
+                    } ${active ? "scale-y-100 opacity-100" : "scale-y-0 opacity-0 group-hover:scale-y-50 group-hover:opacity-60"}`}
+                  />
+
+                  <span className="flex items-center gap-2.5 pl-1.5">
                     <Icon
-                      className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${
-                        active ? "text-[#FACC15]" : ""
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110 ${
+                        active
+                          ? isDarkTheme
+                            ? "text-[#FACC15]"
+                            : "text-[#5B21B6]"
+                          : isDarkTheme
+                            ? "text-[#C4B5FD]/85 group-hover:text-[#FACC15]"
+                            : "text-[#5B21B6]/75 group-hover:text-[#4C1D95]"
                       }`}
                     />
                     <span>{pickText(lang, item.labelTh, item.labelEn)}</span>
                   </span>
                   <span
                     className={`text-xs ${
-                      active ? "text-white/80" : "text-[var(--text-muted)]"
+                      active
+                        ? isDarkTheme
+                          ? "text-[#FDE047]/80"
+                          : "text-[#5B21B6]/75"
+                        : "text-[var(--text-muted)]"
                     }`}
                   >
                     {lang === "th" ? item.labelEn : item.labelTh}
                   </span>
+
+                  {/* Subtle gradient bottom hairline on active mobile item */}
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className={`rmutp-nav-underline-flow pointer-events-none absolute inset-x-3 bottom-0 h-[2px] rounded-full ${
+                        isDarkTheme
+                          ? "bg-gradient-to-r from-[#FACC15] via-[#A855F7] to-[#38BDF8]"
+                          : "bg-gradient-to-r from-[#4C1D95] via-[#7C3AED] to-[#0EA5E9]"
+                      }`}
+                    />
+                  )}
                 </Link>
               );
             })}
@@ -623,7 +708,7 @@ export default function Navbar() {
                 <div className="flex items-center justify-between px-1">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                      {user.displayName}
+                      {localizedUserName}
                     </p>
                     <p className="truncate text-xs text-[var(--text-muted)]">
                       {user.email}
@@ -641,7 +726,7 @@ export default function Navbar() {
                   ) : (
                     <Link
                       href="/profile"
-                      className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-xs font-medium ${
+                      className={`rmutp-pill-pop inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-95 ${
                         isDarkTheme ? "text-[#FDE047]" : "text-amber-800"
                       }`}
                     >
@@ -654,9 +739,9 @@ export default function Navbar() {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="rmutp-btn-pop flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
+                  className="group rmutp-btn-pop flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] active:scale-95 disabled:opacity-50"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   <span>
                     {loggingOut
                       ? t(NAV_LABELS.loggingOut.th, NAV_LABELS.loggingOut.en)
@@ -668,16 +753,16 @@ export default function Navbar() {
               <div className="grid grid-cols-2 gap-2">
                 <Link
                   href="/login"
-                  className="rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                  className="group rmutp-btn-pop flex items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] active:scale-95"
                 >
-                  <LogIn className="h-4 w-4" />
+                  <LogIn className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   <span>{t(NAV_LABELS.login.th, NAV_LABELS.login.en)}</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="rmutp-btn-gold flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold"
+                  className="group rmutp-btn-gold flex items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
                 >
-                  <UserPlus className="h-4 w-4" />
+                  <UserPlus className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
                   <span>{t(NAV_LABELS.register.th, NAV_LABELS.register.en)}</span>
                 </Link>
               </div>

@@ -7,12 +7,15 @@ import {
   sanitizeUser,
   setSessionCookie,
 } from "@/lib/auth";
+import { composeDisplayName, splitBilingualName } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 
 interface RegisterBody {
   email?: string;
   password?: string;
   displayName?: string;
+  displayNameTh?: string;
+  displayNameEn?: string;
   studentCode?: string;
   major?: string;
   yearLevel?: number | string;
@@ -23,8 +26,20 @@ export async function POST(request: Request) {
     const body = (await request.json()) as RegisterBody;
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
-    const displayName =
+    const rawDisplayNameTh =
+      typeof body.displayNameTh === "string" ? body.displayNameTh.trim() : "";
+    const rawDisplayNameEn =
+      typeof body.displayNameEn === "string" ? body.displayNameEn.trim() : "";
+    const rawDisplayName =
       typeof body.displayName === "string" ? body.displayName.trim() : "";
+    const splitLegacy = splitBilingualName(rawDisplayName);
+    const displayNameTh = rawDisplayNameTh || splitLegacy.nameTh || "";
+    const displayNameEn = rawDisplayNameEn || splitLegacy.nameEn || "";
+    const displayName = composeDisplayName(
+      displayNameTh,
+      displayNameEn,
+      rawDisplayName
+    );
     const studentCode =
       typeof body.studentCode === "string" && body.studentCode.trim().length > 0
         ? body.studentCode.trim()
@@ -44,6 +59,20 @@ export async function POST(request: Request) {
         {
           error:
             "กรุณากรอกอีเมล รหัสผ่าน และชื่อที่แสดง (Email, password, and display name are required).",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (rawDisplayNameTh.length > 0 && rawDisplayNameTh.length < 2) ||
+      (rawDisplayNameEn.length > 0 && rawDisplayNameEn.length < 2) ||
+      (displayNameTh.length < 2 && displayNameEn.length < 2 && displayName.length < 2)
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "ชื่อ-นามสกุลต้องมีความยาวอย่างน้อย 2 ตัวอักษร (Name must be at least 2 characters).",
         },
         { status: 400 }
       );
@@ -91,6 +120,8 @@ export async function POST(request: Request) {
         email,
         passwordHash,
         displayName,
+        displayNameTh: displayNameTh || null,
+        displayNameEn: displayNameEn || null,
         studentCode,
         major,
         yearLevel,

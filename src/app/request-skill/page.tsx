@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
+import { formatLocalizedName } from "@/lib/i18n";
 import { detectsHomeworkForHireText } from "@/lib/rules";
 import {
   SKILL_REQUEST_ADMIN_THRESHOLD,
@@ -77,6 +78,12 @@ interface SkillRequestItem {
   updatedAt: string;
   hasVoted: boolean;
   thresholdReached: boolean;
+  createdBy?: {
+    id: string;
+    displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
+  } | null;
 }
 
 interface MatchedExistingTag {
@@ -998,12 +1005,9 @@ export default function RequestSkillPage() {
                   <Sparkles className="h-4 w-4 text-[var(--accent-secondary)]" />
                   <span>
                     {t(
-                      `พบทักษะมาตรฐานที่ตรงกัน: ${matchedTagHint.tag.name}`,
+                      `พบทักษะมาตรฐานที่ตรงกัน: ${matchedTagHint.tag.nameTh || matchedTagHint.tag.name}`,
                       `Matched Existing Tag: ${matchedTagHint.tag.name}`
                     )}
-                    {matchedTagHint.tag.nameTh
-                      ? ` (${matchedTagHint.tag.nameTh})`
-                      : ""}
                   </span>
                 </div>
                 <p className="mt-1.5 leading-relaxed text-[var(--text-secondary)]">
@@ -1022,7 +1026,7 @@ export default function RequestSkillPage() {
                     <Search className="h-3.5 w-3.5" />
                     <span>
                       {t(
-                        `หาติวเตอร์ ${matchedTagHint.tag.name}`,
+                        `หาติวเตอร์ ${matchedTagHint.tag.nameTh || matchedTagHint.tag.name}`,
                         `Find ${matchedTagHint.tag.name} Mentors`
                       )}
                     </span>
@@ -1081,8 +1085,8 @@ export default function RequestSkillPage() {
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <div className="font-bold text-[var(--text-primary)]">
                             {t(
-                              `คุณหมายถึง ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""} หรือไม่?`,
-                              `Did you mean ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""}?`
+                              `คุณหมายถึง ${m.nameTh || m.name} หรือไม่?`,
+                              `Did you mean ${m.name}?`
                             )}
                           </div>
                           <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-secondary)]">
@@ -1138,7 +1142,7 @@ export default function RequestSkillPage() {
                           <div className="flex flex-wrap items-center justify-between gap-1.5">
                             <div className="font-bold text-[var(--text-primary)]">
                               {t(
-                                `มีคำขอที่คล้ายกันอยู่แล้ว: ${req.displayName} (${voteCount}/${demandThreshold} โหวต)`,
+                                `มีคำขอที่คล้ายกันอยู่แล้ว: ${req.nameTh || req.displayName} (${voteCount}/${demandThreshold} โหวต)`,
                                 `Similar request already exists: ${req.displayName} (${voteCount}/${demandThreshold} votes)`
                               )}
                             </div>
@@ -1265,8 +1269,8 @@ export default function RequestSkillPage() {
                               <div className="flex flex-wrap items-center justify-between gap-1.5">
                                 <div className="font-semibold text-[var(--text-primary)]">
                                   {t(
-                                    `คุณหมายถึง ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""} หรือไม่?`,
-                                    `Did you mean ${m.name}${m.nameTh ? ` (${m.nameTh})` : ""}?`
+                                    `คุณหมายถึง ${m.nameTh || m.name} หรือไม่?`,
+                                    `Did you mean ${m.name}?`
                                   )}
                                 </div>
                                 <span className="rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-secondary)]">
@@ -1318,7 +1322,7 @@ export default function RequestSkillPage() {
                               <div className="flex flex-wrap items-center justify-between gap-1.5">
                                 <div className="font-semibold text-[var(--text-primary)]">
                                   {t(
-                                    `มีคำขอที่คล้ายกันอยู่แล้ว: ${r.item.displayName} (${r.item.requestCount}/${demandThreshold} โหวต)`,
+                                    `มีคำขอที่คล้ายกันอยู่แล้ว: ${r.item.nameTh || r.item.displayName} (${r.item.requestCount}/${demandThreshold} โหวต)`,
                                     `Similar request already exists: ${r.item.displayName} (${r.item.requestCount}/${demandThreshold} votes)`
                                   )}
                                 </div>
@@ -1415,9 +1419,7 @@ export default function RequestSkillPage() {
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
-                      {lang === "en"
-                        ? cat.name
-                        : `${cat.nameTh ?? cat.name} (${cat.name})`}
+                      {lang === "th" && cat.nameTh ? cat.nameTh : cat.name}
                     </option>
                   ))}
                 </select>
@@ -1635,7 +1637,9 @@ export default function RequestSkillPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:text-base">
-                              {req.displayName}
+                              {lang === "th" && req.nameTh
+                                ? req.nameTh
+                                : req.displayName}
                             </h3>
                             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
                               {lang === "en"
@@ -1671,9 +1675,12 @@ export default function RequestSkillPage() {
                             )}
                           </div>
 
-                          {req.nameTh && (
-                            <div className="mt-0.5 text-xs font-medium text-[var(--text-secondary)]">
-                              {req.nameTh}
+                          {req.createdBy && (
+                            <div className="mt-1 text-[11px] text-[var(--text-muted)]">
+                              {t("เสนอโดย:", "Proposed by:")}{" "}
+                              <span className="font-medium text-[var(--text-secondary)]">
+                                {formatLocalizedName(lang, req.createdBy)}
+                              </span>
                             </div>
                           )}
 
@@ -1713,7 +1720,7 @@ export default function RequestSkillPage() {
                               >
                                 <span>
                                   {t(
-                                    `ดู ${mergedTargetTag.name}`,
+                                    `ดู ${mergedTargetTag.nameTh || mergedTargetTag.name}`,
                                     `Explore ${mergedTargetTag.name}`
                                   )}
                                 </span>
@@ -1723,7 +1730,7 @@ export default function RequestSkillPage() {
                                   mergedTargetTag.slug
                                 )}`}
                                 aria-label={t(
-                                  `สำรวจติวเตอร์ ${mergedTargetTag.name}`,
+                                  `สำรวจติวเตอร์ ${mergedTargetTag.nameTh || mergedTargetTag.name}`,
                                   `Explore ${mergedTargetTag.name} mentors`
                                 )}
                                 className="rmutp-circle-arrow shrink-0"
@@ -1842,10 +1849,7 @@ export default function RequestSkillPage() {
                 className="rmutp-card-3d rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
               >
                 <div className="text-xs font-bold text-[var(--text-primary)]">
-                  {lang === "en" ? cat.name : cat.nameTh ?? cat.name}
-                </div>
-                <div className="text-[11px] text-[var(--text-muted)]">
-                  {lang === "en" ? cat.nameTh ?? "" : cat.name}
+                  {lang === "th" && cat.nameTh ? cat.nameTh : cat.name}
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {cat.skills.map((skill) => (
@@ -1854,7 +1858,11 @@ export default function RequestSkillPage() {
                       href={`/match?skill=${encodeURIComponent(skill.slug)}`}
                       className="rmutp-pill-pop inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--accent-soft)] hover:text-[var(--text-primary)]"
                     >
-                      <span>{skill.name}</span>
+                      <span>
+                        {lang === "th" && skill.nameTh
+                          ? skill.nameTh
+                          : skill.name}
+                      </span>
                     </Link>
                   ))}
                 </div>

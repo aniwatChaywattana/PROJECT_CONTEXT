@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
-import type { AppLanguage } from "@/lib/i18n";
+import { formatLocalizedName, type AppLanguage } from "@/lib/i18n";
 import { BRAND_NAME, SKILL_REQUEST_ADMIN_THRESHOLD } from "@/lib/skills";
 
 interface AdminStats {
@@ -88,6 +88,8 @@ interface SkillRequestItem {
   createdBy: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
     email: string;
   };
 }
@@ -96,6 +98,8 @@ interface FlaggedUserItem {
   id: string;
   email: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   studentCode: string | null;
   major: string;
   yearLevel: number;
@@ -121,6 +125,8 @@ interface ReportItem {
   reporter: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
     email: string;
     major: string;
     yearLevel: number;
@@ -128,6 +134,8 @@ interface ReportItem {
   targetUser: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
     email: string;
     major: string;
     yearLevel: number;
@@ -144,6 +152,7 @@ interface ReportItem {
     skillTag: {
       id: string;
       name: string;
+      nameTh?: string | null;
       slug: string;
     };
   } | null;
@@ -1336,7 +1345,7 @@ export default function AdminModerationPage() {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                        {u.displayName}
+                        {formatLocalizedName(lang, u)}
                       </h2>
                       {u.isFlagged && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
@@ -1520,12 +1529,13 @@ export default function AdminModerationPage() {
                       <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--text-secondary)]">
                         <span>
                           <strong>{t("ผู้แจ้ง:", "Reporter:")}</strong>{" "}
-                          {report.reporter.displayName} ({report.reporter.email})
+                          {formatLocalizedName(lang, report.reporter)} (
+                          {report.reporter.email})
                         </span>
                         {report.targetUser && (
                           <span>
                             <strong>{t("ผู้ถูกรายงาน:", "Reported User:")}</strong>{" "}
-                            {report.targetUser.displayName} (
+                            {formatLocalizedName(lang, report.targetUser)} (
                             {report.targetUser.email})
                             {report.targetUser.isFlagged
                               ? t(" · ถูกแจ้งเตือน", " · Flagged")
@@ -1544,7 +1554,10 @@ export default function AdminModerationPage() {
                             className="inline-flex items-center gap-1 font-semibold text-[var(--accent-secondary)] hover:underline"
                           >
                             {t("ดูห้องนัดหมาย", "View Session")} (
-                            {report.session.skillTag.name})
+                            {lang === "th" && report.session.skillTag.nameTh
+                              ? report.session.skillTag.nameTh
+                              : report.session.skillTag.name}
+                            )
                             <ExternalLink className="h-3 w-3" />
                           </Link>
                         )}
@@ -1757,7 +1770,7 @@ export default function AdminModerationPage() {
 
                         <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
                           {lang === "th" && req.category.nameTh
-                            ? `${req.category.nameTh} (${req.category.name})`
+                            ? req.category.nameTh
                             : req.category.name}
                         </span>
 
@@ -1768,12 +1781,9 @@ export default function AdminModerationPage() {
 
                       <div>
                         <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                          {req.displayName}
-                          {req.nameTh ? (
-                            <span className="ml-2 text-sm font-medium text-[var(--text-secondary)]">
-                              ({req.nameTh})
-                            </span>
-                          ) : null}
+                          {lang === "th" && req.nameTh
+                            ? req.nameTh
+                            : req.displayName}
                         </h3>
                         <div className="text-xs text-[var(--text-muted)]">
                           {t("Slug:", "Slug:")}{" "}
@@ -1781,7 +1791,8 @@ export default function AdminModerationPage() {
                             {req.normalizedSlug}
                           </code>{" "}
                           · {t("เสนอโดย:", "Proposed by:")}{" "}
-                          {req.createdBy.displayName} ({req.createdBy.email})
+                          {formatLocalizedName(lang, req.createdBy)} (
+                          {req.createdBy.email})
                         </div>
                       </div>
 
@@ -1860,7 +1871,9 @@ export default function AdminModerationPage() {
                           >
                             {skillTags.map((tag) => (
                               <option key={tag.id} value={tag.id}>
-                                {tag.name}
+                                {lang === "th" && tag.nameTh
+                                  ? tag.nameTh
+                                  : tag.name}
                               </option>
                             ))}
                           </select>
@@ -1973,7 +1986,9 @@ export default function AdminModerationPage() {
                           : "border-amber-300 bg-[var(--bg-surface)] text-amber-900 hover:bg-amber-100"
                       }`}
                     >
-                      <span>{tag.name}</span>
+                      <span>
+                        {lang === "th" && tag.nameTh ? tag.nameTh : tag.name}
+                      </span>
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[10px] ${
                           selectedSkillTagId === tag.id
@@ -2009,7 +2024,8 @@ export default function AdminModerationPage() {
                     const needsMore = count < 5;
                     return (
                       <option key={tag.id} value={tag.id}>
-                        {tag.name} — {count} {t("ข้อ", "Qs")}
+                        {lang === "th" && tag.nameTh ? tag.nameTh : tag.name} —{" "}
+                        {count} {t("ข้อ", "Qs")}
                         {needsMore
                           ? t(" (แนะนำเพิ่ม < 5)", " (needs < 5)")
                           : ""}
@@ -2030,10 +2046,9 @@ export default function AdminModerationPage() {
                     }`}
                   >
                     <div className="font-bold">
-                      {selectedSkillTag.name}
-                      {selectedSkillTag.nameTh
-                        ? ` (${selectedSkillTag.nameTh})`
-                        : ""}
+                      {lang === "th" && selectedSkillTag.nameTh
+                        ? selectedSkillTag.nameTh
+                        : selectedSkillTag.name}
                     </div>
                     <div className="mt-0.5">
                       {t("คลังข้อสอบปัจจุบัน:", "Current bank:")}{" "}

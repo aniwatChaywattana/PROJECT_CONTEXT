@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import type { User, UserRole } from "@prisma/client";
+import { splitBilingualName } from "./i18n";
 import { prisma } from "./prisma";
 
 export const SESSION_COOKIE_NAME = "rmutp_sci_exchengeskill_session";
@@ -15,6 +16,7 @@ export interface SessionPayload {
 }
 
 export type SafeUser = Omit<User, "passwordHash">;
+export type PublicUser = SafeUser;
 
 function getSessionSecret(): string {
   return (
@@ -152,7 +154,21 @@ export async function getSessionPayload(): Promise<SessionPayload | null> {
 
 export function sanitizeUser(user: User): SafeUser {
   const { passwordHash: _removed, ...safe } = user;
-  return safe;
+  const split = splitBilingualName(safe.displayName);
+  const displayNameTh =
+    typeof safe.displayNameTh === "string" && safe.displayNameTh.trim().length > 0
+      ? safe.displayNameTh.trim()
+      : split.nameTh || null;
+  const displayNameEn =
+    typeof safe.displayNameEn === "string" && safe.displayNameEn.trim().length > 0
+      ? safe.displayNameEn.trim()
+      : split.nameEn || null;
+
+  return {
+    ...safe,
+    displayNameTh,
+    displayNameEn,
+  };
 }
 
 /**

@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
+import { formatLocalizedName } from "@/lib/i18n";
 import {
   ACADEMIC_INTEGRITY_PLEDGE,
   AVAILABILITY_SLOTS,
@@ -105,6 +106,8 @@ interface MentorResult {
   email: string;
   emailVerified: boolean;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   studentCode: string | null;
   major: string;
   yearLevel: number;
@@ -144,6 +147,8 @@ interface MentorResult {
     reviewer: {
       id: string;
       displayName: string;
+      displayNameTh?: string | null;
+      displayNameEn?: string | null;
       major: string;
       yearLevel: number;
     };
@@ -166,6 +171,8 @@ interface MatchApiResponse {
 interface CurrentUserSummary {
   id: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   availableSlots: string;
   preferredMode: PreferredMode;
 }
@@ -437,10 +444,12 @@ function MatchDirectoryContent() {
     if (initialSkill) {
       const matched = skillOptionBySlug.get(initialSkill);
       if (matched) {
-        setSkillQuery(matched.name);
+        setSkillQuery(
+          lang === "th" && matched.nameTh ? matched.nameTh : matched.name
+        );
       }
     }
-  }, [initialSkill, skillCategories.length, skillOptionBySlug]);
+  }, [initialSkill, lang, skillCategories.length, skillOptionBySlug]);
 
   // Close fuzzy autocomplete dropdown on outside click
   useEffect(() => {
@@ -468,7 +477,7 @@ function MatchDirectoryContent() {
 
   const handleSelectFuzzySkill = (match: FuzzySkillMatch) => {
     setSkillFilter(match.slug);
-    setSkillQuery(match.name);
+    setSkillQuery(lang === "th" && match.nameTh ? match.nameTh : match.name);
     setIsFuzzyOpen(false);
     setHighlightedIndex(0);
   };
@@ -490,7 +499,13 @@ function MatchDirectoryContent() {
       return;
     }
     const matched = skillOptionBySlug.get(slug);
-    setSkillQuery(matched ? matched.name : slug);
+    setSkillQuery(
+      matched
+        ? lang === "th" && matched.nameTh
+          ? matched.nameTh
+          : matched.name
+        : slug
+    );
   };
 
   const handleFuzzyKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -961,7 +976,7 @@ function MatchDirectoryContent() {
               <Search className="h-3.5 w-3.5 text-[var(--accent-secondary)]" />
               <span>
                 {t(
-                  "ค้นหาทักษะแบบฉลาด (รองรับพิมพ์ผิด)",
+                  "ค้นหาทักษะ",
                   "Smart Fuzzy Skill Search (Typo-Tolerant)"
                 )}
               </span>
@@ -973,10 +988,10 @@ function MatchDirectoryContent() {
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-0.5 text-[11px] font-semibold text-[var(--accent-secondary)]">
                 <Tag className="h-3 w-3" />
                 <span>
-                  {t("กำลังกรอง:", "Active:")} {selectedSkillMeta.name}
+                  {t("กำลังกรอง:", "Active:")}{" "}
                   {lang === "th" && selectedSkillMeta.nameTh
-                    ? ` (${selectedSkillMeta.nameTh})`
-                    : ""}
+                    ? selectedSkillMeta.nameTh
+                    : selectedSkillMeta.name}
                 </span>
                 <button
                   type="button"
@@ -1025,8 +1040,8 @@ function MatchDirectoryContent() {
                 }}
                 onKeyDown={handleFuzzyKeyDown}
                 placeholder={t(
-                  'พิมพ์ค้นหาทักษะ เช่น "figam", "pythn", "react", "ฟิกมา" (รองรับพิมพ์ผิด 1–2 ตัวอักษร)',
-                  'Search skills e.g. "figam", "pythn", "react" (1–2 typo tolerant)'
+                  'พิมพ์ค้นหาทักษะ เช่น "figam", "pythn", "react", "ฟิกมา" ',
+                  'Search skills e.g. "figam", "pythn", "react" '
                 )}
                 style={{
                   border: "none",
@@ -1104,13 +1119,10 @@ function MatchDirectoryContent() {
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
-                                  {match.name}
+                                  {lang === "th" && match.nameTh
+                                    ? match.nameTh
+                                    : match.name}
                                 </span>
-                                {match.nameTh && (
-                                  <span className="text-xs font-medium text-[var(--text-secondary)]">
-                                    • {match.nameTh}
-                                  </span>
-                                )}
                                 {meta && !meta.isCore && (
                                   <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
                                     {t("แท็กชุมชน", "Peer Tag")}
@@ -1206,16 +1218,11 @@ function MatchDirectoryContent() {
               {skillCategories.map((cat) => (
                 <optgroup
                   key={cat.id}
-                  label={
-                    lang === "en"
-                      ? cat.name
-                      : `${cat.nameTh ?? cat.name} (${cat.name})`
-                  }
+                  label={lang === "th" && cat.nameTh ? cat.nameTh : cat.name}
                 >
                   {cat.skills.map((tag) => (
                     <option key={tag.slug} value={tag.slug}>
-                      {tag.name}
-                      {tag.nameTh ? ` — ${tag.nameTh}` : ""}
+                      {lang === "th" && tag.nameTh ? tag.nameTh : tag.name}
                       {!tag.isCore
                         ? t(" [แท็กชุมชน]", " [Peer Tag]")
                         : ""}
@@ -1478,6 +1485,7 @@ function MatchDirectoryContent() {
       {!loading && !error && data && data.mentors.length > 0 && (
         <section className="mt-6 space-y-5">
           {data.mentors.map((mentor, rankIndex) => {
+            const mentorName = formatLocalizedName(lang, mentor);
             const { matchScore, userSkill } = mentor;
             const { breakdown, overlappingSlots, isModeCompatible } =
               matchScore;
@@ -1539,7 +1547,7 @@ function MatchDirectoryContent() {
 
                     <div className="flex flex-wrap items-baseline gap-3">
                       <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                        {mentor.displayName}
+                        {mentorName}
                       </h2>
                       <span className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)]">
                         {mentor.preferredMode === "ONLINE" ? (
@@ -1577,8 +1585,8 @@ function MatchDirectoryContent() {
                       type="button"
                       onClick={() => openBookingModal(mentor)}
                       aria-label={t(
-                        `เปิดหน้าต่างนัดหมายติวกับ ${mentor.displayName}`,
-                        `Book mentoring session with ${mentor.displayName}`
+                        `เปิดหน้าต่างนัดหมายติวกับ ${mentorName}`,
+                        `Book mentoring session with ${mentorName}`
                       )}
                       title={t("ขอนัดหมายติว", "Request Mentoring Session")}
                       className="rmutp-circle-arrow shrink-0"
@@ -1734,10 +1742,9 @@ function MatchDirectoryContent() {
                           </span>
                           <div className="mt-0.5 flex flex-wrap items-center gap-2">
                             <span className="text-sm font-bold text-[var(--text-primary)]">
-                              {userSkill.skillTag.name}
                               {lang === "th" && userSkill.skillTag.nameTh
-                                ? ` (${userSkill.skillTag.nameTh})`
-                                : ""}
+                                ? userSkill.skillTag.nameTh
+                                : userSkill.skillTag.name}
                             </span>
                             <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
                               {userSkill.level}
@@ -1864,7 +1871,11 @@ function MatchDirectoryContent() {
                                   "Portfolio-Declared" ? (
                                   <FolderGit2 className="h-3 w-3" />
                                 ) : null}
-                                <span>{ts.skillTag.name}</span>
+                                <span>
+                                  {lang === "th" && ts.skillTag.nameTh
+                                    ? ts.skillTag.nameTh
+                                    : ts.skillTag.name}
+                                </span>
                                 <span className="opacity-75">
                                   • {shortTierLabel}
                                 </span>
@@ -2016,7 +2027,7 @@ function MatchDirectoryContent() {
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-semibold text-[var(--text-primary)]">
-                                  {rev.reviewer.displayName}
+                                  {formatLocalizedName(lang, rev.reviewer)}
                                 </span>
                                 <span className="text-[11px] font-semibold text-amber-500">
                                   ★ {rev.rating}/5 • {t("ตรงเวลา", "Punctuality")}{" "}
@@ -2066,7 +2077,7 @@ function MatchDirectoryContent() {
                     {t("นัดหมายติวกับ ", "Schedule Session with ")}
                   </span>
                   <span className="font-semibold">
-                    {bookingMentor.displayName}
+                    {formatLocalizedName(lang, bookingMentor)}
                   </span>
                 </h2>
               </div>
@@ -2134,7 +2145,10 @@ function MatchDirectoryContent() {
                   >
                     {bookingMentor.teachSkills.map((ts) => (
                       <option key={ts.skillTagId} value={ts.skillTagId}>
-                        {ts.skillTag.name} ({ts.level}
+                        {lang === "th" && ts.skillTag.nameTh
+                          ? ts.skillTag.nameTh
+                          : ts.skillTag.name}{" "}
+                        ({ts.level}
                         {ts.isVerified
                           ? t(" • ยืนยันแล้ว", " • Verified")
                           : ""}

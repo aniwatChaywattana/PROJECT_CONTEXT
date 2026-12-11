@@ -7,6 +7,7 @@ import {
   SkillLevel,
 } from "@prisma/client";
 import { getCurrentUser, sanitizeUser } from "@/lib/auth";
+import { composeDisplayName, splitBilingualName } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 import { AVAILABILITY_SLOTS, SESSION_DURATION_OPTIONS } from "@/lib/skills";
 
@@ -24,6 +25,8 @@ interface UserSkillInput {
 
 interface UpdateProfileBody {
   displayName?: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   studentCode?: string | null;
   major?: string;
   yearLevel?: number | string;
@@ -162,6 +165,8 @@ export async function PATCH(request: Request) {
     const body = (await request.json()) as UpdateProfileBody;
     const updateData: {
       displayName?: string;
+      displayNameTh?: string | null;
+      displayNameEn?: string | null;
       studentCode?: string | null;
       major?: string;
       yearLevel?: number;
@@ -173,15 +178,78 @@ export async function PATCH(request: Request) {
       portfolioItems?: string;
     } = {};
 
-    if (typeof body.displayName === "string") {
-      const trimmed = body.displayName.trim();
-      if (!trimmed) {
+    const hasExplicitBilingual =
+      body.displayNameTh !== undefined || body.displayNameEn !== undefined;
+
+    if (hasExplicitBilingual) {
+      const nextTh =
+        body.displayNameTh !== undefined
+          ? typeof body.displayNameTh === "string"
+            ? body.displayNameTh.trim()
+            : ""
+          : currentUser.displayNameTh?.trim() ?? "";
+      const nextEn =
+        body.displayNameEn !== undefined
+          ? typeof body.displayNameEn === "string"
+            ? body.displayNameEn.trim()
+            : ""
+          : currentUser.displayNameEn?.trim() ?? "";
+
+      if (nextTh.length > 0 && nextTh.length < 2) {
         return NextResponse.json(
-          { error: "Display name cannot be empty." },
+          {
+            error:
+              "ชื่อภาษาไทยต้องมีความยาวอย่างน้อย 2 ตัวอักษร (Thai name must be at least 2 characters).",
+          },
           { status: 400 }
         );
       }
-      updateData.displayName = trimmed;
+
+      if (nextEn.length > 0 && nextEn.length < 2) {
+        return NextResponse.json(
+          {
+            error:
+              "ชื่อภาษาอังกฤษต้องมีความยาวอย่างน้อย 2 ตัวอักษร (English name must be at least 2 characters).",
+          },
+          { status: 400 }
+        );
+      }
+
+      if (nextTh.length < 2 && nextEn.length < 2) {
+        return NextResponse.json(
+          {
+            error:
+              "กรุณากรอกชื่อภาษาไทยหรือภาษาอังกฤษอย่างน้อย 2 ตัวอักษร (Please enter a Thai or English name of at least 2 characters).",
+          },
+          { status: 400 }
+        );
+      }
+
+      updateData.displayNameTh = nextTh || null;
+      updateData.displayNameEn = nextEn || null;
+      updateData.displayName = composeDisplayName(
+        nextTh,
+        nextEn,
+        typeof body.displayName === "string"
+          ? body.displayName
+          : currentUser.displayName
+      );
+    } else if (typeof body.displayName === "string") {
+      const trimmed = body.displayName.trim();
+      if (trimmed.length < 2) {
+        return NextResponse.json(
+          { error: "Display name must be at least 2 characters." },
+          { status: 400 }
+        );
+      }
+      const split = splitBilingualName(trimmed);
+      updateData.displayNameTh = split.nameTh || null;
+      updateData.displayNameEn = split.nameEn || null;
+      updateData.displayName = composeDisplayName(
+        split.nameTh,
+        split.nameEn,
+        trimmed
+      );
     }
 
     if (body.studentCode !== undefined) {

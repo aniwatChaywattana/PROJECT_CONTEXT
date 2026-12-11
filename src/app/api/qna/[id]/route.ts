@@ -7,6 +7,8 @@ import { BRAND_NAME } from "@/lib/skills";
 const SAFE_AUTHOR_SELECT = {
   id: true,
   displayName: true,
+  displayNameTh: true,
+  displayNameEn: true,
   major: true,
   yearLevel: true,
   avgRating: true,
@@ -59,6 +61,8 @@ async function loadFormattedPost(postId: string) {
       author: {
         id: comment.author.id,
         displayName: comment.author.displayName,
+        displayNameTh: comment.author.displayNameTh,
+        displayNameEn: comment.author.displayNameEn,
         major: comment.author.major,
         yearLevel: comment.author.yearLevel,
         avgRating: comment.author.avgRating,

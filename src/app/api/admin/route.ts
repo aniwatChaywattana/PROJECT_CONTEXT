@@ -13,6 +13,8 @@ const SAFE_ADMIN_USER_SELECT = {
   id: true,
   email: true,
   displayName: true,
+  displayNameTh: true,
+  displayNameEn: true,
   studentCode: true,
   major: true,
   yearLevel: true,
@@ -316,6 +318,8 @@ export async function GET() {
             select: {
               id: true,
               displayName: true,
+              displayNameTh: true,
+              displayNameEn: true,
               email: true,
               major: true,
               yearLevel: true,
@@ -325,6 +329,8 @@ export async function GET() {
             select: {
               id: true,
               displayName: true,
+              displayNameTh: true,
+              displayNameEn: true,
               email: true,
               major: true,
               yearLevel: true,
@@ -371,6 +377,8 @@ export async function GET() {
             select: {
               id: true,
               displayName: true,
+              displayNameTh: true,
+              displayNameEn: true,
               email: true,
             },
           },

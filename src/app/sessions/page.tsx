@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
-import type { AppLanguage } from "@/lib/i18n";
+import { formatLocalizedName, type AppLanguage } from "@/lib/i18n";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
 type SessionStatus =
@@ -42,6 +42,8 @@ interface ParticipantSummary {
   id: string;
   email: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   studentCode: string | null;
   major: string;
   yearLevel: number;
@@ -81,6 +83,8 @@ interface SessionItem {
     sender: {
       id: string;
       displayName: string;
+      displayNameTh?: string | null;
+      displayNameEn?: string | null;
     };
   } | null;
 }
@@ -808,14 +812,15 @@ export default function SessionsPage() {
                               <div className="mt-1 flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-primary)]">
                                 <span className="truncate">
                                   {lang === "th" && item.skillTag.nameTh
-                                    ? `${item.skillTag.nameTh} (${item.skillTag.name})`
+                                    ? item.skillTag.nameTh
                                     : item.skillTag.name}
                                 </span>
                                 <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--gold-eyebrow)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                               </div>
                               <div className="mt-0.5 flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
                                 <span className="truncate">
-                                  {t("กับ", "with")} {partner.displayName}
+                                  {t("กับ", "with")}{" "}
+                                  {formatLocalizedName(lang, partner)}
                                 </span>
                                 <span className="ml-2 shrink-0 font-medium text-[var(--text-muted)]">
                                   {item.mode === "ONLINE"
@@ -971,15 +976,6 @@ export default function SessionsPage() {
                             {lang === "th" && session.skillTag.nameTh
                               ? session.skillTag.nameTh
                               : session.skillTag.name}
-                            {session.skillTag.nameTh && (
-                              <span className="ml-2 text-sm font-normal text-[var(--text-muted)]">
-                                (
-                                {lang === "th"
-                                  ? session.skillTag.name
-                                  : session.skillTag.nameTh}
-                                )
-                              </span>
-                            )}
                           </h3>
                         </div>
 
@@ -1015,7 +1011,7 @@ export default function SessionsPage() {
                               : t("พี่เลี้ยง (MENTOR)", "MENTOR")}
                           </p>
                           <p className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
-                            {partner.displayName}
+                            {formatLocalizedName(lang, partner)}
                           </p>
                           <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
                             {partner.major} · {t("ปี", "Yr")}{" "}
@@ -1106,7 +1102,11 @@ export default function SessionsPage() {
                           <MessageSquare className="h-3.5 w-3.5 shrink-0 text-[var(--accent-secondary)]" />
                           <span className="truncate">
                             <strong className="text-[var(--text-primary)]">
-                              {session.latestMessage.sender.displayName}:
+                              {formatLocalizedName(
+                                lang,
+                                session.latestMessage.sender
+                              )}
+                              :
                             </strong>{" "}
                             {session.latestMessage.content}
                           </span>

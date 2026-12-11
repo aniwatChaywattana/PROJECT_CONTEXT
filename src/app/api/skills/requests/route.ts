@@ -27,6 +27,13 @@ const MATCH_KIND_PRIORITY: Record<FuzzyMatchKind, number> = {
   FUZZY: 4,
 };
 
+const SAFE_CREATOR_SELECT = {
+  id: true,
+  displayName: true,
+  displayNameTh: true,
+  displayNameEn: true,
+} as const;
+
 export async function GET() {
   try {
     const [currentUser, pendingRequests, resolvedRequests] = await Promise.all([
@@ -42,6 +49,9 @@ export async function GET() {
               name: true,
               nameTh: true,
             },
+          },
+          createdBy: {
+            select: SAFE_CREATOR_SELECT,
           },
         },
       }),
@@ -61,6 +71,9 @@ export async function GET() {
               name: true,
               nameTh: true,
             },
+          },
+          createdBy: {
+            select: SAFE_CREATOR_SELECT,
           },
         },
       }),
@@ -92,6 +105,7 @@ export async function GET() {
       status: req.status,
       mergedSkillTagId: req.mergedSkillTagId,
       createdById: req.createdById,
+      createdBy: req.createdBy,
       createdAt: req.createdAt,
       updatedAt: req.updatedAt,
       hasVoted: votedRequestIds.has(req.id),
@@ -202,6 +216,9 @@ export async function POST(request: NextRequest) {
                 name: true,
                 nameTh: true,
               },
+            },
+            createdBy: {
+              select: SAFE_CREATOR_SELECT,
             },
           },
         });
@@ -563,6 +580,9 @@ export async function POST(request: NextRequest) {
               name: true,
               nameTh: true,
             },
+          },
+          createdBy: {
+            select: SAFE_CREATOR_SELECT,
           },
         },
       });

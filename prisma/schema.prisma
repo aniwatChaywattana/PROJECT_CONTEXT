@@ -80,6 +80,8 @@ model User {
   verificationCode    String?
   passwordHash        String
   displayName         String
+  displayNameTh       String?
+  displayNameEn       String?
   studentCode         String?
   major               String        @default("Computer Science")
   yearLevel           Int           @default(2)

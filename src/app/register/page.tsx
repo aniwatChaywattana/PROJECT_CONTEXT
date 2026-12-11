@@ -32,7 +32,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
+  const [displayNameTh, setDisplayNameTh] = useState("");
+  const [displayNameEn, setDisplayNameEn] = useState("");
   const [studentCode, setStudentCode] = useState("");
   const [major, setMajor] = useState("Computer Science");
   const [yearLevel, setYearLevel] = useState("2");
@@ -66,11 +67,11 @@ export default function RegisterPage() {
       return;
     }
 
-    if (!displayName.trim()) {
+    if (!displayNameTh.trim() && !displayNameEn.trim()) {
       setError(
         t(
-          "กรุณากรอกชื่อ-นามสกุลที่แสดง",
-          "Please enter your display name."
+          "กรุณากรอกชื่อ-นามสกุลอย่างน้อย 1 ภาษา (ภาษาไทยหรือภาษาอังกฤษ)",
+          "Please enter at least your Thai or English full name."
         )
       );
       return;
@@ -114,7 +115,8 @@ export default function RegisterPage() {
         body: JSON.stringify({
           email: emailLower,
           password,
-          displayName: displayName.trim(),
+          displayNameTh: displayNameTh.trim(),
+          displayNameEn: displayNameEn.trim(),
           studentCode: studentCode.trim(),
           major: major.trim(),
           yearLevel: Number(yearLevel),
@@ -567,28 +569,57 @@ export default function RegisterPage() {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="reg-displayName"
-                  className="block text-xs font-semibold text-[var(--text-primary)]"
-                >
-                  {t("ชื่อ-นามสกุลที่แสดง *", "Display Name *")}
-                </label>
-                <div className="relative mt-1.5">
-                  <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-                  <input
-                    id="reg-displayName"
-                    type="text"
-                    required
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder={t("เช่น สมหญิง ใจดี", "e.g., Somying Jaidee")}
-                    className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
-                  />
+            <div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="reg-displayNameTh"
+                    className="block text-xs font-semibold text-[var(--text-primary)]"
+                  >
+                    {t("ชื่อ-นามสกุล (ภาษาไทย) *", "Thai Full Name *")}
+                  </label>
+                  <div className="relative mt-1.5">
+                    <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                    <input
+                      id="reg-displayNameTh"
+                      type="text"
+                      value={displayNameTh}
+                      onChange={(e) => setDisplayNameTh(e.target.value)}
+                      placeholder="สมชาย ใจดี"
+                      className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="reg-displayNameEn"
+                    className="block text-xs font-semibold text-[var(--text-primary)]"
+                  >
+                    {t("ชื่อ-นามสกุล (ภาษาอังกฤษ) *", "English Full Name *")}
+                  </label>
+                  <div className="relative mt-1.5">
+                    <UserIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                    <input
+                      id="reg-displayNameEn"
+                      type="text"
+                      value={displayNameEn}
+                      onChange={(e) => setDisplayNameEn(e.target.value)}
+                      placeholder="Somchai Jaidee"
+                      className="w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] py-2.5 pl-9 pr-3 text-sm text-[var(--input-text)] transition-colors"
+                    />
+                  </div>
                 </div>
               </div>
+              <p className="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                {t(
+                  "แนะนำให้กรอกทั้งภาษาไทยและภาษาอังกฤษ เพื่อให้ระบบแสดงชื่อตรงภาษาที่เลือก (TH / EN)",
+                  "Enter both Thai and English names so the UI shows your proper name in both TH and EN modes."
+                )}
+              </p>
+            </div>
 
+            <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label
                   htmlFor="reg-studentCode"
@@ -605,9 +636,7 @@ export default function RegisterPage() {
                   className="mt-1.5 w-full rounded-xl border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--input-text)] transition-colors"
                 />
               </div>
-            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="reg-major"

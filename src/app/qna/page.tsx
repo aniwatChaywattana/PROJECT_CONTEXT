@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { usePreferences } from "@/components/PreferencesProvider";
 import { EditorialBackdrop } from "@/components/EditorialBackdrop";
-import type { AppLanguage } from "@/lib/i18n";
+import { formatLocalizedName, type AppLanguage } from "@/lib/i18n";
 import { detectsHomeworkForHireText } from "@/lib/rules";
 import { ACADEMIC_INTEGRITY_PLEDGE, BRAND_NAME } from "@/lib/skills";
 
@@ -46,6 +46,8 @@ interface QnAPostItem {
   author: {
     id: string;
     displayName: string;
+    displayNameTh?: string | null;
+    displayNameEn?: string | null;
     major: string;
     yearLevel: number;
     avgRating: number;
@@ -64,6 +66,8 @@ interface QnAPostItem {
 interface CurrentUserSummary {
   id: string;
   displayName: string;
+  displayNameTh?: string | null;
+  displayNameEn?: string | null;
   role: "STUDENT" | "ADMIN";
 }
 
@@ -564,7 +568,7 @@ export default function QnABoardPage() {
                     >
                       {skillTags.map((tag) => (
                         <option key={tag.id} value={tag.id}>
-                          {tag.name} {tag.nameTh ? `(${tag.nameTh})` : ""}
+                          {lang === "th" && tag.nameTh ? tag.nameTh : tag.name}
                         </option>
                       ))}
                     </select>
@@ -622,7 +626,7 @@ export default function QnABoardPage() {
                   <span className="text-xs text-[var(--text-muted)]">
                     {t("โพสต์ในชื่อ", "Posting as")}{" "}
                     <strong className="text-[var(--text-primary)]">
-                      {currentUser.displayName}
+                      {formatLocalizedName(lang, currentUser)}
                     </strong>{" "}
                     ·{" "}
                     {t("เพื่อการเรียนรู้และแนะแนวเท่านั้น", "Learning & mentoring only")}
@@ -844,7 +848,7 @@ export default function QnABoardPage() {
                         }`}
                       >
                         {lang === "th" && post.skillTag.nameTh
-                          ? `${post.skillTag.nameTh} (${post.skillTag.name})`
+                          ? post.skillTag.nameTh
                           : post.skillTag.name}
                       </span>
                       {post.isResolved ? (
@@ -883,7 +887,7 @@ export default function QnABoardPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
                       <span className="font-semibold text-[var(--text-primary)]">
-                        {post.author.displayName}
+                        {formatLocalizedName(lang, post.author)}
                       </span>
                       <span>·</span>
                       <span>

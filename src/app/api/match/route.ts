@@ -98,6 +98,8 @@ export async function GET(request: NextRequest) {
         email: true,
         emailVerified: true,
         displayName: true,
+        displayNameTh: true,
+        displayNameEn: true,
         studentCode: true,
         major: true,
         yearLevel: true,
@@ -145,6 +147,8 @@ export async function GET(request: NextRequest) {
               select: {
                 id: true,
                 displayName: true,
+                displayNameTh: true,
+                displayNameEn: true,
                 major: true,
                 yearLevel: true,
               },
@@ -209,6 +213,8 @@ export async function GET(request: NextRequest) {
       email: string;
       emailVerified: boolean;
       displayName: string;
+      displayNameTh: string | null;
+      displayNameEn: string | null;
       studentCode: string | null;
       major: string;
       yearLevel: number;
@@ -268,6 +274,8 @@ export async function GET(request: NextRequest) {
         reviewer: {
           id: string;
           displayName: string;
+          displayNameTh: string | null;
+          displayNameEn: string | null;
           major: string;
           yearLevel: number;
         };
@@ -346,6 +354,8 @@ export async function GET(request: NextRequest) {
         email: candidate.email,
         emailVerified: candidate.emailVerified,
         displayName: candidate.displayName,
+        displayNameTh: candidate.displayNameTh,
+        displayNameEn: candidate.displayNameEn,
         studentCode: candidate.studentCode,
         major: candidate.major,
         yearLevel: candidate.yearLevel,

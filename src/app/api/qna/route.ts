@@ -8,6 +8,8 @@ import { BRAND_NAME } from "@/lib/skills";
 const SAFE_AUTHOR_SELECT = {
   id: true,
   displayName: true,
+  displayNameTh: true,
+  displayNameEn: true,
   major: true,
   yearLevel: true,
   avgRating: true,
